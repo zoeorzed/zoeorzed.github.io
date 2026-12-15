@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 512" width="824" height="1024" role="img" aria-labelledby="title desc">
+  <title id="title">TCP 四次挥手</title>
+  <desc id="desc">主动关闭端 A 发送 FIN 后进入 FIN-WAIT-1，B 收到后进入 CLOSE-WAIT 并回复 ACK。A 收到 ACK 后进入 FIN-WAIT-2。B 发出自己的 FIN 后进入 LAST-ACK，A 收到 B 的 FIN 后进入 TIME-WAIT 并回复 ACK。B 收到最后一个 ACK 后关闭。A 等待 2×MSL 后关闭。</desc>
+  <style>
+    text { font: 16px "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; fill: #183a32; }
+    .title { font-size: 23px; font-weight: 750; }
+    .label { font-weight: 700; }
+    .code { font: 600 15px ui-monospace, Consolas, monospace; }
+    .hint { font-size: 15px; fill: #456358; }
+    .state { font: 700 15px ui-monospace, Consolas, monospace; }
+    .panel { fill: #fff; stroke: #bed4ca; }
+    .accent { fill: #e2f2eb; stroke: #97c2b1; }
+    .commit { fill: #dfefe7; stroke: #75af99; }
+    .rollback { fill: #fbefe9; stroke: #cea48f; }
+    .line, .arrow, .lifeline { fill: none; stroke: #537c6f; stroke-width: 1.8; }
+    .arrow { marker-end: url(#arrowhead); }
+    .lifeline { stroke: #a8c1b6; stroke-dasharray: 4 4; }
+  </style>
+  <defs><marker id="arrowhead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#537c6f"/></marker></defs>
+  <rect x=".5" y=".5" width="411" height="511" rx="15" fill="#f4f8f5" stroke="#c3d9ce"/>
+    <text x="206" y="35" class="title" text-anchor="middle">TCP 四次挥手</text>
+    <text x="83" y="66" class="label" text-anchor="middle">A · 主动关闭</text>
+    <text x="329" y="66" class="label" text-anchor="middle">B · 被动关闭</text>
+    <path d="M83 75 L83 397" class="lifeline"/>
+    <path d="M329 75 L329 397" class="lifeline"/>
+    <rect x="24.450000000000003" y="79" width="117.1" height="25" rx="9" class="accent"/>
+    <text x="83" y="97" class="state" text-anchor="middle">ESTABLISHED</text>
+    <rect x="270.45" y="79" width="117.1" height="25" rx="9" class="accent"/>
+    <text x="329" y="97" class="state" text-anchor="middle">ESTABLISHED</text>
+    <text x="206" y="136" class="code" text-anchor="middle">FIN+ACK · seq=u · ack=v</text>
+    <path d="M83 146 L329 146" class="arrow"/>
+    <rect x="29" y="162" width="108" height="25" rx="9" class="accent"/>
+    <text x="83" y="180" class="state" text-anchor="middle">FIN-WAIT-1</text>
+    <rect x="275" y="162" width="108" height="25" rx="9" class="accent"/>
+    <text x="329" y="180" class="state" text-anchor="middle">CLOSE-WAIT</text>
+    <text x="206" y="215" class="code" text-anchor="middle">ACK · seq=v · ack=u+1</text>
+    <path d="M329 225 L83 225" class="arrow"/>
+    <rect x="29" y="241" width="108" height="25" rx="9" class="accent"/>
+    <text x="83" y="259" class="state" text-anchor="middle">FIN-WAIT-2</text>
+    <text x="206" y="294" class="code" text-anchor="middle">FIN+ACK · seq=v · ack=u+1</text>
+    <path d="M329 304 L83 304" class="arrow"/>
+    <rect x="33.550000000000004" y="320" width="98.89999999999999" height="25" rx="9" class="accent"/>
+    <text x="83" y="338" class="state" text-anchor="middle">TIME-WAIT</text>
+    <rect x="284.1" y="320" width="89.8" height="25" rx="9" class="accent"/>
+    <text x="329" y="338" class="state" text-anchor="middle">LAST-ACK</text>
+    <text x="206" y="373" class="code" text-anchor="middle">ACK · seq=u+1 · ack=v+1</text>
+    <path d="M83 383 L329 383" class="arrow"/>
+    <rect x="290" y="399" width="78" height="25" rx="9" class="accent"/>
+    <text x="329" y="417" class="state" text-anchor="middle">CLOSED</text>
+    <rect x="13" y="441" width="386" height="58" rx="9" class="panel"/>
+    <text x="206" y="464" class="hint" text-anchor="middle">A 在 TIME-WAIT 等待 2×MSL 后关闭。</text>
+    <text x="206" y="486" class="hint" text-anchor="middle">两次 FIN 分别关闭各自的发送方向。</text>
+</svg>

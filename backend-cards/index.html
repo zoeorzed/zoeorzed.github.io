@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backend Cards · 后端与 AI 概念速查卡</title>
+  <link rel="icon" href="assets/mark.svg">
+  <script>
+    try {
+      const sp = new URLSearchParams(location.search)
+      const qTheme = sp.get('theme'), qPal = sp.get('palette')
+      if (qTheme === 'dark' || qTheme === 'light') localStorage.setItem('hub-theme', qTheme)
+      if (['forest', 'warm', 'geek'].includes(qPal)) localStorage.setItem('hub-palette', qPal)
+      if (qTheme || qPal) {
+        sp.delete('theme'); sp.delete('palette')
+        const qs = sp.toString()
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash)
+      }
+      const mode = localStorage.getItem('hub-theme')
+      if (mode === 'dark' || mode === 'light') document.documentElement.dataset.theme = mode
+      const palette = localStorage.getItem('hub-palette')
+      if (['forest', 'warm', 'geek'].includes(palette)) document.documentElement.dataset.palette = palette
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="data/cards.js"></script>
+  <script defer src="assets/diagrams.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brandCluster">
+        <a class="brand" href="./index.html"><img src="assets/mark.svg" width="32" height="32" alt=""><span>Backend Cards</span></a>
+        <div class="modeSwitch" role="tablist" aria-label="视图模式">
+          <button type="button" role="tab" data-view="browse" aria-selected="true">术语卡</button>
+          <button type="button" role="tab" data-view="quiz" aria-selected="false" title="抽背自测模式 (快捷键 Q)">抽背练习</button>
+        </div>
+      </div>
+      <nav id="siteNav" class="siteNav" aria-label="站群导航"></nav>
+      <div class="barRight">
+        <label class="search">
+          <i data-icon="search"></i>
+          <input id="query" type="search" placeholder="搜索概念、英文词或场景" aria-label="搜索概念、英文词或场景" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div class="barTools">
+          <button type="button" id="backupBtn" class="iconButton backupBtn" title="导出 / 导入概念卡 JSON" aria-label="数据备份"><i data-icon="archive"></i><i id="backupDot" class="dirtyDot" hidden></i></button>
+          <button type="button" id="palette" class="paletteBtn" aria-label="切换配色风格"></button>
+          <button type="button" id="theme" class="iconButton" aria-label="切换主题"></button>
+          <button type="button" id="addCardBtn" class="primary" title="新增自定义概念卡"><i data-icon="plus"></i><span>记一张</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="catStrip">
+    <div class="wrap catBar">
+      <nav id="catTabs" class="catTabs" aria-label="概念分类"></nav>
+      <span id="masteryStat" class="masteryStat"></span>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div id="browseLayout" class="browseLayout">
+      <aside id="sideToc" class="sideToc" aria-label="专题目录"></aside>
+      <section id="groups" class="groups" aria-label="概念卡片墙"></section>
+    </div>
+
+    <section id="quizView" class="quizView" aria-label="抽背练习" hidden></section>
+
+    <div id="empty" hidden>
+      <i data-icon="search"></i>
+      <h2>没有找到匹配的概念卡</h2>
+      <p>可以换个关键词，或切回「全部」分类查看。</p>
+      <button type="button" id="reset" class="primary">返回全部</button>
+    </div>
+  </main>
+
+  <dialog id="cardModal" aria-labelledby="modalTitle">
+    <div class="dialogTitle">
+      <div class="dialogHead" id="modalHead"><h2 id="modalTitle">概念详情</h2></div>
+      <button type="button" class="iconButton" data-close="cardModal" aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <div id="modalBody" class="dialogBody"></div>
+  </dialog>
+
+  <dialog id="cardEditor" aria-labelledby="editorTitle">
+    <div class="dialogTitle">
+      <div class="dialogHead"><i data-icon="plus"></i><h2 id="editorTitle">新增概念卡</h2></div>
+      <button type="button" class="iconButton" data-close="cardEditor" aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <form id="cardForm" class="dialogBody formGrid">
+      <input type="hidden" name="id">
+      <div class="twoCol">
+        <label class="field">
+          <span>概念名称</span>
+          <input name="title" type="text" required maxlength="32" placeholder="例如：Kafka 顺序消费">
+        </label>
+        <label class="field">
+          <span>英文术语</span>
+          <input name="en" type="text" required maxlength="40" placeholder="例如：Partition Ordering">
+        </label>
+      </div>
+      <div class="twoCol">
+        <label class="field">
+          <span>所属大类</span>
+          <input name="category" type="text" list="catList" required maxlength="20" placeholder="例如：分布式与消息">
+          <datalist id="catList"></datalist>
+        </label>
+        <label class="field">
+          <span>二级专题</span>
+          <input name="group" type="text" required maxlength="20" placeholder="例如：消息队列">
+        </label>
+      </div>
+      <label class="field">
+        <span>一句白话场景 / 面试追问</span>
+        <input name="scenario" type="text" required maxlength="100" placeholder="订单创建和取消消息并发消费乱序了，怎么保证同一订单严格有序？">
+      </label>
+      <label class="field">
+        <span>微图解流程（用 -> 分隔 2~4 个节点，自动生成彩块图解）</span>
+        <input name="flow" type="text" maxlength="100" placeholder="orderId 哈希 -> 同 Partition -> 单线程队列 -> 顺序落库">
+        <small id="flowHint" class="fieldHint" hidden></small>
+      </label>
+      <label class="field">
+        <span>30 秒核心口述要点（每行一条）</span>
+        <textarea name="points" rows="4" required placeholder="同一业务键（如 orderId）路由到同一个 Partition，保证 Partition 内严格 FIFO。&#10;消费端多线程时按业务键取模分发到内存队列，避免并发打乱顺序。"></textarea>
+      </label>
+      <label class="field">
+        <span>面试官高频追问（每行一条，可选）</span>
+        <textarea name="followup" rows="2" placeholder="重试失败会阻塞后续消息怎么办？答：设置最大重试次数后转死信队列人工补偿。"></textarea>
+      </label>
+      <p id="editorError" class="formError" hidden></p>
+      <div class="dialogActions">
+        <button type="button" id="deleteCardBtn" class="dangerBtn" hidden>删除卡片</button>
+        <span class="spacer"></span>
+        <button type="button" class="outlineBtn" data-close="cardEditor">取消</button>
+        <button type="submit" class="primary">保存概念卡</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="backupModal" aria-labelledby="backupTitle">
+    <div class="dialogTitle">
+      <div class="dialogHead"><i data-icon="archive"></i><h2 id="backupTitle">概念卡备份与同步</h2></div>
+      <button type="button" class="iconButton" data-close="backupModal" aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <div class="dialogBody backupBody">
+      <p>网页内新增或修改的概念卡保存在当前浏览器 <code>localStorage</code>。推荐导出 <code>cards.json</code> 覆盖 <code>data/cards.json</code>，再双击总站 <code>一键同步.cmd</code> 固化到仓库。</p>
+      <div id="backupInfo" class="facts"></div>
+      <div id="conflictBox" class="conflictBox" hidden></div>
+      <p id="backupError" class="formError" hidden></p>
+      <div class="btnRow">
+        <button type="button" id="exportCardsJson" class="primary">导出 cards.json（推荐）</button>
+        <button type="button" id="exportFullBackup" class="outlineBtn">导出含进度备份</button>
+        <label class="outlineBtn fileLabel">导入 JSON<input id="importCardsFile" type="file" accept=".json,application/json" class="srOnly"></label>
+        <button type="button" id="restoreImportSnapshot" class="outlineBtn" title="仅本次页面刷新前有效" hidden>恢复本次导入前快照</button>
+        <button type="button" id="resetCardsSeed" class="dangerBtn">恢复初始预置</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" aria-live="polite" hidden></div>
+</body>
+</html>

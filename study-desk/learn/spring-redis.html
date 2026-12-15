@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="zh-CN" data-desk-page="spring-redis">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>Spring × Redis · 请求实验室</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: var(--map-ink); --muted: var(--map-sub); --paper: var(--map-bg); --card: var(--map-panel);
+    --line: var(--map-line); --green: var(--map-brand); --mint: var(--map-active); --navy: #132b30;
+    --amber: var(--map-warn); --cream: var(--map-warn-bg); --shadow: 0 10px 32px #193b310b;
+    font: 16px/1.65 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  h1, h2, h3, p, ol, ul, dl { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .48; }
+  a { color: var(--green); text-underline-offset: .18em; }
+  button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible { outline: 3px solid var(--map-focus); outline-offset: 3px; }
+  code { font: .9em/1.6 Consolas, "Cascadia Mono", monospace; overflow-wrap: anywhere; }
+  .wrap { width: min(1260px, calc(100% - 56px)); margin-inline: auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; min-height: 67px; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 760; letter-spacing: -.02em; }
+  .brand-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 8px; background: var(--green); color: white; font: bold 17px/1 Consolas, monospace; }
+  .top-tag { color: var(--muted); font-size: .8rem; }
+  .hero { padding: 24px 30px; border-radius: 15px; background: radial-gradient(ellipse at 94% 20%, #245249 0, transparent 62%), var(--navy); color: #f4faf6; }
+  .eyebrow { color: #a2e7ce; font: 700 .74rem/1.5 Consolas, monospace; letter-spacing: .11em; }
+  h1 { font-size: clamp(1.7rem, 4.7vw, 3rem); line-height: 1.18; letter-spacing: -.045em; margin: 5px 0 8px; }
+  .hero-copy { max-width: 37em; color: #d0e3db; font-size: .96rem; }
+  .view-nav { display: flex; flex-wrap: wrap; gap: 7px; padding: 9px 0; margin: 5px 0; background: var(--paper); }
+  .view-nav a { text-decoration: none; }
+  .view-nav a[aria-current=page] { color: var(--map-brand); border-color: var(--map-line); background: var(--mint); }
+  .overview { padding: clamp(13px, 2.6vw, 27px); border: 1px solid var(--line); border-radius: 15px; background: var(--card); box-shadow: var(--shadow); }
+  .overview h2 { font-size: 1.2rem; }
+  .overview-tabs { margin: 11px 0 8px; }
+  .tour-purpose { color: var(--muted); font-size: .9375rem; margin-bottom: 12px; }
+  .tour-map { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 9px; padding: 11px; background: var(--map-soft); }
+  .tour-lane h3 { font-size: .875rem; margin-bottom: 4px; color: var(--muted); }
+  .tour-lane ol { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(var(--actors),minmax(0,1fr)); gap: 16px; }
+  .tour-actor { position: relative; border: 1px solid var(--line); border-radius: 7px; background: var(--map-panel); padding: 6px 8px; overflow-wrap: anywhere; }
+  .tour-actor.active { border-color: var(--map-brand); background: var(--mint); }
+  .tour-actor strong, .tour-actor small { display: block; }
+  .tour-actor strong { font-size: 1rem; line-height: 1.4; }
+  .tour-actor small { font-size: .875rem; color: var(--muted); margin-top: 2px; }
+  .tour-arrow { position: absolute; top: 50%; transform: translateY(-50%); right: -17px; width: 16px; color: var(--map-sub); font-weight: 700; text-align: center; }
+  .tour-handoff { font-size: .875rem; color: var(--map-violet); padding-left: 7px; border-left: 2px solid var(--map-violet); }
+  .tour-beats { display: flex; flex-wrap: wrap; gap: 5px; margin: 11px 0 8px; }
+  .tour-beats button { font-size: .78rem; }
+  .tour-frame { padding: 11px 13px; border: 1px solid var(--map-line); border-left: 4px solid var(--green); border-radius: 8px; background: var(--map-soft); }
+  .tour-frame h3 { font-size: 1.125rem; margin: 3px 0; }
+  .tour-frame p { font-size: 1rem; }
+  .tour-frame .tour-data { font-size: .875rem; color: var(--muted); margin-top: 6px; }
+  .tour-actions { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  .tour-actions a { font-size: .82rem; }
+  .workspace { display: grid; grid-template-columns: 222px minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 24px; scroll-margin-top: 12px; }
+  .workspace[hidden] { display: none; }
+  .syllabus, .lesson, .concept-section, .reference { border: 1px solid var(--line); border-radius: 15px; background: var(--card); box-shadow: var(--shadow); }
+  .syllabus { padding: 15px; }
+  .syllabus h2 { font-size: .91rem; margin: 2px 7px 10px; }
+  .lesson-list { list-style: none; padding: 0; display: grid; gap: 6px; }
+  .lesson-pick { display: grid; grid-template-columns: 29px 1fr; align-items: start; text-align: left; gap: 8px; width: 100%; padding: 9px 8px; border: 1px solid transparent; background: transparent; border-radius: 9px; }
+  .lesson-pick:hover { background: var(--paper); }
+  .lesson-pick[aria-pressed=true] { background: var(--mint); border-color: var(--map-line); }
+  .lesson-pick strong { display: block; line-height: 1.5; font-size: .88rem; }
+  .lesson-pick small { display: block; font-size: .71rem; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+  .lesson-num { font: 700 .78rem/1.6 Consolas, monospace; color: var(--green); }
+  .lesson { padding: 23px; min-width: 0; }
+  .section-top, .step-top, .quiz-top { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  .label, .chip, .kind { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: .8125rem; font-weight: 700; }
+  .label { background: var(--mint); color: var(--map-brand); }
+  .chip { background: var(--paper); color: var(--muted); }
+  .lesson h2 { font-size: clamp(1.32rem, 2.8vw, 2rem); line-height: 1.35; letter-spacing: -.025em; margin: 10px 0 6px; }
+  .intro { color: var(--muted); font-size: .9375rem; }
+  .request-map { margin-top: 16px; padding: 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--map-soft); }
+  .request-map h3, .prediction h3 { font-size: .95rem; }
+  .map-track { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; list-style: none; padding: 0; margin: 8px 0; }
+  .map-stage { position: relative; padding: 7px; border: 1px solid var(--line); border-radius: 7px; font-size: .9375rem; background: var(--map-panel); }
+  .map-stage:not(:last-child)::after { content: '›'; position: absolute; right: -9px; color: var(--green); }
+  .map-stage small { display: block; color: var(--muted); font-size: .875rem; }
+  .map-stage.active { border-color: var(--map-line); background: var(--mint); }
+  .map-stage strong { display: block; }
+  .map-stage .map-focus { color: var(--map-brand); font-weight: 700; }
+  .map-background { display: inline-block; padding: 3px 8px; border: 1px dashed var(--map-violet); border-radius: 6px; color: var(--map-violet); font-size: .875rem; margin-bottom: 8px; }
+  .map-background.active { background: var(--map-violet-bg); font-weight: 700; }
+  .map-links { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .map-links > span, .map-note { color: var(--muted); font-size: .875rem; }
+  .map-links button { padding: 4px 8px; font-size: .74rem; }
+  .scenario-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin: 17px 0 11px; }
+  .scenario-controls { display: flex; gap: 7px; flex-wrap: wrap; }
+  .scenario-row > span { font-size: .78rem; color: var(--muted); margin-right: 3px; }
+  .choice, .move, .concept-pick { border: 1px solid var(--line); background: var(--card); border-radius: 7px; padding: 7px 11px; font-size: .84rem; font-weight: 650; }
+  .choice[aria-pressed=true], .concept-pick[aria-pressed=true] { color: var(--map-brand); background: var(--mint); border-color: var(--map-line); }
+  .scenario-note { color: var(--muted); background: var(--map-soft); padding: 9px 11px; border-radius: 7px; font-size: .9375rem; }
+  .flow { padding: 0; margin: 17px 0; display: grid; grid-template-columns: repeat(var(--steps, 5), minmax(0,1fr)); gap: 11px; list-style: none; }
+  .flow li { position: relative; min-width: 0; }
+  .flow li:not(:last-child)::after { position: absolute; top: 49%; right: -10px; color: var(--map-sub); content: "›"; line-height: 1; }
+  .flow button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-height: 85px; height: 100%; border: 1px solid var(--line); background: var(--map-soft); text-align: left; border-radius: 9px; padding: 9px; overflow-wrap: anywhere; }
+  .flow button[aria-current=step] { border-color: var(--green); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green); }
+  .flow button:hover { border-color: var(--map-brand); }
+  .step-n { color: var(--green); font: 700 .74rem/1.5 Consolas, monospace; }
+  .step-title { font-size: 1rem; line-height: 1.4; font-weight: 750; }
+  .step-actor { font-size: .875rem; color: var(--muted); line-height: 1.35; }
+  .current { padding: 16px; border: 1px solid var(--map-line); border-left: 4px solid var(--green); border-radius: 9px; background: var(--map-soft); }
+  .current h3 { font-size: 1.14rem; margin: 6px 0; }
+  .current p { font-size: 1rem; }
+  .kind { background: var(--map-active); color: var(--map-brand); }
+  .kind.redis { background: var(--map-warn-bg); color: var(--map-warn); }
+  .kind.database { background: var(--map-blue-bg); color: var(--map-blue); }
+  .kind.background { background: var(--map-violet-bg); color: var(--map-violet); }
+  .focus-code { margin-top: 10px; display: inline-block; padding: 3px 7px; background: var(--map-soft); border-radius: 4px; color: var(--map-ink); }
+  .data-heading { font-size: 1rem; margin: 16px 0 9px; }
+  .state-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .state-card { padding: 9px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; background: var(--map-panel); }
+  .state-card.changed { border-color: var(--map-brand); background: var(--map-active); }
+  .state-card dt { color: var(--muted); font-size: .875rem; }
+  .state-card dd { margin: 4px 0 0; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+  .state-card .before { margin-top: 4px; color: var(--muted); font-weight: 400; font-size: .875rem; }
+  .controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .controls > div { display: flex; gap: 7px; flex-wrap: wrap; }
+  .move.primary { color: white; background: var(--green); border-color: var(--green); }
+  details { margin-top: 13px; }
+  summary { color: var(--map-brand); cursor: pointer; font-size: .82rem; font-weight: 650; }
+  .source { margin-top: 7px; color: var(--muted); font-size: .81rem; }
+  .source code { display: block; margin-bottom: 5px; }
+  .prediction { margin-top: 13px; padding: 11px; border: 1px solid var(--map-warn-bg); border-radius: 8px; background: var(--cream); }
+  .prediction p { font-size: 1rem; margin-top: 4px; }
+  .prediction .quiz-options { margin-top: 7px; }
+  .comparison { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+  .comparison-note { font-size: .875rem; color: var(--muted); margin-top: 7px; }
+  .compare-choice { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .8rem; margin: 8px 0; }
+  .compare-choice select { min-width: 0; max-width: 100%; color: var(--ink); background: var(--map-panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px; font: inherit; }
+  .compare-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .compare-card { display: grid; grid-template-rows: subgrid; grid-row: span var(--compare-rows); row-gap: 4px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--map-soft); }
+  .compare-card h4 { font-size: 1rem; margin: 0; }
+  .compare-values h5 { font-size: .9375rem; margin: 9px 0 4px; }
+  .compare-card p, .compare-card dl { font-size: .9375rem; overflow-wrap: anywhere; }
+  .compare-card p { margin-top: 4px; }
+  .compare-card .compare-branch { margin-top: 8px; font-weight: 700; }
+  .compare-values dl > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 7px; padding: 3px 5px; border-radius: 4px; }
+  .compare-values .different { background: var(--map-active); }
+  .compare-card dt { color: var(--muted); }
+  .compare-card dd { margin: 0; font-weight: 650; }
+  .compare-card .move { justify-self: start; margin-top: 8px; font-size: .76rem; }
+  .quiz { margin-top: 23px; padding-top: 17px; border-top: 1px solid var(--line); }
+  .quiz h3, .concept-section h2, .reference h2 { font-size: 1.06rem; }
+  .quiz-question { margin: 8px 0; font-size: 1rem; }
+  .quiz-options { display: grid; gap: 7px; }
+  .quiz-options button { border: 1px solid var(--line); background: var(--map-panel); border-radius: 7px; padding: 7px 9px; text-align: left; font-size: .9375rem; }
+  .quiz-options button[aria-pressed=true] { background: var(--cream); border-color: var(--map-warn); }
+  .quiz-feedback { margin-top: 8px; color: var(--amber); font-size: .875rem; }
+  .quiz-feedback.correct { color: var(--map-brand); }
+  .oral { margin-top: 12px; padding: 9px; background: var(--map-soft); border-radius: 7px; font-size: .9375rem; }
+  .concept-section, .reference { margin-top: 20px; padding: 20px 23px; }
+  .concept-section, .reference { scroll-margin-top: 12px; }
+  .concept-section > p { font-size: .9375rem; color: var(--muted); margin: 5px 0 12px; }
+  .concept-buttons { display: flex; gap: 7px; flex-wrap: wrap; }
+  .concept-info { margin-top: 13px; padding: 13px; background: var(--map-soft); border-radius: 8px; }
+  .concept-info h3 { font-size: 1.125rem; margin-bottom: 4px; }
+  .concept-info p { font-size: 1rem; margin-bottom: 7px; }
+  .reference ul { display: flex; gap: 8px 19px; flex-wrap: wrap; padding: 0; list-style: none; margin-top: 7px; font-size: .82rem; }
+  footer { color: var(--muted); margin: 16px 0 28px; font-size: .77rem; }
+  @media (max-width: 1030px) {
+    .workspace { grid-template-columns: 175px minmax(0, 1fr); gap: 13px; }
+    .lesson { padding: 17px; }
+    .flow { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .flow li:nth-child(3n)::after { display: none; }
+    .state-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (max-width: 720px) {
+    .wrap { width: calc(100% - 28px); }
+    .hero { padding: 18px; }
+    .workspace { grid-template-columns: minmax(0, 1fr); margin-top: 15px; }
+    .lesson-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .top-tag { font-size: .68rem; }
+  }
+  @media (max-width: 500px) {
+    .tour-lane ol { grid-template-columns: minmax(0,1fr); gap: 14px; }
+    .tour-actor { display: grid; grid-template-columns: minmax(6em,auto) 1fr; align-items: baseline; gap: 8px; padding: 6px 9px; }
+    .tour-actor small { margin: 0; }
+    .tour-arrow { top: 100%; left: 15px; right: auto; width: 14px; height: 14px; transform: rotate(90deg); }
+    .map-track { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .map-stage:nth-child(2)::after { display: none; }
+    .compare-card { padding: 8px; }
+    .compare-values dl > div { grid-template-columns: minmax(0,1fr); gap: 0; }
+  }
+  @media (max-width: 359px) {
+    .compare-grid { grid-template-columns: minmax(0,1fr); }
+    .compare-card { display: block; grid-row: auto; }
+  }
+  @media (max-width: 390px) {
+    .flow { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .flow li::after { display: none; }
+    .lesson, .concept-section, .reference { padding: 13px; }
+    .top-tag { display: none; }
+  }
+</style>
+<style>
+.desk-homebar { position:relative; box-sizing:border-box; height:38px; margin:0;
+  display:flex; align-items:center; padding:0 clamp(12px,3vw,40px);
+  background:var(--map-panel); color:var(--map-brand); border-bottom:1px solid var(--map-line);
+  font: 600 13px/1.2 "Microsoft YaHei",system-ui,sans-serif; }
+.desk-homebar a { display:inline-flex; align-items:center; min-height:36px;
+  padding:0 4px; color:inherit; text-decoration:none; }
+.desk-homebar a:hover { text-decoration:underline; text-underline-offset:3px; }
+.desk-homebar a:focus-visible { outline:2px solid var(--map-focus); outline-offset:-2px; }
+@media print { .desk-homebar { display:none; } }
+</style>
+<script src="../desk-progress.js"></script>
+<style id="learning-map-theme">
+/* Shared visual conventions from the project learning map. */
+:root {
+  color-scheme: light dark;
+  --map-bg: #f6f7f8; --map-panel: #fff; --map-ink: #182e35; --map-sub: #50636a;
+  --map-line: #d8e1e3; --map-soft: #edf2f3; --map-active: #e1efec;
+  --map-brand: #116b69; --map-on-brand: #fff; --map-focus: #197a90;
+  --map-warn: #855113; --map-warn-bg: #fff3df;
+  --map-violet: #573f85; --map-violet-bg: #efecf7; --map-blue: #284c87; --map-blue-bg: #e9effb;
+  font: 16px/1.7 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: var(--map-bg); color: var(--map-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --map-bg: #101a1e; --map-panel: #17262b; --map-ink: #e4edef; --map-sub: #a5b8bf;
+    --map-line: #364b53; --map-soft: #20333a; --map-active: #26423f;
+    --map-brand: #9cd9d0; --map-on-brand: #102d2b; --map-focus: #a4dce7;
+    --map-warn: #f2c78b; --map-warn-bg: #3c3021;
+    --map-violet: #d6c6fd; --map-violet-bg: #342d45; --map-blue: #b6d5ff; --map-blue-bg: #22344b;
+  }
+  .desk-homebar { background: var(--map-panel); border-bottom-color: var(--map-line); color: var(--map-brand); }
+  .desk-homebar a:focus-visible { outline-color: var(--map-focus); }
+}
+body { background: var(--map-bg); color: var(--map-ink); }
+.wrap { width: 100%; max-width: 1640px; margin: auto; padding: 32px 30px 22px; }
+.map-heading { display: block; padding: 0; color: inherit; }
+.map-heading-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
+.map-context { color: var(--map-sub); font-size: .82rem; }
+.map-brand { display: flex; align-items: center; gap: 14px; }
+.map-mark {
+  display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 13px 13px 13px 3px;
+  background: var(--map-brand); color: var(--map-on-brand); font-size: 1rem; font-weight: 650;
+}
+.map-kicker { color: var(--map-brand); font-size: .76rem; font-weight: 600; letter-spacing: .13em; }
+.map-heading h1 { margin: 0; font-size: 1.65rem; line-height: 1.3; font-weight: 650; letter-spacing: -.02em; }
+.map-intro { margin: 16px 0 0; color: var(--map-sub); font-size: .9rem; }
+.map-layout { display: grid; grid-template-columns: 174px minmax(0,1fr); gap: 26px; align-items: start; margin-top: 26px; }
+.map-layout > * { min-width: 0; }
+.map-side { position: sticky; top: 12px; align-self: start; }
+.map-side :is(.route,.view-nav,.syllabus) { display: grid; grid-template-columns: 1fr; gap: 7px; background: transparent; border: 0; padding: 0; margin: 0; box-shadow: none; }
+.map-side .syllabus { border-top: 1px solid var(--map-line); margin-top: 14px; padding-top: 12px; }
+.map-side :is(h2,.map-nav-label) { display: block; font-size: .8rem; font-weight: 500; color: var(--map-sub); margin: 0 10px 5px; }
+.map-side ol { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.map-side :is(.chapter,.lesson-pick,.view-nav a,.route button,.map-shortcuts a) {
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none; text-align: left;
+  padding: 10px 12px; min-height: 44px; color: var(--map-ink); text-decoration: none; font-size: .93rem; font-weight: 500;
+}
+.map-side :is(.view-nav a,.map-shortcuts a) { display: flex; align-items: center; }
+.map-side :is(button,a):hover { background: var(--map-soft); }
+.map-side .map-menu :is(button[aria-pressed=true],button[aria-current=page],a[aria-current=page]) { background: var(--map-active); color: var(--map-brand); font-weight: 600; }
+.map-side .map-shortcuts { display: grid; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--map-line); }
+.map-menu-toggle { display: none; }
+.map-main > :first-child { margin-top: 0; }
+.map-layout :is(article,.overview,.concept-section,.reference,.panel) {
+  border: 1px solid var(--map-line); border-radius: 14px; background: var(--map-panel); padding: 24px; box-shadow: none;
+}
+.map-layout :is(.overview h2,.coverage h2,.lesson h2,#lesson-title,#question) { font-size: 1.35rem; font-weight: 600; line-height: 1.45; }
+.map-layout .queue { padding: 16px; }
+.map-layout .recap-entry { margin: 0 0 14px; }
+.map-layout .recap-entry a { padding: 14px 18px; border-color: var(--map-line); border-radius: 10px; }
+.map-layout #lab { display: block; margin-top: 0; }
+.map-layout [hidden] { display: none !important; }
+.map-layout :is(.primary,.move.primary,.control.primary) { background: var(--map-brand); border-color: var(--map-brand); color: var(--map-on-brand); }
+.map-layout :is(.move,.control,.choice,.option,.chart-switch a,.mixed-link,.concept-pick,.search) { border-radius: 9px; }
+.map-layout :is(.move,.control,.choice,.option,.concept-pick) { min-height: 40px; }
+.map-layout :is(button,a,input,select,summary):focus-visible, .map-menu-toggle:focus-visible { outline: 3px solid var(--map-focus); outline-offset: 3px; }
+.map-layout :is(.map,.request-map,.tour-map,.current,.tour-frame,.prompt,.answer,.explain,.follow) { border-radius: 9px; }
+.map-layout :is(.current,.tour-frame,.prompt,.explain,.follow) { border-left: 3px solid var(--map-brand); }
+.map-layout :is(.node.active,.flow button[aria-current=step]) { box-shadow: none; border-color: var(--map-brand); }
+.map-layout :is(.lesson,.overview,.reader,article) p { line-height: 1.7; }
+.map-layout .chart-track { height: 6px; }
+.map-layout #queue-title:focus { outline: none; }
+@media(max-width:1000px) {
+  .wrap { padding: 25px 22px 20px; }
+  .map-layout { grid-template-columns: 155px minmax(0,1fr); gap: 20px; }
+  .map-layout :is(article,.overview,.concept-section,.reference,.panel) { padding: 18px; }
+}
+@media(max-width:850px) {
+  .map-layout { display: block; margin-top: 20px; }
+  .map-side { position: static; margin-bottom: 16px; }
+  .map-menu-toggle {
+    display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 42px;
+    padding: 8px 12px; color: var(--map-ink); background: var(--map-panel); border: 1px solid var(--map-line); border-radius: 9px; font: inherit;
+  }
+  .map-menu-toggle::after { content: "▾"; }
+  .map-menu-toggle[aria-expanded=true]::after { content: "▴"; }
+  .map-menu-toggle[aria-expanded=false] + .map-menu { display: none; }
+  .map-menu { margin-top: 8px; padding: 10px; background: var(--map-panel); border: 1px solid var(--map-line); border-radius: 12px; }
+  .map-side ol, .map-side .view-nav, .map-side .route:has([data-tier]) { grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); }
+  .map-side .map-nav-label { grid-column: 1/-1; }
+  .map-menu .map-shortcuts { display: flex; flex-wrap: wrap; }
+}
+@media(max-width:520px) {
+  .wrap { padding: 20px 14px 16px; }
+  .map-heading h1 { font-size: 1.38rem; }
+  .map-layout :is(article,.overview,.concept-section,.reference,.panel) { padding: 15px; }
+  .map-layout .recap-entry a { gap: 4px 8px; }
+}
+@media print {
+  .map-side { display: none; }
+  .map-layout { display: block; }
+}
+</style>
+</head>
+<body>
+<div class="desk-homebar"><a href="../index.html#catalog">← 返回书桌</a></div>
+<div class="wrap">
+  <header class="map-heading" aria-labelledby="page-title">
+    <div class="map-heading-line">
+    <div class="map-brand"><span class="map-mark" aria-hidden="true">链</span>
+      <div><div class="map-kicker">学懂基础 / 请求实验室</div><h1 id="page-title">Spring 和 Redis 怎么配合？</h1></div>
+    </div><span class="map-context">EchoMind · 雅鉴生活志</span></div>
+    <p class="map-intro">先跟着一个请求走，看清谁接活、谁存数据、用户什么时候拿到结果。</p>
+  </header>
+  <div class="map-layout">
+    <aside class="map-side" aria-label="实验室导航">
+      <button class="map-menu-toggle" type="button" aria-expanded="false" aria-controls="map-menu">实验室导航</button>
+      <div class="map-menu" id="map-menu"><nav class="view-nav" id="view-nav" aria-label="学习入口">
+    <a class="choice" id="overview-link" href="#overview">5 分钟看懂架构</a>
+    <a class="choice" id="lab-link" href="#lab">动手实验</a>
+    <a class="choice" id="concepts-link" href="#concepts">查概念</a>
+  </nav>
+<nav class="syllabus" id="lab-route" hidden aria-label="学习路线"><h2>学习路线</h2><ol class="lesson-list" id="lesson-list"></ol></nav></div>
+    </aside>
+  <main class="map-main">
+  <section class="overview" id="overview" aria-labelledby="overview-title">
+    <h2 id="overview-title">先走通一条请求</h2>
+    <div class="overview-tabs scenario-controls" id="tour-projects" role="group" aria-label="选择架构示例"></div>
+    <p class="tour-purpose" id="tour-purpose"></p>
+    <div class="tour-map" id="tour-map" aria-label="当前示例的架构"></div>
+    <div class="tour-beats" id="tour-beats" role="group" aria-label="选择讲解步骤"></div>
+    <section class="tour-frame" aria-labelledby="tour-title" aria-live="polite">
+      <span class="label" id="tour-progress"></span>
+      <h3 id="tour-title"></h3>
+      <p id="tour-caption"></p>
+      <p class="tour-data" id="tour-data"></p>
+    </section>
+    <div class="tour-actions">
+      <a id="tour-lab" href="#lab">打开对应实验 →</a>
+      <button class="move primary" id="tour-next" type="button">下一幕 →</button>
+    </div>
+  </section>
+  <section id="lab" class="workspace" aria-label="请求链路实验" hidden>
+    
+    <article class="lesson" aria-labelledby="lesson-title">
+      <div class="section-top"><span class="label" id="project"></span><span class="chip">教学模拟</span></div>
+      <h2 id="lesson-title"></h2>
+      <p class="intro" id="intro"></p>
+      <section class="request-map" aria-labelledby="map-title">
+        <h3 id="map-title">五节课共用的请求图</h3>
+        <ol class="map-track" id="map-track" aria-label="请求阶段"></ol>
+        <p class="map-background" id="map-background">后台执行 · 缓存重建或消息消费</p>
+        <p class="map-note" id="map-note"></p>
+        <div class="map-links"><span>Redis 用在哪</span><div class="scenario-controls" id="map-roles" role="group" aria-label="Redis 在各节的用途"></div></div>
+      </section>
+      <p class="scenario-note" id="login-guide" hidden><strong>试一遍登录请求</strong>　先沿「token 有效」走到登录拦截器，再切换到「token 已失效」，看看同一个拦截器会怎样处理。</p>
+      <div class="scenario-row" role="group" aria-label="切换场景"><span>切换场景</span><div class="scenario-controls" id="scenarios"></div></div>
+      <p class="scenario-note" id="scenario-note"></p>
+      <ol class="flow" id="flow" aria-label="流程节点"></ol>
+      <section class="current" aria-labelledby="step-title">
+        <div class="step-top"><span class="kind" id="actor"></span><span class="chip" id="step-progress"></span></div>
+        <h3 id="step-title" tabindex="-1"></h3><p id="step-text"></p><code class="focus-code" id="step-code"></code>
+      </section>
+      <h3 class="data-heading">走完这一步，数据变成什么？</h3>
+      <dl class="state-grid" id="state"></dl>
+      <section class="prediction" id="prediction" aria-labelledby="prediction-title" hidden>
+        <h3 id="prediction-title">先预测下一步</h3>
+        <p id="prediction-question"></p>
+        <div class="quiz-options" id="prediction-options"></div>
+        <p id="prediction-feedback" role="status"></p>
+      </section>
+      <div class="controls">
+        <button id="restart" class="move" type="button">回到第一步</button>
+        <div><button id="prev" class="move" type="button" aria-keyshortcuts="ArrowLeft">上一步</button><button id="next" class="move primary" type="button" aria-keyshortcuts="ArrowRight">下一步 →</button></div>
+      </div>
+      <p id="announce" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+      <details id="source-details"><summary>查看本节源码位置</summary><div class="source" id="sources"></div></details>
+      <details class="comparison" id="comparison"><summary>并排看两个场景</summary>
+        <p class="comparison-note">先看当前场景，再看所选的对照场景。两张卡片从第一个不同的步骤讲起，底色标出不同的值。</p>
+        <label class="compare-choice" for="compare-scenario">对照场景 <select id="compare-scenario"></select></label>
+        <div class="compare-grid" id="compare-grid"></div>
+      </details>
+      <section class="quiz" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-top"><h3 id="quiz-title">停一下，试着判断</h3><span class="chip">每节一题</span></div>
+        <p class="quiz-question" id="quiz-question"></p>
+        <div class="quiz-options" id="quiz-options"></div>
+        <p id="quiz-feedback" class="quiz-feedback" role="status"></p>
+        <p class="oral" id="oral"></p>
+      </section>
+    </article>
+  </section>
+  <section class="concept-section" id="concepts" aria-labelledby="concept-title" hidden>
+    <h2 id="concept-title">概念索引</h2><p>点一个名词，看看它解决什么问题，再回到使用它的链路。</p>
+    <div class="concept-buttons" id="concept-buttons" role="group" aria-label="概念"></div>
+    <div class="concept-info"><h3 id="concept-name"></h3><p id="concept-text"></p><button id="concept-jump" class="choice" type="button">回到示例 ↑</button></div>
+  </section>
+  <section class="reference" id="reference" aria-labelledby="reference-title" hidden>
+    <h2 id="reference-title">官方资料</h2>
+    <ul>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans/introduction.html" target="_blank" rel="noopener noreferrer">Spring 容器与依赖注入</a></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html" target="_blank" rel="noopener noreferrer">Spring MVC 请求入口</a></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html" target="_blank" rel="noopener noreferrer">Spring 事务注解</a></li>
+      <li><a href="https://redis.io/docs/latest/develop/data-types/" target="_blank" rel="noopener noreferrer">Redis 数据结构</a></li>
+      <li><a href="https://redis.io/docs/latest/commands/ttl/" target="_blank" rel="noopener noreferrer">Redis TTL</a></li>
+      <li><a href="https://redis.io/docs/latest/develop/programmability/eval-intro/" target="_blank" rel="noopener noreferrer">Redis Lua</a></li>
+    </ul>
+  </section>
+  </main>
+  </div>
+  <footer>流程根据 2026-11-06 工作区源码整理。状态值为教学例子，页面在浏览器内模拟状态变化。</footer>
+</div>
+<script>
+'use strict';
+
+const node = (title, actor, kind, text, code, changes = {}) => ({title, actor, kind, text, code, changes});
+const scene = (title, premise, initial, steps) => ({title, premise, initial, steps});
+const echo = 'EchoMindJava/';
+const ya = '雅鉴生活志/';
+
+const loginRequest = node('收到受保护请求', 'Spring MVC', 'spring',
+  '浏览器带上登录时收到的 token。Spring MVC 匹配请求，执行处理器前先经过拦截器链。',
+  'authorization: demo-token');
+const loginFinish = node('请求结束后清理', '刷新拦截器', 'spring',
+  '请求结束后清除当前线程里的用户。下一条请求进入复用线程时，再根据自己的 token 恢复身份。',
+  'afterCompletion → UserHolder.removeUser()', {线程身份:'已清除'});
+
+const cacheRead = node('先读商铺缓存', 'CacheClient / Redis', 'redis',
+  '商铺详情会先读取一个 String key。命中时，Java 解析 JSON，拿到数据和逻辑过期时间。',
+  'GET cache:shop:1');
+
+const memorySnapshot = node('截取压缩快照', 'MemoryManager', 'spring',
+  '达到默认阈值 15 条后读取列表快照。准备压缩较早的消息，最近 5 条保留。模型生成摘要期间，其他请求仍可能追加消息。',
+  'LRANGE → 生成摘要', {压缩状态:'正在生成摘要'});
+const memoryPush = count => node('向列表头追加', 'Spring Data Redis', 'redis',
+  'Java 把一条消息序列化为 JSON，追加到列表头，并刷新消息 key 的有效期。读取用于对话时再还原为时间顺序。',
+  'LPUSH wm:7:c1', {消息List:count+' 条'});
+
+const orderReserve = node('Redis 预扣库存', 'Redis Lua', 'redis',
+  '脚本检查库存与已购用户，写入待投递事件、扣减 Redis 库存并记录购买者。HTTP 返回的是受理编号。',
+  'String 库存 + Set 买家 + Hash outbox', {Redis库存:'0', 待投递:'outbox 有订单事件'});
+const orderPublish = node('后台投递 Kafka', 'OrderOutboxPublisher', 'background',
+  '此教学路径先收到 Broker 确认并移除待投递事件，再观察消费。实际消费与发布确认可能交错。',
+  'send → Broker 确认 → HDEL', {待投递:'已收到确认，已移除'});
+const orderProxy = node('经 Spring 代理调用', 'Kafka 消费者', 'spring',
+  '消费者从消息取得用户 ID，并在持有用户锁时调用注入的订单 Service。这个跨 Bean 的调用可以进入事务代理。',
+  'orders.createVoucherOrder(order)', {数据库事务:'已进入事务'});
+const orderWrite = node('在 MySQL 内扣库存', 'MySQL', 'database',
+  'Service 检查订单 ID 和购买规则，然后在事务内条件扣减数据库库存。此处的扣减还未提交。',
+  'UPDATE ... WHERE stock > 0', {MySQL库存:'0（事务内暂存）', 数据库事务:'扣库存后待写订单'});
+
+const lessons = [
+  {
+    short:'Spring 怎样接请求', tag:'Boot · Bean · MVC', project:'EchoMind',
+    title:'从 POST /chat 认识 Spring',
+    intro:'先区分启动时的对象装配和每次请求的执行。再看业务代码怎样借助 Spring Data Redis 读数据。',
+    sources:[
+      [echo+'src/main/java/com/echomind/EchoMindJavaApplication.java','应用启动'],
+      [echo+'src/main/java/com/echomind/api/EchoMindController.java','构造器依赖与 chat 入口'],
+      [echo+'src/main/java/com/echomind/memory/MemoryManager.java','getContext 与 Redis 读写']
+    ],
+    scenarios:[
+      scene('第一次对话','假设用户开启了新会话，Redis 暂无该会话的近期消息和摘要。',
+        {容器:'准备启动',请求:'等待进入',Redis读取:'未访问',响应:'未生成'}, springSteps(false)),
+      scene('同一会话继续问','假设用户沿用同一会话，Redis 已有该会话的近期消息。',
+        {容器:'准备启动',请求:'等待进入',Redis读取:'未访问',响应:'未生成'}, springSteps(true))
+    ],
+    quiz:['在 chat 里使用的 MemoryManager 是从哪里来的？',
+      ['浏览器随 JSON 请求一起传入。','Spring 容器在创建 Controller 时把依赖传进构造器。'],1,
+      '构造器写明依赖，容器在装配对象时提供对应的 Bean。这个过程发生在请求进入之前。']
+  },
+  {
+    short:'登录态如何恢复', tag:'拦截器 · Hash · TTL', project:'雅鉴生活志',
+    title:'携带 token 的请求怎样找到用户？',
+    intro:'Redis 保存登录态。ThreadLocal 暂存当前请求的用户。通过两次拦截看清它们怎样接力。',
+    sources:[
+      [ya+'src/main/java/com/hmdp/service/impl/UserServiceImpl.java','登录成功后保存 Hash 和 TTL'],
+      [ya+'src/main/java/com/hmdp/config/MvcConfig.java','刷新拦截器 order 0，登录拦截器 order 1'],
+      [ya+'src/main/java/com/hmdp/utils/RefreshTokenInterceptor.java','恢复身份、续期与清理'],
+      [ya+'src/main/java/com/hmdp/utils/LoginInterceptor.java','受保护接口校验']
+    ],
+    scenarios:[
+      scene('token 有效','前提是登录接口已把用户摘要写入 Redis Hash，当前请求访问受保护接口。',
+        {Redis登录态:'Hash 有用户 7',线程身份:'空',权限判断:'未检查',HTTP结果:'未返回'}, [
+          loginRequest,
+          node('查 Hash 并续期','刷新拦截器 / Redis','redis','刷新拦截器先清理线程身份，再用 token 查 Hash。找到后将用户写入 UserHolder，并刷新 Redis key 的有效期。','HGETALL login:token:demo-token → EXPIRE',{Redis登录态:'用户 7，TTL 已刷新',线程身份:'用户 7'}),
+          node('检查是否登录','登录拦截器','spring','登录拦截器检查 UserHolder，发现已有用户，允许 Controller 执行业务。','LoginInterceptor.preHandle',{权限判断:'通过'}),
+          node('执行业务','Controller / Service','spring','业务可以从当前线程取得用户 7，并据此查该用户自己的记录。','UserHolder.getUser()', {HTTP结果:'业务响应'}),
+          loginFinish
+        ]),
+      scene('token 已失效','请求带着一个已过期的 token，当前路径要求登录。',
+        {Redis登录态:'key 已过期',线程身份:'空',权限判断:'未检查',HTTP结果:'未返回'}, [
+          loginRequest,
+          node('查不到登录态','刷新拦截器 / Redis','redis','Redis 返回空结果，刷新拦截器保留空身份。后续由登录拦截器判断这个路径是否需要拦截。','HGETALL → 空结果'),
+          node('拒绝请求','登录拦截器','spring','受保护接口缺少当前用户，返回 401。本场景在业务 Controller 之前结束。','response.setStatus(401)', {权限判断:'拒绝',HTTP结果:'401 Unauthorized'}),
+          loginFinish
+        ])
+    ],
+    quiz:['两条请求使用了同一个工作线程，为什么请求结束后要清理 UserHolder？',
+      ['让下一条请求重新按自己的 token 恢复身份，避免沿用上一条的用户。','为了让 Redis 同时删除用户的登录 key。'],0,
+      'ThreadLocal 是 Java 线程里的状态，清理它和删除 Redis 登录 key 是两个独立操作。']
+  },
+  {
+    short:'一次商铺缓存查询', tag:'String · 回源 · 逻辑过期', project:'雅鉴生活志',
+    title:'Redis 缓存命中后，MySQL 还会被查吗？',
+    intro:'固定查询同一个商铺，只改变缓存状态。看命中、未命中和逻辑过期如何分叉。',
+    sources:[
+      [ya+'src/main/java/com/hmdp/service/impl/ShopServiceImpl.java','queryById 与 update'],
+      [ya+'src/main/java/com/hmdp/utils/CacheClient.java','queryWithLogicalExpire、loadMissing 和 refresh']
+    ],
+    scenarios:[
+      scene('缓存有效','Redis 已有商铺 JSON，应用记录的 expireTime 仍在未来。',
+        {Redis缓存:'有效 JSON',MySQL查询:'0 次',后台重建:'未安排',用户看到:'等待'}, [
+          cacheRead,
+          node('检查有效时间','CacheClient','spring','应用检查 expireTime，确认缓存仍然有效，直接使用其中的数据。','RedisData.expireTime'),
+          node('返回缓存数据','ShopService','spring','当前请求直接拿到缓存中的商铺信息，MySQL 查询次数保持 0。','Result.ok(shop)',{用户看到:'缓存里的商铺'})
+        ]),
+      scene('缓存未命中','Redis 中没有该 key，教学例子假设取得重建锁，复查仍为空，MySQL 中存在商铺。',
+        {Redis缓存:'无 key',MySQL查询:'0 次',后台重建:'未安排',用户看到:'等待'}, [
+          cacheRead,
+          node('加锁并再查一次','CacheClient / Redisson','spring','未命中时尝试获取该 key 对应的锁。获得锁后再读 Redis，避免前一个线程已经补好缓存却重复回源。','loadMissing → tryLock → GET'),
+          node('从数据库取数据','MyBatis-Plus / MySQL','database','复查仍无值后调用 getById，取得数据库中的商铺记录。','getById(1)',{MySQL查询:'1 次'}),
+          node('填缓存并返回','CacheClient / Redis','redis','把商铺数据和 expireTime 包装成 JSON 写进 String，再把商铺返回给调用方。','setWithLogicalExpire',{Redis缓存:'商铺 JSON + expireTime',用户看到:'从 MySQL 读取的商铺'})
+        ]),
+      scene('逻辑过期','Redis key 还在，JSON 里的 expireTime 已过去。这里演示后台刷新成功的一种执行顺序。',
+        {Redis缓存:'旧 JSON，逻辑过期',MySQL查询:'0 次',后台重建:'未安排',用户看到:'等待'}, [
+          cacheRead,
+          node('选择旧值并安排刷新','请求线程','spring','请求先选用旧值作为本次返回内容，同时尝试提交刷新任务。队列满时仍可能先返回旧值。','rebuild.execute(...) → 返回旧值',{后台重建:'已安排',用户看到:'旧商铺数据'}),
+          node('后台加锁并回源','重建线程 / MySQL','background','本例后台拿到锁并确认仍需重建，从数据库获取商铺。拿锁失败时可以跳过本次刷新。','refresh → tryLock → getById',{MySQL查询:'1 次',后台重建:'正在刷新'}),
+          node('后台回写新值','Redis','redis','新缓存供后续请求使用。本次请求选中的旧值保持原样。','SET cache:shop:1',{Redis缓存:'新 JSON + 新 expireTime',后台重建:'已完成'})
+        ])
+    ],
+    quiz:['在逻辑过期场景中，expireTime 到了，为什么 Redis 还能返回 JSON？',
+      ['expireTime 是应用放进 JSON 的时间字段，Redis 仍可返回整个 String。','因为 Redis 自动替应用延长了 key 的 TTL。'],0,
+      '应用逻辑过期判断和 Redis 自身 key 的过期机制是两层。当前商铺正常缓存把 expireTime 写在 JSON 内。']
+  },
+  {
+    short:'对话记忆怎么压缩', tag:'List · String · Lua', project:'EchoMind',
+    title:'写摘要时来了新消息，会被误删吗？',
+    intro:'从追加一条消息出发。看 Java 如何生成摘要，再让 Redis 检查快照后更新数据。',
+    sources:[
+      [echo+'src/main/java/com/echomind/memory/MemoryManager.java','addMessage 与 compress'],
+      [echo+'src/main/resources/memory-compress.lua','对照列表快照、写摘要与截断'],
+      [echo+'src/main/resources/application.yml','工作记忆默认阈值']
+    ],
+    scenarios:[
+      scene('普通追加','从 13 条近期消息开始，本例只观察一次 addMessage 调用。',
+        {消息List:'13 条',摘要String:'旧摘要',压缩状态:'未开始',脚本结果:'未执行'}, [
+          memoryPush(14),
+          node('未达到压缩阈值','MemoryManager','spring','追加后是 14 条，低于默认的 15 条阈值，当前调用保留原摘要和完整列表。','LLEN → 14 < 15',{压缩状态:'本次跳过'})
+        ]),
+      scene('触发压缩','从 14 条开始，追加后达到默认阈值 15 条。本例模型生成摘要成功，快照期间列表未变化。',
+        {消息List:'14 条',摘要String:'旧摘要',压缩状态:'未开始',脚本结果:'未执行'}, [
+          memoryPush(15), memorySnapshot,
+          node('快照一致，应用压缩','Redis Lua','redis','脚本逐条核对列表，快照一致才合并旧摘要与本次摘要，保留最近 5 条并刷新有效期。','LLEN / LINDEX → SET / LTRIM',{消息List:'5 条',摘要String:'旧摘要 + 新摘要',压缩状态:'完成',脚本结果:'1，已应用'})
+        ]),
+      scene('压缩期间来了新消息','从 14 条开始，达到阈值并开始压缩。教学例子中另一次写入抢在本轮脚本之前到达。',
+        {消息List:'14 条',摘要String:'旧摘要',压缩状态:'未开始',脚本结果:'未执行'}, [
+          memoryPush(15), memorySnapshot,
+          node('另一请求追加','另一个请求 / Redis','background','模型还在生成摘要时，有新消息写到了同一个列表。','LPUSH → 列表从 15 条变 16 条',{消息List:'16 条'}),
+          node('快照变化，放弃应用','Redis Lua','redis','脚本检查发现当前列表长度与旧快照不同，本轮压缩结果不应用。原摘要和新消息都保留。','LLEN 对不上 → return 0',{压缩状态:'本轮未应用',脚本结果:'0，快照已变化'})
+        ])
+    ],
+    quiz:['模型生成摘要期间，哪一步防止本轮压缩误删新消息？',
+      ['在 Java 读到列表长度时马上截断。','生成摘要后，在 Redis 脚本内核对快照，再决定是否写入和截断。'],1,
+      '读快照和模型调用之间存在时间差。把最终检查与写入放在同一次脚本执行中，可以避免用过期快照覆盖新状态。']
+  },
+  {
+    short:'秒杀与事务边界', tag:'Lua · Kafka · @Transactional', project:'雅鉴生活志',
+    title:'数据库回滚后，Redis 库存会怎样？',
+    intro:'把 Redis 预扣、Kafka 投递和 MySQL 事务分开看。对照成功、回滚和发布确认超时的状态变化。',
+    sources:[
+      [ya+'src/main/resources/seckill.lua','Redis 内检查与预扣'],
+      [ya+'src/main/java/com/hmdp/messaging/OrderOutboxPublisher.java','发布确认与 outbox'],
+      [ya+'src/main/java/com/hmdp/messaging/OrderConsumer.java','消费、用户锁与 Service 调用'],
+      [ya+'src/main/java/com/hmdp/service/impl/VoucherOrderServiceImpl.java','createVoucherOrder 事务']
+    ],
+    scenarios:[
+      scene('正常提交','示例初始库存为 1，展示一笔订单从受理到 MySQL 提交的过程。',
+        {Redis库存:'1',MySQL库存:'1',待投递:'无事件',数据库事务:'未开始',订单记录:'0 条'}, [
+          orderReserve, orderPublish, orderProxy, orderWrite,
+          node('订单保存，事务提交','MySQL','database','订单保存成功，事务把库存扣减和订单一起提交。消费者随后释放用户锁。','INSERT → COMMIT',{MySQL库存:'0（已提交）',数据库事务:'已提交',订单记录:'1 条'})
+        ]),
+      scene('写订单失败并回滚','前四步与正常场景一致。假设保存订单失败，业务抛出运行时异常，当前 MySQL 事务回滚。',
+        {Redis库存:'1',MySQL库存:'1',待投递:'无事件',数据库事务:'未开始',订单记录:'0 条'}, [
+          orderReserve, orderPublish, orderProxy, orderWrite,
+          node('MySQL 回滚','Spring 事务 / MySQL','database','事务内的数据库扣减回滚。之前 Redis 脚本里的预扣保持为 0，本次消费以异常结束，需要结合消息状态核对重试和后续结果。','异常 → ROLLBACK',{MySQL库存:'1（已回滚）',数据库事务:'回滚',订单记录:'0 条'})
+        ]),
+      scene('发布确认超时','订单已在 Redis 中受理。发送方在等待预算内未收到 Broker 确认。',
+        {Redis库存:'1',MySQL库存:'1',待投递:'无事件',数据库事务:'未开始',订单记录:'0 条'}, [
+          orderReserve,
+          node('发送方保留事件','OrderOutboxPublisher','background','没有收到确认时保留 outbox，供后续重试。Broker 可能已收到消息，消费状态需要另行检查。','等待确认超时 → 保留 outbox',{待投递:'保留，投递结果未知',MySQL库存:'待核对',数据库事务:'待核对',订单记录:'待核对'})
+        ])
+    ],
+    quiz:['为什么不能指望 @Transactional 把前面的 Redis 预扣一起回滚？',
+      ['因为它控制的是订单 Service 中的 MySQL 事务，Redis 预扣已经由另一阶段执行。','因为消费者必须把 Lua 文件再读一遍，事务才会同时覆盖两个存储。'],0,
+      '当前订单事务保护 MySQL 扣库存与写订单。Redis、消息投递与消费确认分别处在各自的边界。']
+  }
+];
+
+function springSteps(hasHistory) {
+  return [
+    node('启动并装配依赖','Spring Boot / 容器','spring','Spring Boot 启动应用。Spring 容器管理带 @Service 的 MemoryManager，并把它注入 Controller 的构造器。这个装配阶段发生在请求到来之前。','@SpringBootApplication → @Service → 构造器注入',{容器:'Controller 与服务已装配'}),
+    node('匹配请求处理方法','Spring MVC','spring','请求进入 DispatcherServlet，再由 MVC 的请求映射找到 Controller 中处理 POST /chat 的方法。','POST /chat → @PostMapping',{请求:'已匹配 chat 方法'}),
+    node('调用业务服务','EchoMindController','spring','Controller 使用用户与会话标识调用 MemoryManager 读取上下文。该方法还会组织后续问答流程。','memoryManager.getContext(...)',{请求:'正在读取当前会话'}),
+    node('通过模板访问 Redis','Spring Data Redis','redis',hasHistory?'MemoryManager 用 StringRedisTemplate 读取有序消息和摘要，组装会话上下文。':'MemoryManager 用 StringRedisTemplate 读取有序消息和摘要。当前会话没有记录，因此得到空消息和空摘要。','LRANGE wm:7:c1 / GET summary:7:c1',{Redis读取:hasHistory?'取得近期消息':'得到空上下文'}),
+    node('生成并返回响应','Spring MVC','spring','业务链完成生成、校验与会话写回，Controller 返回 ChatResponse，由 Spring MVC 的消息转换机制写成 JSON 响应。','ChatResponse → HTTP JSON',{请求:'完成',响应:'JSON 已返回'})
+  ];
+}
+
+const chatActors = [
+  ['browser','用户','发请求、收回答','↔'],
+  ['spring','Spring 应用','接请求、跑业务','↔'],
+  ['redis','Redis','按会话存消息']
+];
+const architectureTours = [
+  {
+    name:'EchoMind · 发一条消息',
+    purpose:'普通对话。用户发一条消息，跟着它看 Java 应用什么时候需要 Redis。',
+    lesson:0,
+    lanes:[['这次 HTTP 请求',chatActors]],
+    beats:[
+      ['收到请求',['browser','spring'],'Spring 先接住请求',
+        '浏览器发出 POST /chat。Spring MVC 根据请求路径找到对应的 Controller，交给你写的 Java 业务代码执行。',
+        '这一步传的是用户输入和会话标识。'],
+      ['找回历史',['spring','redis'],'Java 应用去 Redis 取上下文',
+        'Spring 是 Java 应用里使用的框架。Redis 是应用连接的数据服务。Controller 调用记忆服务，用会话标识去 Redis 读近期消息和摘要。',
+        '同一个会话再次提问时，取回的是这个会话此前留下的消息。'],
+      ['回给用户',['spring','redis','browser'],'应用组织回答，写回会话',
+        '应用组织模型回答，保存这一轮对话，再把结果作为 HTTP 响应回给浏览器。',
+        '用户这一轮拿到回答。写回 Redis 的消息供后续对话读取。']
+    ]
+  },
+  {
+    name:'雅鉴 · 抢一张券',
+    purpose:'秒杀下单。把用户拿到受理编号，和后台把订单写进数据库，分成两条线看。',
+    lesson:4,
+    handoff:'Redis 留下一条待发送的订单事件，后台发布器从这里接手。',
+    lanes:[
+      ['请求线 · 用户等待受理',[
+        ['browser','用户','抢券、收编号','↔'],
+        ['spring','Spring 接口','校验并受理','↔'],
+        ['redis','Redis','预扣、留事件']
+      ]],
+      ['后台线 · 接力处理订单',[
+        ['publisher','发布器','取出待发事件','→'],
+        ['kafka','Kafka','存放订单事件','→'],
+        ['consumer','消费者','处理订单事件','→'],
+        ['mysql','MySQL','存正式订单']
+      ]]
+    ],
+    beats:[
+      ['先受理',['browser','spring','redis'],'用户先拿到受理编号',
+        '接口校验优惠券和活动时间，再通过 Redis 完成预扣，并留下待发送的订单事件。接口成功返回时给用户一个编号。',
+        '受理编号代表请求已受理。订单是否已在 MySQL 落库，需要看后台的处理结果。'],
+      ['发消息',['redis','publisher','kafka'],'Kafka 接到一条订单事件',
+        '后台发布器把待发送的事件发给 Kafka，消费者从 Kafka 取消息处理。前面的 HTTP 接口可以独立返回。',
+        '消息携带订单编号、用户编号和券编号。'],
+      ['存订单',['consumer','mysql'],'消费者把订单写进 MySQL',
+        'Spring 消费者调用订单服务。正常情况下，数据库库存扣减和订单记录一起提交。',
+        '走完这一步，MySQL 中才有这笔已提交的订单。']
+    ]
+  }
+];
+
+const requestStages = [
+  ['接入请求','路由与拦截'],
+  ['执行业务','Controller / Service'],
+  ['读写数据','Redis 或 MySQL'],
+  ['返回结果','HTTP 响应']
+];
+const redisRoles = ['登录态','商铺缓存','会话记忆','秒杀预扣'];
+const prediction = (reveal, question, options, answer, explanation) =>
+  ({reveal,question,options,answer,explanation});
+const learningGuides = [
+  {
+    stages:[0,1,2,3],
+    note:'启动时先把 Controller 和 Service 装配好。请求进来后才走这条线，读数据时由业务代码决定访问哪个存储。',
+    oral:'用 30 秒讲清一次 POST /chat。什么时候注入 MemoryManager？什么时候才读 Redis？',
+    predictions:[
+      prediction(3,'读完 Redis，这个新会话会拿到什么？',
+        ['从其他会话复用历史','空消息和空摘要'],1,'读取使用当前用户和会话的 key。这个会话的两个 key 都没有数据。'),
+      prediction(3,'同一个会话再次发问，MemoryManager 会拿到什么？',
+        ['拿到该会话的近期消息','拿到空上下文，每次请求都从零开始'],0,'新 HTTP 请求仍使用同一个会话标识，所以能查到上一次留下的近期消息。')
+    ]
+  },
+  {
+    stages:[0,2],
+    note:'登录校验发生在业务方法之前。这里访问 Redis 是为了从 token 恢复当前用户。',
+    oral:'用 30 秒说清两个拦截器的先后、Redis Hash 和 ThreadLocal 各存什么，以及请求结束时清理什么。',
+    predictions:[
+      prediction(2,'下一位登录拦截器会让请求进入 Controller 吗？',
+        ['会，当前线程已经有用户','会拒绝，因为还需要查一次 Redis'],0,'刷新拦截器已把用户放进 UserHolder，登录拦截器直接检查这个线程里的用户。'),
+      prediction(2,'当前线程没有用户，受保护接口接下来会怎样？',
+        ['继续执行 Controller','在 Controller 之前返回 401'],1,'登录拦截器发现 UserHolder 为空，设置 401 并停止本次请求的业务执行。')
+    ]
+  },
+  {
+    stages:[1,2,3], background:true,
+    note:'进入商铺业务后，先读 Redis。缓存状态会决定请求线程是否回源，以及是否安排后台重建。',
+    oral:'用 30 秒区分缓存有效、查不到 key 和逻辑过期。说出用户先看到什么，以及 MySQL 在哪条线程上被查询。',
+    predictions:[
+      prediction(2,'返回商铺时，这次请求查了几次 MySQL？',
+        ['0 次，直接用缓存','1 次，仍需查库确认'],0,'缓存有效，直接用缓存中的商铺数据，MySQL 查询次数保持 0。'),
+      prediction(2,'已经拿到锁，复查仍没有缓存。下一步去哪里取商铺？',
+        ['继续只查 Redis','从 MySQL 查询商铺'],1,'本例在锁内确认 key 仍未命中，再从数据库取记录，随后才填缓存。'),
+      prediction(1,'Redis 里还有旧 JSON，但逻辑时间到了。这次请求先选用哪个值？',
+        ['用旧值，并尝试安排刷新','等后台写好新值再返回'],0,'本次请求先选旧值。后台回写的新值供后续请求使用。')
+    ]
+  },
+  {
+    stages:[1,2],
+    note:'对话业务用 Redis List 保存近期消息，用 String 保存摘要。生成摘要和核对快照分成两步。',
+    oral:'用 30 秒说清生成摘要期间为什么可能有新消息，以及脚本在哪一步保护新消息。',
+    predictions:[
+      prediction(1,'列表现在是 14 条，这次追加会触发压缩吗？',
+        ['会，马上写摘要并截断','不会，保留 14 条和旧摘要'],1,'默认阈值是 15 条，达到阈值才尝试压缩。'),
+      prediction(2,'摘要生成成功，列表仍和快照一致。脚本执行后还留几条近期消息？',
+        ['5 条，另外写入合并后的摘要','15 条，只改摘要'],0,'脚本确认快照一致后同时更新摘要和截断列表，保留最近 5 条。'),
+      prediction(3,'快照里有 15 条，实际列表已有 16 条。脚本会怎么处理？',
+        ['仍按快照截断到 5 条','跳过本轮压缩，保留 16 条和旧摘要'],1,'脚本先检查长度，发现不匹配就返回 0，列表和摘要都保留。')
+    ]
+  },
+  {
+    stages:[1,2,3], background:true,
+    note:'请求侧完成 Redis 预扣后返回受理结果。Kafka 投递和 MySQL 消费事务在后台链路中执行。',
+    oral:'用 30 秒讲清受理、投递确认和数据库提交分别意味着什么，再说明 MySQL 回滚后如何判断 Redis 库存。',
+    predictions:[
+      prediction(4,'写订单成功后，这笔 MySQL 事务一起提交了什么？',
+        ['库存扣减和订单记录','只有订单，库存还等另一笔事务'],0,'库存扣减和订单记录在同一笔 MySQL 事务里提交。最终 MySQL 库存为 0，订单有 1 条。'),
+      prediction(4,'写订单抛出异常后，Redis 库存和 MySQL 库存分别是多少？',
+        ['Redis 为 1，MySQL 为 1','Redis 为 0，MySQL 为 1'],1,'MySQL 恢复事务开始前的库存。此前 Redis 脚本已经预扣，库存保持为 0。'),
+      prediction(1,'发送方等待确认超时，下一步该怎么处理 outbox？',
+        ['保留事件，投递结果待核对','删除事件，认定 Broker 没收到'],0,'超时只说明发送方没在预算内收到确认。事件留在 outbox，Broker 与消费状态仍需核对。')
+    ]
+  }
+];
+
+const concepts = [
+  ['Spring Boot','启动与配置','帮应用启动并提供常用配置。启动以后，由 Spring 容器管理组件，MVC 负责接收和分派请求。',0,0],
+  ['Bean / DI','Spring 管对象和依赖','Bean 是容器管理的对象。DI 是把依赖提供给这个对象，例如把 MemoryManager 传进 Controller 的构造器。',0,0],
+  ['Spring MVC','把 HTTP 交给处理方法','请求进入 DispatcherServlet，再匹配 Controller 的处理方法。登录场景还会在调用方法之前执行拦截器。',0,1],
+  ['Spring Data Redis','Java 调用 Redis 的接口层','StringRedisTemplate 是 Java 对象。opsForValue、opsForHash、opsForList 分别提供不同数据结构的操作，实际数据存在 Redis 服务里。',0,3],
+  ['Hash / TTL','保存并续期登录态','Hash 可按字段保存一个用户摘要。TTL 约束整个登录 key 的存活时间，刷新拦截器找到用户后会续期。',1,1],
+  ['ThreadLocal','同一个线程中传递当前用户','请求线程从 Redis 恢复用户后，业务代码从 UserHolder 读该用户。请求结束时要清理线程变量，Kafka 消费端从消息取用户 ID。',1,4],
+  ['String / 逻辑过期','缓存一个完整的 JSON','商铺缓存把数据与 expireTime 一起放进 String。代码看到逻辑过期后可先返回旧值，再安排刷新。',2,1,2],
+  ['List / String','分别放近期消息和摘要','List 方便逐条追加和截断。会话摘要作为一份文本存在 String，两者由当前用户和会话定位。',3,0,1],
+  ['Lua','把一组 Redis 操作一起执行','示例中用 Lua 核对会话快照后写摘要与截断，也用 Lua 做秒杀预扣。脚本原子执行描述的是 Redis 内的执行边界。',3,2,1],
+  ['Set','记录无重复的成员','秒杀脚本把购买过的用户 ID 放进 Set，下次通过 SISMEMBER 检查该用户是否已经购买。',4,0],
+  ['AOP / @Transactional','给数据库业务划出事务边界','事务是代理附加在业务方法外的一种行为。当前消费者调用注入的 Service，代理控制事务提交或回滚。同类 this 调用绕过该代理的拦截。',4,2,1]
+];
+
+const ui = id => document.getElementById(id);
+const state = {lesson:0, scenario:0, step:0, concept:0, quiz:null, prediction:null, compare:1};
+const tour = {project:0, beat:0};
+const views = ['overview','lab','concepts'];
+let deskReady = false;
+function rememberDeskPosition() {
+  if (!deskReady || !window.DeskProgress) return;
+  const view = views.find(id => !ui(id).hidden);
+  const lesson = lessons[state.lesson];
+  const scenario = lesson.scenarios[state.scenario];
+  let detail;
+  if (view === 'lab') detail = lesson.short+' · '+scenario.title+' · 第 '+(state.step+1)+' 步';
+  else if (view === 'concepts') detail = '概念索引 · '+concepts[state.concept][0];
+  else detail = architectureTours[tour.project].name+' · 第 '+(tour.beat+1)+' 幕';
+  window.DeskProgress.remember({
+    view, lesson:state.lesson, scenario:state.scenario, step:state.step, prediction:state.prediction,
+    concept:state.concept, project:tour.project, beat:tour.beat
+  },detail);
+}
+let focusExample = false;
+const pad = value => String(value).padStart(2,'0');
+function element(tag, text, className) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+function button(text, className, action) {
+  const item = element('button',text,className);
+  item.type = 'button';
+  item.addEventListener('click',action);
+  return item;
+}
+function renderChoices(target, items, selected, renderItem, action) {
+  const focused = document.activeElement?.id;
+  target.replaceChildren(...items.map((item,index) => {
+    const control = renderItem(item,index,() => action(index));
+    control.id = target.id+'-'+index;
+    control.setAttribute('aria-pressed',String(selected === index));
+    return control;
+  }));
+  if (focused?.startsWith(target.id+'-')) ui(focused)?.focus({preventScroll:true});
+}
+function renderView(scroll = false) {
+  const hash = location.hash.slice(1);
+  const current = views.includes(hash) ? hash : 'overview';
+  for (const view of views) {
+    const active = current === view;
+    ui(view).hidden = !active;
+    ui(view+'-link').setAttribute('aria-current',active ? 'page' : 'false');
+  }
+  ui('lab-route').hidden = current !== 'lab';
+  ui('reference').hidden = current !== 'concepts';
+  if (scroll) document.querySelector('.map-layout').scrollIntoView({block:'start'});
+  if (current === 'lab' && focusExample) {
+    focusExample = false;
+    ui('step-'+state.step).focus({preventScroll:true});
+  }
+  rememberDeskPosition();
+}
+function showTour(project, beat = 0) {
+  Object.assign(tour,{project,beat});
+  const story = architectureTours[project];
+  const [label, active, title, caption, data] = story.beats[beat];
+  renderChoices(ui('tour-projects'),architectureTours,project,
+    (item,index,action) => button(item.name,'choice',action),index => showTour(index));
+  renderChoices(ui('tour-beats'),story.beats,beat,
+    (item,index,action) => button((index+1)+' · '+item[0],'choice',action),index => showTour(project,index));
+  ui('tour-purpose').textContent = story.purpose;
+  const lanes = story.lanes.map(([name,actors]) => {
+    const lane = element('section',undefined,'tour-lane');
+    const list = element('ol');
+    list.style.setProperty('--actors',actors.length);
+    for (const [id,role,job,arrow] of actors) {
+      const participating = active.includes(id);
+      const actor = element('li',undefined,participating ? 'tour-actor active' : 'tour-actor');
+      actor.append(element('strong',role),element('small',job));
+      if (arrow) {
+        const connection = element('span',arrow,'tour-arrow');
+        connection.setAttribute('aria-hidden','true');
+        actor.append(connection);
+      }
+      list.append(actor);
+    }
+    lane.append(element('h3',name),list);
+    return lane;
+  });
+  if (story.handoff) lanes.splice(1,0,element('p',story.handoff,'tour-handoff'));
+  ui('tour-map').replaceChildren(...lanes);
+  ui('tour-progress').textContent = '第 '+(beat+1)+' / '+story.beats.length+' 幕 · '+label;
+  ui('tour-title').textContent = title;
+  ui('tour-caption').textContent = caption;
+  ui('tour-data').textContent = data;
+  const atEnd = beat === story.beats.length-1;
+  ui('tour-next').textContent = atEnd ? (project === 0 ? '看秒杀链路 →' : '重看秒杀 ↺') : '下一幕 →';
+  rememberDeskPosition();
+}
+function snapshot(scenario,index) {
+  const values = {...scenario.initial};
+  for (const step of scenario.steps.slice(0,index+1)) Object.assign(values,step.changes);
+  return values;
+}
+function showLesson(index, scenario = 0, step = 0, prediction = null) {
+  Object.assign(state,{lesson:index,scenario,step,quiz:null,prediction,compare:scenario === 0 ? 1 : 0});
+  ui('source-details').open = false;
+  ui('comparison').open = false;
+  renderMap(learningGuides[index]);
+  renderComparison();
+  renderLesson();
+}
+function showStep(index) {
+  const count = lessons[state.lesson].scenarios[state.scenario].steps.length;
+  state.step = Math.max(0,Math.min(count-1,index));
+  renderLesson();
+}
+function renderLesson() {
+  const focused = document.activeElement?.id;
+  const lesson = lessons[state.lesson];
+  const scenario = lesson.scenarios[state.scenario];
+  const current = scenario.steps[state.step];
+  const guide = learningGuides[state.lesson];
+  const exercise = guide.predictions[state.scenario];
+  ui('project').textContent = lesson.project+' · 第 '+(state.lesson+1)+' 节';
+  ui('lesson-title').textContent = lesson.title;
+  ui('intro').textContent = lesson.intro;
+  ui('scenario-note').textContent = scenario.premise;
+  ui('login-guide').hidden = state.lesson !== 1;
+  ui('lesson-list').replaceChildren(...lessons.map((item,index) => {
+    const control = button(undefined,'lesson-pick',() => showLesson(index));
+    control.id = 'lesson-'+index;
+    control.setAttribute('aria-pressed',String(state.lesson === index));
+    const text = element('span');
+    text.append(element('strong',item.short),element('small',item.tag));
+    control.append(element('span',pad(index+1),'lesson-num'),text);
+    const li = element('li');
+    li.append(control);
+    return li;
+  }));
+  renderChoices(ui('scenarios'),lesson.scenarios,state.scenario,
+    (item,index,action) => button(item.title,'choice',action),
+    index => showLesson(state.lesson,index));
+  ui('flow').style.setProperty('--steps',scenario.steps.length);
+  ui('flow').replaceChildren(...scenario.steps.map((step,index) => {
+    const control = button(undefined,'',() => showStep(index));
+    control.id = 'step-'+index;
+    if (index === state.step) control.setAttribute('aria-current','step');
+    const concealed = state.step < exercise.reveal && index >= exercise.reveal;
+    const title = index === exercise.reveal ? '待验证' : '后续步骤';
+    control.append(element('span',pad(index+1),'step-n'),element('span',concealed ? title : step.title,'step-title'));
+    if (!concealed) control.append(element('span',step.actor,'step-actor'));
+    const li = element('li');
+    li.append(control);
+    return li;
+  }));
+  ui('actor').textContent = current.actor;
+  ui('actor').className = 'kind '+current.kind;
+  ui('step-progress').textContent = '步骤 '+(state.step+1)+' / '+scenario.steps.length;
+  ui('step-title').textContent = current.title;
+  ui('step-text').textContent = current.text;
+  ui('step-code').textContent = current.code;
+  const before = snapshot(scenario,state.step-1);
+  const after = snapshot(scenario,state.step);
+  ui('state').replaceChildren(...Object.entries(after).map(([name,value]) => {
+    const changed = value !== before[name];
+    const card = element('div',undefined,changed?'state-card changed':'state-card');
+    card.append(element('dt',name),element('dd',value));
+    if (changed) card.append(element('dd','上一步 '+before[name],'before'));
+    return card;
+  }));
+  ui('prev').disabled = state.step === 0;
+  ui('next').disabled = state.step === scenario.steps.length-1;
+  ui('restart').disabled = state.step === 0;
+  ui('sources').replaceChildren(...lesson.sources.map(([file,note]) => {
+    const item = element('p',note);
+    item.append(element('code',file));
+    return item;
+  }));
+  renderPrediction(exercise);
+  ui('quiz').hidden = state.step !== scenario.steps.length-1;
+  if (!ui('quiz').hidden) {
+    ui('oral').textContent = '口述练习 · '+guide.oral;
+    renderQuiz();
+  }
+  ui('announce').textContent = '第 '+(state.step+1)+' 步。'+current.title;
+  rememberDeskPosition();
+  if (focused && /^(lesson|step|scenarios)-/.test(focused)) ui(focused)?.focus({preventScroll:true});
+}
+function renderMap(guide) {
+  ui('map-track').replaceChildren(...requestStages.map(([name,detail],index) => {
+    const active = guide.stages.includes(index);
+    const item = element('li',undefined,active ? 'map-stage active' : 'map-stage');
+    item.append(element('strong',name),element('small',detail));
+    if (active) item.append(element('small','本节关注','map-focus'));
+    return item;
+  }));
+  ui('map-background').classList.toggle('active',Boolean(guide.background));
+  ui('map-background').textContent = '后台执行 · 缓存重建或消息消费'+(guide.background ? '（本节涉及）' : '');
+  ui('map-note').textContent = guide.note;
+  renderChoices(ui('map-roles'),redisRoles,state.lesson-1,
+    (name,index,action) => button(name,'choice',action), index => showLesson(index+1));
+}
+function renderPrediction(exercise) {
+  const predicting = state.step === exercise.reveal-1;
+  const reviewing = state.step === exercise.reveal && state.prediction !== null;
+  ui('prediction').hidden = !predicting && !reviewing;
+  ui('next').textContent = predicting && state.prediction !== null ? '验证预测 →' : '下一步 →';
+  if (ui('prediction').hidden) return;
+  ui('prediction-title').textContent = predicting ? '先预测下一步' : '对照你的预测';
+  ui('prediction-question').textContent = exercise.question;
+  const options = ui('prediction-options');
+  const feedback = ui('prediction-feedback');
+  const correct = state.prediction === exercise.answer;
+  feedback.className = reviewing && correct ? 'quiz-feedback correct' : 'quiz-feedback';
+  if (predicting) {
+    renderChoices(options,exercise.options,state.prediction,
+      (item,index,action) => button(item,'',action),
+      index => { state.prediction = index; renderPrediction(exercise); rememberDeskPosition(); });
+    feedback.textContent = state.prediction === null ? '' : '已记录，走到下一步核对。';
+    return;
+  }
+  options.replaceChildren(element('p','你的预测 · '+exercise.options[state.prediction]));
+  feedback.textContent = (correct ? '判断正确。' : '对照结果。')+exercise.explanation;
+}
+function renderComparison() {
+  const scenarios = lessons[state.lesson].scenarios;
+  const select = ui('compare-scenario');
+  select.replaceChildren(...scenarios.flatMap((scenario,index) => {
+    if (index === state.scenario) return [];
+    const option = element('option',scenario.title);
+    option.value = index;
+    return [option];
+  }));
+  select.value = state.compare;
+  const left = scenarios[state.scenario];
+  const right = scenarios[state.compare];
+  const commonLength = Math.min(left.steps.length,right.steps.length);
+  let branch = left.steps.slice(0,commonLength).findIndex((step,index) =>
+    JSON.stringify(step) !== JSON.stringify(right.steps[index]));
+  if (branch === -1) branch = commonLength;
+  const leftBranch = snapshot(left,branch);
+  const rightBranch = snapshot(right,branch);
+  const leftEnd = snapshot(left,left.steps.length-1);
+  const rightEnd = snapshot(right,right.steps.length-1);
+  const fields = Object.keys(leftEnd);
+  const branchFields = fields.filter(name => leftBranch[name] !== rightBranch[name]);
+  const endFields = fields.filter(name => leftEnd[name] !== rightEnd[name]);
+  const branchIsFinal = branch >= Math.max(left.steps.length,right.steps.length)-1;
+  const grid = ui('compare-grid');
+  grid.style.setProperty('--compare-rows',branchIsFinal ? 5 : 6);
+  grid.replaceChildren(...[state.scenario,state.compare].map((index,side) => {
+    const scenario = scenarios[index];
+    const step = scenario.steps[branch];
+    const card = element('section',undefined,'compare-card');
+    card.append(element('h4',(side === 0 ? '当前 · ' : '对照 · ')+scenario.title));
+    card.append(element('p',scenario.premise,'comparison-note'));
+    const label = step ? '第 '+(branch+1)+' 步 · '+step.title : '该场景已结束';
+    const branchDetail = element('div');
+    branchDetail.append(element('p',label,'compare-branch'));
+    if (step) branchDetail.append(element('code',step.code));
+    card.append(branchDetail);
+    if (!branchIsFinal) {
+      card.append(comparisonValues('分叉时的差异',branchFields,side === 0 ? leftBranch : rightBranch,branchFields));
+    }
+    card.append(comparisonValues('最终状态',fields,side === 0 ? leftEnd : rightEnd,endFields));
+    card.append(button('查看这个步骤','move',() => {
+      showLesson(state.lesson,index,Math.min(branch,scenario.steps.length-1));
+      ui('step-title').focus();
+    }));
+    return card;
+  }));
+}
+function comparisonValues(label, fields, values, differences) {
+  const group = element('div',undefined,'compare-values');
+  group.append(element('h5',label));
+  if (!fields.length) {
+    group.append(element('p','这一步的观测值相同。','comparison-note'));
+    return group;
+  }
+  const list = element('dl');
+  fields.forEach(name => {
+    const row = element('div',undefined,differences.includes(name) ? 'different' : '');
+    row.append(element('dt',name),element('dd',values[name]));
+    list.append(row);
+  });
+  group.append(list);
+  return group;
+}
+function renderQuiz() {
+  const [question,options,answer,explanation] = lessons[state.lesson].quiz;
+  ui('quiz-question').textContent = question;
+  renderChoices(ui('quiz-options'),options,state.quiz,
+    (item,index,action) => button(item,'',action),
+    index => { state.quiz = index; renderQuiz(); });
+  const correct = state.quiz === answer;
+  const feedback = ui('quiz-feedback');
+  feedback.className = correct?'quiz-feedback correct':'quiz-feedback';
+  feedback.textContent = state.quiz === null?'':(correct?'判断正确。':'再对照一下。')+explanation;
+}
+function renderConcepts() {
+  const [name,title,description] = concepts[state.concept];
+  renderChoices(ui('concept-buttons'),concepts,state.concept,
+    (item,index,action) => button(item[0],'concept-pick',action),
+    index => {state.concept=index; renderConcepts();});
+  ui('concept-name').textContent = name+' · '+title;
+  ui('concept-text').textContent = description;
+  rememberDeskPosition();
+}
+ui('prev').addEventListener('click',() => showStep(state.step-1));
+ui('next').addEventListener('click',() => showStep(state.step+1));
+window.DeskProgress?.bindArrowNavigation(direction => {
+  if (!ui('lab').hidden) return ui(direction < 0 ? 'prev' : 'next');
+  if (!ui('overview').hidden) return ui('tour-beats-' + (tour.beat + direction));
+  return ui('concept-buttons-' + (state.concept + direction));
+});
+ui('restart').addEventListener('click',() => {
+  Object.assign(state,{prediction:null,quiz:null});
+  showStep(0);
+});
+ui('compare-scenario').addEventListener('change',event => {
+  state.compare = Number(event.target.value);
+  renderComparison();
+});
+window.addEventListener('hashchange',() => renderView(true));
+ui('tour-next').addEventListener('click',() => {
+  const story = architectureTours[tour.project];
+  if (tour.beat < story.beats.length-1) showTour(tour.project,tour.beat+1);
+  else showTour(1);
+});
+ui('tour-lab').addEventListener('click',() => showLesson(architectureTours[tour.project].lesson));
+ui('concept-jump').addEventListener('click',() => {
+  const [, , ,lesson,step,scenario = 0] = concepts[state.concept];
+  showLesson(lesson,scenario,step);
+  focusExample = true;
+  location.replace('#lab');
+});
+const entry = new URL(location.href);
+const demo = entry.searchParams.get('demo') === 'login';
+const saved = window.DeskProgress?.initial ?? {};
+const index = window.DeskProgress?.index ?? (() => 0);
+const lessonIndex = demo ? 1 : index(saved.lesson,lessons);
+const scenarios = lessons[lessonIndex].scenarios;
+const scenarioIndex = demo ? 0 : index(saved.scenario,scenarios);
+const stepIndex = demo ? 0 : index(saved.step,scenarios[scenarioIndex].steps);
+const projectIndex = index(saved.project,architectureTours);
+const initialView = demo ? 'lab' : (views.includes(entry.hash.slice(1)) ? entry.hash.slice(1) : saved.view);
+if (views.includes(initialView)) {
+  entry.hash = initialView;
+  entry.searchParams.delete('demo');
+  try { history.replaceState(history.state,'',entry.href); } catch { location.replace('#'+initialView); }
+}
+showTour(projectIndex,index(saved.beat,architectureTours[projectIndex].beats));
+const options = learningGuides[lessonIndex].predictions[scenarioIndex].options;
+const savedPrediction = !demo && saved.lesson===lessonIndex && saved.scenario===scenarioIndex
+  && Number.isInteger(saved.prediction) && saved.prediction>=0 && saved.prediction<options.length
+  ? saved.prediction : null;
+showLesson(lessonIndex,scenarioIndex,stepIndex,savedPrediction);
+state.concept = index(saved.concept,concepts);
+renderConcepts();
+deskReady = true;
+renderView();
+if (demo || entry.searchParams.get('resume') === '1') {
+  window.addEventListener('load',() => requestAnimationFrame(() => {
+    if (demo) {
+      const chosen = ui('scenarios-0');
+      chosen.focus({preventScroll:true});
+      ui('login-guide').scrollIntoView({block:'start'});
+    } else {
+      const target = {lab:'step-title',overview:'tour-title',concepts:'concept-name'}[initialView];
+      if (target) ui(target).scrollIntoView({block:'center'});
+    }
+  }),{once:true});
+}
+</script>
+<script>
+const menuToggle = document.querySelector('.map-menu-toggle');
+const mapMenu = document.getElementById('map-menu');
+menuToggle.addEventListener('click', () => {
+  menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') !== 'true'));
+});
+mapMenu.addEventListener('click', event => {
+  if (!event.target.closest('a,button') || !menuToggle.offsetWidth) return;
+  menuToggle.setAttribute('aria-expanded', 'false');
+  if (mapMenu.contains(document.activeElement) || document.activeElement === document.body) menuToggle.focus({preventScroll:true});
+});
+</script>
+</body>
+</html>

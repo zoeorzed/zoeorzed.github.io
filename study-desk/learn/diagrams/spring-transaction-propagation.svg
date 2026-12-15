@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 454" width="824" height="908" role="img" aria-labelledby="title desc">
+  <title id="title">三种 Spring 事务传播的回滚结果</title>
+  <desc id="desc">A 已有事务 T1，B 成功后 A 回滚。REQUIRED 和 NESTED 的写入在 T1 内，随 T1 回滚。REQUIRES_NEW 的 T2 已独立提交，B 的写入保留。</desc>
+  <style>
+    text { font: 16px "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; fill: #183a32; }
+    .title { font-size: 23px; font-weight: 750; }
+    .label { font-weight: 700; }
+    .code { font: 600 15px ui-monospace, Consolas, monospace; }
+    .hint { font-size: 15px; fill: #456358; }
+    .state { font: 700 15px ui-monospace, Consolas, monospace; }
+    .panel { fill: #fff; stroke: #bed4ca; }
+    .accent { fill: #e2f2eb; stroke: #97c2b1; }
+    .commit { fill: #dfefe7; stroke: #75af99; }
+    .rollback { fill: #fbefe9; stroke: #cea48f; }
+    .line, .arrow, .lifeline { fill: none; stroke: #537c6f; stroke-width: 1.8; }
+    .arrow { marker-end: url(#arrowhead); }
+    .lifeline { stroke: #a8c1b6; stroke-dasharray: 4 4; }
+  </style>
+  <defs><marker id="arrowhead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#537c6f"/></marker></defs>
+  <rect x=".5" y=".5" width="411" height="453" rx="15" fill="#f4f8f5" stroke="#c3d9ce"/>
+    <text x="206" y="35" class="title" text-anchor="middle">内层成功后，外层回滚</text>
+    <text x="206" y="62" class="hint" text-anchor="middle">A 已开启事务 T1，经事务代理调用 B。</text>
+    <text x="78" y="94" class="label" text-anchor="middle">B 开始</text>
+    <text x="202" y="94" class="label" text-anchor="middle">B 成功返回</text>
+    <text x="330" y="94" class="label" text-anchor="middle">A 回滚</text>
+    <rect x="12" y="109" width="388" height="93" rx="9" class="panel"/>
+    <text x="23" y="132" class="code" text-anchor="start">REQUIRED</text>
+    <rect x="24" y="141" width="108" height="49" rx="9" class="accent"/>
+    <text x="78" y="161" class="" text-anchor="middle">加入事务 T1</text>
+    <text x="78" y="181" class="hint" text-anchor="middle">与 A 共用</text>
+    <path d="M133 166 L146 166" class="arrow"/>
+    <rect x="148" y="141" width="108" height="49" rx="9" class="accent"/>
+    <text x="202" y="161" class="" text-anchor="middle">写入留在 T1</text>
+    <text x="202" y="181" class="hint" text-anchor="middle">等待外层提交</text>
+    <path d="M257 166 L274 166" class="arrow"/>
+    <rect x="276" y="141" width="108" height="49" rx="9" class="rollback"/>
+    <text x="330" y="161" class="" text-anchor="middle">T1 回滚</text>
+    <text x="330" y="181" class="hint" text-anchor="middle">B 写入撤销</text>
+    <rect x="12" y="212" width="388" height="93" rx="9" class="panel"/>
+    <text x="23" y="235" class="code" text-anchor="start">REQUIRES_NEW</text>
+    <rect x="24" y="244" width="108" height="49" rx="9" class="accent"/>
+    <text x="78" y="264" class="" text-anchor="middle">挂起 T1</text>
+    <text x="78" y="284" class="hint" text-anchor="middle">开启独立 T2</text>
+    <path d="M133 269 L146 269" class="arrow"/>
+    <rect x="148" y="244" width="108" height="49" rx="9" class="accent"/>
+    <text x="202" y="264" class="" text-anchor="middle">提交 T2</text>
+    <text x="202" y="284" class="hint" text-anchor="middle">恢复 T1</text>
+    <path d="M257 269 L274 269" class="arrow"/>
+    <rect x="276" y="244" width="108" height="49" rx="9" class="commit"/>
+    <text x="330" y="264" class="" text-anchor="middle">T1 回滚</text>
+    <text x="330" y="284" class="hint" text-anchor="middle">B 写入保留</text>
+    <rect x="12" y="315" width="388" height="93" rx="9" class="panel"/>
+    <text x="23" y="338" class="code" text-anchor="start">NESTED</text>
+    <rect x="24" y="347" width="108" height="49" rx="9" class="accent"/>
+    <text x="78" y="367" class="" text-anchor="middle">复用 T1</text>
+    <text x="78" y="387" class="hint" text-anchor="middle">建立保存点</text>
+    <path d="M133 372 L146 372" class="arrow"/>
+    <rect x="148" y="347" width="108" height="49" rx="9" class="accent"/>
+    <text x="202" y="367" class="" text-anchor="middle">写入留在 T1</text>
+    <text x="202" y="387" class="hint" text-anchor="middle">等待外层提交</text>
+    <path d="M257 372 L274 372" class="arrow"/>
+    <rect x="276" y="347" width="108" height="49" rx="9" class="rollback"/>
+    <text x="330" y="367" class="" text-anchor="middle">T1 回滚</text>
+    <text x="330" y="387" class="hint" text-anchor="middle">B 写入撤销</text>
+    <text x="206" y="437" class="hint" text-anchor="middle">NESTED 需要事务管理器和驱动支持保存点。</text>
+</svg>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目更新日志 · Project Timeline</title>
+  <link rel="icon" href="assets/mark.svg">
+  <script>
+    try {
+      const sp = new URLSearchParams(location.search)
+      const qTheme = sp.get('theme'), qPal = sp.get('palette')
+      if (qTheme === 'light' || qTheme === 'dark') localStorage.setItem('hub-theme', qTheme)
+      if (['forest', 'warm', 'geek'].includes(qPal)) localStorage.setItem('hub-palette', qPal)
+      if (qTheme || qPal) {
+        sp.delete('theme'); sp.delete('palette')
+        const qs = sp.toString()
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash)
+      }
+      const theme = localStorage.getItem('hub-theme') || localStorage.getItem('timeline-theme')
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      const palette = localStorage.getItem('hub-palette')
+      if (['forest', 'warm', 'geek'].includes(palette)) document.documentElement.dataset.palette = palette
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="data/timeline.js"></script>
+  <script defer src="assets/art.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a href="./index.html" class="brand"><img src="assets/mark.svg" width="34" height="34" alt="">Project Timeline</a>
+      <nav id="siteNav" class="siteNav" aria-label="站群导航"></nav>
+      <span id="sync"></span>
+      <button class="paletteBtn" id="palette" aria-label="切换配色风格"></button>
+      <button class="iconBtn" id="theme" aria-label="切换主题"></button>
+      <button class="primary" id="add" disabled><i data-icon="plus"></i>新增<span>因果节点</span></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div id="land" aria-hidden="true"></div>
+      <div><h1>项目更新日志</h1><div id="metrics"></div></div>
+    </section>
+    <div id="scopeBar" class="scopeBar" hidden></div>
+    <section id="projects" aria-label="选择项目"></section>
+    <section aria-label="迭代时间轴">
+      <div class="tools">
+        <label class="selectBox projectChoice"><i data-icon="grid"></i><select id="project" aria-label="项目筛选"><option value="">全部项目</option></select><i data-icon="down"></i></label>
+        <div id="modes" role="group" aria-label="视图模式">
+          <button data-mode="all" aria-pressed="true">全部</button>
+          <button data-mode="chain" aria-pressed="false" title="仅因果链路">因果链路</button>
+          <button data-mode="raw" aria-pressed="false" title="仅待整理提交">待整理提交</button>
+        </div>
+        <label class="search"><i data-icon="search"></i><input id="q" type="search" placeholder="搜索关键词或提交哈希" aria-label="搜索关键词或提交哈希"><kbd>/</kbd></label>
+        <label class="selectBox"><i data-icon="tag"></i><select id="tag" aria-label="标签筛选"><option value="">全部标签</option></select><i data-icon="down"></i></label>
+        <button id="order" class="outline"></button>
+      </div>
+      <div id="summary" aria-live="polite"></div>
+      <div id="feed"><p>正在读取项目记录…</p></div>
+    </section>
+    <footer><span>Project Timeline</span><a href="#top">回到顶部 ↑</a></footer>
+  </main>
+  <dialog id="editor" aria-labelledby="formTitle">
+    <form id="form">
+      <div class="dialogHead"><h2 id="formTitle">新增因果节点</h2><button type="button" id="close" class="iconBtn" aria-label="关闭"><i data-icon="close"></i></button></div>
+      <div class="fields">
+        <label>项目<select name="projectId" required></select></label>
+        <label>状态<select name="status"><option value="completed">已完成</option><option value="in-progress">进行中</option><option value="planned">计划中</option></select></label>
+        <label class="wide">标题<input name="title" required placeholder="用一句话概括这次更新"></label>
+        <div class="wide">
+          <div class="pickHead"><strong>关联提交 <span id="picked"></span></strong><label class="onlyRawCheck"><input type="checkbox" id="onlyRaw"><span>仅待整理</span></label><input id="find" type="search" placeholder="筛选提交或哈希" aria-label="筛选关联提交"></div>
+          <div id="commits" class="picker"></div>
+        </div>
+        <label>日期<input type="date" name="date" required></label>
+        <label>版本（可选）<input name="version" placeholder="例如 1.9.4"></label>
+        <label class="wide">标签<input name="tags" placeholder="多个标签用逗号分隔"></label>
+        <label class="wide">动机 / 问题<textarea name="motivation" required rows="2" placeholder="为什么需要这次更新？"></textarea></label>
+        <label class="wide">改动内容<textarea name="changes" required rows="3" placeholder="每行一项"></textarea></label>
+        <label class="wide">遗留与下一步<textarea name="nextSteps" rows="2" placeholder="每行一项，可留空"></textarea></label>
+        <div class="wide"><strong>承接自（可跨项目）</strong><div class="picker" id="prev"></div></div>
+        <div class="wide"><strong>单条 JSON 预览</strong><pre id="preview"></pre></div>
+        <small class="wide" id="exportHint">下载后用完整文件替换 data/chains.json，再运行 npm run sync。页面不会直接写入磁盘。</small>
+      </div>
+      <div class="dialogActions">
+        <span id="notice" role="status"></span>
+        <button type="submit" value="copy" class="outline"><i data-icon="copy"></i>复制片段</button>
+        <button type="submit" value="download" class="primary" id="downloadBtn"><i data-icon="download"></i><span>下载 chains.json</span></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

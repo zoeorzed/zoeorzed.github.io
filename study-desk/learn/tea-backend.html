@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="zh-CN" data-desk-page="tea-backend">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="沿着奶茶店的一次下单，把 HTTP、Redis、MySQL、Kafka 和线上排障串起来。">
+  <title>奶茶店的后端链路 · 我的学习书桌</title>
+  <link rel="icon" href="data:,">
+  <script defer src="../desk-progress.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg:#f6f7f8; --panel:#fff; --ink:#182e35; --sub:#50636a; --line:#d8e1e3;
+      --soft:#edf2f3; --active:#e1efec; --primary:#116b69; --on-primary:#fff;
+      --story:#f6f2e9; --story-ink:#5c4b31; --story-line:#d8c8a9;
+      --homebar-bg:#fff; --homebar-ink:#116b69; --homebar-line:#d8e1e3;
+      font:16px/1.7 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    }
+    @media(prefers-color-scheme:dark) {
+      :root { --bg:#101a1e; --panel:#17262b; --ink:#e4edef; --sub:#a5b8bf; --line:#364b53;
+        --soft:#20333a; --active:#26423f; --primary:#9cd9d0; --on-primary:#102d2b;
+        --story:#30291e; --story-ink:#e5d5b5; --story-line:#786447;
+        --homebar-bg:#17262b; --homebar-ink:#9cd9d0; --homebar-line:#364b53; }
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); }
+    h1,h2,h3,h4,p,ol,figure { margin:0; }
+    a { color:var(--primary); text-underline-offset:.2em; }
+    input,select,button { font:inherit; color:inherit; }
+    :is(a,input,select,summary):focus-visible { outline:3px solid var(--primary); outline-offset:3px; }
+    [hidden] { display:none !important; }
+    .skip { position:absolute; top:-5em; left:12px; padding:8px 12px; background:var(--panel); z-index:2; }
+    .skip:focus { top:3px; }
+    .homebar { min-height:38px; display:flex; align-items:center; padding:0 clamp(12px,3vw,40px);
+      color:var(--homebar-ink); background:var(--homebar-bg); border-bottom:1px solid var(--homebar-line);
+      font:600 13px/1.4 "Microsoft YaHei",system-ui,sans-serif; }
+    .homebar a { color:inherit; text-decoration:none; padding:8px 4px; }
+    .homebar a:hover { text-decoration:underline; }
+    .shell { max-width:1480px; margin:auto; padding:32px 30px 24px; }
+    .heading { display:flex; align-items:flex-start; gap:14px; }
+    .mark { flex:0 0 42px; height:42px; display:grid; place-items:center; margin-top:3px;
+      color:var(--on-primary); background:var(--primary); border-radius:13px 13px 13px 3px; font-weight:650; }
+    h1 { font-size:clamp(1.45rem,3vw,2rem); line-height:1.25; letter-spacing:-.035em; }
+    .heading p { margin-top:6px; font-size:.9rem; color:var(--sub); }
+    .workspace { display:grid; grid-template-columns:190px minmax(0,1fr); gap:26px; align-items:start; margin-top:26px; }
+    .sidebar { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; }
+    .sidebar nav { padding:4px; }
+    .sidebar nav p { padding:0 10px 6px; font-size:.82rem; color:var(--sub); }
+    .sidebar ol { list-style:none; padding:0; display:grid; gap:3px; }
+    #episode-list a { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px;
+      padding:8px 6px; border-radius:9px; overflow-wrap:anywhere;
+      text-decoration:none; color:var(--ink); font-size:.92rem; }
+    .sidebar a:hover { background:var(--soft); }
+    .sidebar a[aria-current] { color:var(--primary); background:var(--active); font-weight:650; }
+    .sidebar .number,.position { font-variant-numeric:tabular-nums; }
+    .sidebar .number,.episode-progress { color:var(--sub); font-size:.77rem; }
+    .episode-progress { font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .dictionary-controls { display:grid; gap:5px; margin:0 4px 10px; }
+    .dictionary-controls label,#chapter-search-status { color:var(--sub); font-size:.85rem; }
+    .dictionary-controls :is(input,select) { width:100%; min-width:0; padding:6px 8px;
+      border:1px solid var(--line); border-radius:8px; background:var(--panel); font-size:.875rem; }
+    #chapter-search-results { max-height:min(18rem,42vh); overflow:auto; padding:4px; margin-bottom:3px;
+      border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+    #chapter-search-results a { display:grid; gap:2px; padding:5px 6px; border-radius:5px;
+      color:var(--ink); text-decoration:none; font-size:.875rem; line-height:1.45; overflow-wrap:anywhere; }
+    #chapter-search-results small { color:var(--sub); font-size:.77rem; }
+    #chapter-search-results a:focus-visible { outline-offset:-2px; }
+    .picker { display:none; }
+    .lesson { min-width:0; display:grid; gap:14px; }
+    .surface { min-width:0; padding:24px; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+    .lesson-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:8px 16px; }
+    .position { font-size:.83rem; color:var(--sub); }
+    h2 { font-size:clamp(1.5rem,3vw,2rem); line-height:1.3; }
+    #lesson-title { scroll-margin-top:18px; outline:none; }
+    .outline,.primary { display:inline-flex; align-items:center; min-height:42px; padding:7px 12px;
+      border-radius:9px; font-size:.875rem; text-decoration:none; font-weight:600; }
+    .outline { border:1px solid var(--line); background:var(--panel); color:var(--primary); }
+    .outline:hover { background:var(--soft); }
+    .primary { border:1px solid var(--primary); background:var(--primary); color:var(--on-primary); }
+    .primary:hover { filter:brightness(.94); }
+    .story { margin-top:15px; padding:10px 13px; border-left:3px solid var(--story-line);
+      border-radius:0 8px 8px 0; color:var(--story-ink); background:var(--story); }
+    .source-chapters { margin-top:19px; }
+    #video-parts { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    #video-parts [aria-current] { border-color:var(--primary); background:var(--active); }
+    .chapter-bar { display:flex; align-items:stretch; gap:2px; height:7px; margin:8px 0 16px; border-radius:5px; overflow:hidden; }
+    .chapter-bar span { min-width:3px; background:var(--line); }
+    .chapter-bar .active { background:var(--primary); }
+    .chapter-layout { display:grid; grid-template-columns:clamp(196px,22%,248px) minmax(0,1fr); gap:16px; align-items:start; }
+    .chapter-navigation ol { list-style:none; padding:0; display:grid; gap:4px; }
+    .chapter-button {
+      width:100%; padding:9px 10px; text-align:left; display:flex; flex-direction:column; gap:2px;
+      border:1px solid var(--line); background:var(--panel); border-radius:9px; color:var(--ink); cursor:pointer;
+      line-height:1.45; white-space:normal;
+    }
+    .chapter-button:hover { background:var(--soft); }
+    .chapter-button[aria-pressed="true"] { background:var(--active); border-color:var(--primary); }
+    .chapter-button:focus-visible { outline:3px solid var(--primary); outline-offset:2px; }
+    .chapter-button small { color:var(--sub); font-size:.78rem; font-variant-numeric:tabular-nums; }
+    .chapter-button .chapter-mastered-mark { color:var(--primary); font-weight:600; }
+    .chapter-picker { display:none; }
+    .chapter-panel { background:var(--soft); padding:16px; border:1px solid var(--line); border-radius:10px; min-width:0; }
+    .chapter-heading { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:6px 12px; }
+    .chapter-actions { display:flex; flex-wrap:wrap; gap:6px 8px; }
+    #chapter-mastered { cursor:pointer; }
+    #chapter-mastered[aria-pressed="true"] { border-color:var(--primary); background:var(--active); }
+    #chapter-name { font-size:1.15rem; line-height:1.45; }
+    .chapter-notes { padding-left:1.2em; margin:10px 0 12px; }
+    .chapter-notes li + li { margin-top:3px; }
+    .series-map { margin-top:16px; border-top:1px solid var(--line); }
+    .series-map summary { width:fit-content; color:var(--primary); }
+    .series-map ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; padding:0; list-style:none; }
+    .series-map li { min-width:0; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+    .series-map strong { display:block; font-size:.9rem; }
+    .series-map a { display:inline-block; margin-right:8px; font-size:.82rem; }
+    .episode-flow { margin-top:17px; padding:12px; background:var(--soft); border:1px solid var(--line); border-radius:10px; }
+    .episode-flow h3 { font-size:1.03rem; }
+    .episode-flow ol { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:17px; padding:3px 3px 5px; margin:5px -3px -5px; list-style:none; }
+    .episode-flow li { position:relative; display:flex; }
+    .episode-flow li + li::before { content:"→"; position:absolute; left:-16px; top:calc(50% - .9em); color:var(--primary); }
+    .episode-flow button {
+      width:100%; border:1px solid var(--line); border-radius:8px; background:var(--panel);
+      text-align:left; padding:8px; cursor:pointer; line-height:1.4; overflow-wrap:anywhere;
+    }
+    .episode-flow strong,.episode-flow span { display:block; }
+    .episode-flow strong { font-size:.9rem; }
+    .episode-flow span { margin-top:2px; color:var(--sub); font-size:.78rem; }
+    .episode-flow button:hover,.episode-flow button[aria-current] { background:var(--active); border-color:var(--primary); }
+    .chapter-panel { scroll-margin-top:12px; }
+    .chapter-cases { margin:0 0 13px; }
+    .chapter-cases h5 { margin:0 0 5px; font-size:.82rem; font-weight:650; color:var(--sub); }
+    .chapter-case { background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+    .chapter-case + .chapter-case { margin-top:6px; }
+    .chapter-case summary { padding:8px 10px; font-size:.94rem; }
+    .chapter-case dl { padding:0 11px 10px; margin:0; }
+    .chapter-case dt { font-size:.82rem; color:var(--sub); font-weight:650; }
+    .chapter-case dd { margin:0 0 6px; font-size:.91rem; }
+    .chapter-case dd:last-child { margin-bottom:0; }
+    .chapter-frame { margin-top:13px; max-width:100%; }
+    .picture-navigation { display:flex; align-items:center; justify-content:center; gap:9px; margin:0 0 8px; }
+    .picture-navigation .outline { min-height:36px; cursor:pointer; }
+    .picture-navigation .outline:disabled { cursor:default; opacity:.56; background:var(--panel); }
+    .frame-count { white-space:nowrap; min-width:4.4ch; color:var(--sub); text-align:center; font-variant-numeric:tabular-nums; font-size:.86rem; }
+    .frame-title { flex-basis:100%; color:var(--ink); font-size:.95rem; line-height:1.5; }
+    .frame-dialog .picture-navigation { margin:7px 0 0; }
+    #frame-dialog:has(#dialog-navigation:not([hidden])) .frame-viewport,
+    #frame-dialog:has(#dialog-navigation:not([hidden])) .frame-viewport:not([data-native]) img { max-height:calc(100dvh - 274px); }
+    .frame-zoom { display:block; width:100%; padding:0; border:0; border-radius:8px; background:var(--panel); cursor:zoom-in; }
+    .chapter-frame img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:8px; }
+    .frame-caption { display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px; margin-top:7px; font-size:.85rem; color:var(--sub); }
+    .frame-caption button { min-height:34px; padding:0 9px; cursor:zoom-in; margin-left:auto; }
+    .frame-dialog { box-sizing:border-box; width:min(1344px,calc(100% - 24px)); max-width:none; max-height:calc(100% - 20px); padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--ink); }
+    .frame-dialog::backdrop { background:rgb(6 17 23 / .83); }
+    .frame-viewport { overflow:auto; max-height:calc(100dvh - 160px); margin-top:7px; }
+    .frame-viewport img { display:block; width:100%; height:auto; max-height:calc(100dvh - 160px); margin:0 auto; object-fit:contain; }
+    .frame-viewport[data-native] img { width:1280px; max-width:none; max-height:none; margin:0; }
+    .dialog-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 12px; }
+    .dialog-header h2 { font-size:1rem; line-height:1.35; }
+    .dialog-actions { display:flex; gap:7px; }
+    .dialog-header button { cursor:pointer; }
+    .dialog-header button[aria-pressed="true"] { background:var(--active); border-color:var(--primary); }
+    button:focus-visible { outline:3px solid var(--primary); outline-offset:2px; }
+    @media(max-width:1010px) {
+      .episode-flow ol { grid-auto-columns:minmax(116px,1fr); overflow-x:auto; scroll-snap-type:x proximity; }
+      .episode-flow li { scroll-snap-align:start; }
+    }
+    @media(max-width:720px) {
+      .series-map ol { grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr)); }
+      .episode-flow ol { display:flex; flex-wrap:wrap; gap:6px 8px; overflow:visible; }
+      .episode-flow li + li::before { content:none; }
+      .episode-flow li:not(:last-child)::after { content:"→"; align-self:center; margin-left:7px; color:var(--primary); }
+      .episode-flow button { width:auto; padding:6px 8px; }
+      .episode-flow span { display:none; }
+    }
+    @media(max-width:390px) {
+      .frame-caption button { margin-left:0; }
+    }
+    @media(max-width:820px) {
+      .chapter-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+      .chapter-navigation { display:none; }
+      .chapter-picker { min-width:0; display:flex; align-items:center; gap:8px; color:var(--sub); font-size:.875rem; }
+    }
+    @media(max-width:550px) {
+      .chapter-panel { padding:12px; }
+    }
+    h3 { font-size:1.25rem; font-weight:650; }
+    summary { cursor:pointer; padding:10px 2px; color:var(--ink); font-weight:600; overflow-wrap:anywhere; }
+    summary:hover { color:var(--primary); }
+    details[open] > summary { color:var(--primary); }
+    #project { display:inline-block; margin-top:6px; font-size:.875rem; }
+    .chapter-reference { min-height:36px; padding:4px 1px; border:0; background:none; color:var(--primary); font-size:.86rem; font-weight:600; text-align:left; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; }
+    .frame-note { flex-basis:100%; margin:2px 0 0; padding:8px 10px; border-left:3px solid var(--story-line); background:var(--story); color:var(--story-ink); border-radius:0 6px 6px 0; overflow-wrap:anywhere; }
+    .frame-note strong { font-weight:650; }
+    .frame-dialog:has(#dialog-note:not([hidden])) .frame-viewport,
+    .frame-dialog:has(#dialog-note:not([hidden])) .frame-viewport:not([data-native]) img { max-height:calc(100dvh - 230px); }
+    #recall-panel { scroll-margin-top:12px; }
+    #chapter-panel:focus-visible,#recall-panel:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .practice-list { display:grid; gap:8px; margin-top:8px; }
+    .practice-item { padding:10px 13px; border:1px solid var(--line); border-radius:9px; background:var(--soft); }
+    .practice-item h4 { font-size:1rem; }
+    .practice-item summary { padding:5px 2px; font-size:.9rem; font-weight:600; }
+    .practice-item details p { margin:0 0 5px 15px; max-width:66em; }
+    .pager { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    #next { margin-left:auto; }
+    footer { margin-top:20px; color:var(--sub); font-size:.85rem; }
+    @media(max-width:960px) {
+      .shell { padding:25px 22px 20px; }
+      .workspace { grid-template-columns:163px minmax(0,1fr); gap:20px; }
+      .surface { padding:18px; }
+    }
+    @media(max-width:820px) {
+      .workspace { display:block; margin-top:20px; }
+      .sidebar { position:static; max-height:none; overflow:visible; margin-bottom:13px; }
+      .sidebar nav { display:none; }
+      .picker { display:flex; align-items:center; gap:8px; color:var(--sub); font-size:.875rem; }
+      select { flex:1; min-width:0; min-height:42px; padding:7px 10px; border-radius:9px; background:var(--panel); border:1px solid var(--line); color:var(--ink); }
+    }
+    @media(max-width:550px) {
+      .shell { padding:21px 14px 16px; }
+      .surface { padding:15px; }
+    }
+</style>
+</head>
+<body>
+  <a class="skip" href="#lesson-title">跳到本集</a>
+  <div class="homebar"><a href="../index.html#catalog">← 返回书桌</a></div>
+  <main class="shell">
+    <header class="heading">
+      <span class="mark" aria-hidden="true">链</span>
+      <div><h1>奶茶店的后端链路</h1>
+        <p>从手机点单到订单入库，沿请求链路排查超时、并发和内存问题。</p>
+      </div>
+    </header>
+    <details class="series-map">
+      <summary>全系列链路</summary>
+      <ol>
+        <li><strong>接到点单请求</strong><a href="#http">HTTP</a><a href="#tcp-tls">TCP 与 HTTPS</a></li>
+        <li><strong>认出顾客并授权</strong><a href="#login">登录与会话</a></li>
+        <li><strong>查菜单、保存订单</strong><a href="#redis">Redis</a><a href="#mysql">MySQL</a><a href="#index">MySQL 索引</a><a href="#sharding">分库分表</a></li>
+        <li><strong>承接并发、异步处理</strong><a href="#threads">进程与线程</a><a href="#concurrency">Java 并发</a><a href="#seckill">Redis 锁与秒杀</a><a href="#kafka">Kafka</a></li>
+        <li><strong>理解运行时与内存</strong><a href="#jvm">JVM 与垃圾回收</a><a href="#memory">操作系统内存</a></li>
+        <li><strong>部署、接流量、排故障</strong><a href="#nginx">Nginx</a><a href="#microservices">微服务</a><a href="#docker">Docker</a><a href="#k8s">Kubernetes</a><a href="#incident">订单超时排障</a></li>
+      </ol>
+    </details>
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="dictionary-controls">
+          <label for="chapter-search">速查全站图解章节</label>
+          <input type="search" id="chapter-search" placeholder="回表、Outbox、TIME_WAIT" autocomplete="off" aria-controls="chapter-search-results">
+          <p id="chapter-search-status" role="status" hidden></p>
+          <ol id="chapter-search-results" aria-label="匹配章节" hidden></ol>
+          <label for="episode-order">目录顺序</label>
+          <select id="episode-order">
+            <option value="original">按原合集顺序</option>
+            <option value="chain">按请求链路顺序</option>
+          </select>
+        </div>
+        <label for="episode-picker" class="picker">选择一集 <select id="episode-picker"></select></label>
+        <nav aria-label="18 集目录"><p>按集学习</p><ol id="episode-list"></ol></nav>
+      </aside>
+      <div class="lesson">
+        <article class="surface walkthrough" aria-labelledby="lesson-title">
+          <div class="lesson-heading">
+            <div><p class="position" id="position"></p><h2 id="lesson-title" tabindex="-1"></h2></div>
+            <a class="outline" id="original" target="_blank" rel="noopener noreferrer">看本集视频 ↗</a>
+          </div>
+          <p class="story" id="story"></p>
+          <nav id="video-parts" aria-label="本集分 P" hidden>
+            <a class="outline" href="#login">正片</a>
+            <a class="outline" href="#login-p2">扫码登录番外</a>
+          </nav>
+          <section class="episode-flow" aria-labelledby="flow-title">
+            <h3 id="flow-title">本集总链路</h3>
+            <ol id="flow-steps"></ol>
+          </section>
+          <div class="source-chapters">
+            <h3 id="chapters-heading">原视频章节</h3>
+            <div id="chapter-bar" class="chapter-bar" aria-hidden="true"></div>
+            <div class="chapter-layout">
+              <nav class="chapter-navigation" aria-labelledby="chapters-heading"><ol id="chapter-list"></ol></nav>
+              <label class="chapter-picker" for="chapter-picker">选择章节 <select id="chapter-picker"></select></label>
+              <section class="chapter-panel" id="chapter-panel" aria-labelledby="chapter-name" tabindex="-1">
+                <div class="chapter-heading">
+                  <div aria-live="polite"><p class="position" id="chapter-range"></p><h4 id="chapter-name"></h4></div>
+                  <div class="chapter-actions">
+                    <button class="outline" id="chapter-mastered" type="button" aria-pressed="false" aria-label="本节已看懂">标记本节已看懂</button>
+                    <a class="outline" id="chapter-watch" target="_blank" rel="noopener noreferrer">从本节开始看 ↗</a>
+                  </div>
+                </div>
+                <ul id="chapter-notes" class="chapter-notes"></ul>
+                <section class="chapter-cases" id="chapter-cases" aria-labelledby="cases-title" hidden>
+                  <h5 id="cases-title">视频里的问题</h5>
+                  <div id="case-list"></div>
+                </section>
+                <figure class="chapter-frame">
+                  <div class="picture-navigation" id="frame-navigation" data-gallery-controls hidden aria-label="配图切换" role="group">
+                    <button class="outline" type="button" data-frame-shift="-1" aria-keyshortcuts="ArrowLeft">上一张</button>
+                    <span class="frame-count" role="status"></span>
+                    <button class="outline" type="button" data-frame-shift="1" aria-keyshortcuts="ArrowRight">下一张</button>
+                  </div>
+                  <button id="frame-zoom" class="frame-zoom" type="button" aria-haspopup="dialog">
+                    <img id="frame-image" width="1280" height="720" alt="">
+                  </button>
+                  <figcaption class="frame-caption">
+                    <strong class="frame-title" id="frame-title" hidden></strong>
+                    <span id="frame-caption"></span>
+                    <a id="frame-link" target="_blank" rel="noopener noreferrer">看这一帧的原片 ↗</a>
+                    <button id="frame-zoom-label" type="button" class="outline" aria-haspopup="dialog">放大图片</button>
+                    <p id="frame-note" class="frame-note" hidden></p>
+                  </figcaption>
+                </figure>
+              </section>
+            </div>
+          </div>
+        </article>
+        <section class="surface recall" id="recall-panel" aria-labelledby="recall-title" tabindex="-1">
+          <h3 id="recall-title">试着讲一遍</h3>
+          <div id="practice-list" class="practice-list"></div>
+          <a id="project" hidden></a>
+        </section>
+        <nav class="pager" aria-label="切换集数"><a id="prev" class="outline"></a><a id="next" class="primary"></a></nav>
+      </div>
+    </div>
+    <footer>章节、时间与配图取自摆烂的小松薯的原视频。总链路、知识点与问题解法为书桌学习笔记。
+      <a href="https://space.bilibili.com/489738787/channel/collectiondetail?sid=9382044" target="_blank" rel="noopener noreferrer">查看原合集 ↗</a>
+    </footer>
+    <noscript>请启用 JavaScript 查看本地学习模块。</noscript>
+  </main>
+  <dialog id="frame-dialog" class="frame-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <h2 id="dialog-title"></h2>
+      <div class="dialog-actions">
+        <button class="outline" id="native-size" type="button" aria-pressed="false" aria-controls="frame-viewport">原尺寸</button>
+        <form method="dialog"><button class="outline" type="submit" autofocus>关闭</button></form>
+      </div>
+    </div>
+    <figure>
+      <div class="picture-navigation" id="dialog-navigation" data-gallery-controls hidden aria-label="配图切换" role="group">
+        <button class="outline" type="button" data-frame-shift="-1" aria-keyshortcuts="ArrowLeft">上一张</button>
+        <span class="frame-count" role="status"></span>
+        <button class="outline" type="button" data-frame-shift="1" aria-keyshortcuts="ArrowRight">下一张</button>
+      </div>
+      <div class="frame-viewport" id="frame-viewport" role="region" aria-label="原片图片" tabindex="0">
+        <img id="dialog-image" width="1280" height="720" alt="">
+      </div>
+      <figcaption class="frame-caption">
+        <strong class="frame-title" id="dialog-frame-title" hidden></strong>
+        <a id="dialog-source" target="_blank" rel="noopener noreferrer">看这一帧的原片 ↗</a>
+        <p id="dialog-note" class="frame-note" hidden></p>
+      </figcaption>
+    </figure>
+  </dialog>
+  <script>
+const episodes = [
+  {
+    id: 'http', title: 'HTTP', video: 'BV1TJn665ETe', lens: '访问不到',
+    scene: '奶茶店第一天试营业。电脑上的菜单能打开，顾客手机扫码后却一直转圈。',
+    project: ['打开 Spring 与 Redis 的请求实验','spring-redis.html#overview']
+  },
+  {
+    id: 'mysql', title: 'MySQL', video: 'BV1Kpn66GEcb', lens: '库存超卖',
+    scene: '限量 100 杯却卖出 137 单。库存更新和订单写入必须一起成功，多个顾客抢同一份库存时还要避免读写竞争。',
+  },
+  {
+    id: 'redis', title: 'Redis', video: 'BV1u9JR6WEwi', lens: '缓存挡流量',
+    scene: '周六顾客都在查菜单。店员先看手边冰柜有没有现成货，再决定要不要跑仓库。',
+    project: ['打开 Spring 与 Redis 请求实验室','spring-redis.html#lab']
+  },
+  {
+    id: 'login', title: '登录与会话', video: 'BV1rQHV6hEz1', lens: '认出顾客',
+    scene: '系统看见了一个有效凭证，却需要继续判断这是谁、能操作哪个订单，以及换一台服务器后还能否认出同一个人。',
+    extra: ['扫码登录番外（06:01）','https://www.bilibili.com/video/BV1rQHV6hEz1/?p=2','网页先等待本次扫码的授权进度，手机确认后由原网页领取会话。复述时说清授权状态何时过期、会话由谁领取、怎样限制为一次。'],
+    project: ['走一遍雅鉴登录态实验','spring-redis.html?demo=login']
+  },
+  {
+    id: 'index', title: 'MySQL 索引', video: 'BV1xmxM6YEPD', lens: '查一行很慢',
+    scene: '老板想找某店最近一笔已完成订单。结果只返回一行，查询却读了大量候选。',
+  },
+  {
+    id: 'kafka', title: 'Kafka', video: 'BV1WV4t6HENZ', lens: '积分重复',
+    scene: '顾客只付了一次钱，积分却加了两次。订单服务想把积分计算移到后台，还要保证重复执行时业务结果正确。',
+  },
+  {
+    id: 'tcp-tls', title: 'TCP 与 HTTPS', video: 'BV1pe4B6mEG9', lens: '证书过期',
+    scene: '八家店一起下不了单，服务最近并未发布。请求要先建立连接和安全通道，才轮到 HTTP 业务接口。',
+  },
+  {
+    id: 'seckill', title: 'Redis 锁与秒杀', video: 'BV19V4B6wEV6', lens: '限购被突破',
+    scene: '一元秒杀限购一杯，同一个人却买到三杯。要把锁的作用、库存判断与最终订单约束讲清楚。',
+    project: ['去项目学习图看秒杀与消息链路','project-flows.html']
+  },
+  {
+    id: 'threads', title: '进程与线程', video: 'BV1y8sA62Ehm', lens: 'CPU 很闲但卡住',
+    scene: 'CPU 很闲，新请求还是进不来。调查要看执行者正在计算、等待 I/O，还是卡在锁和队列。',
+    project: ['打开项目学习图的专题框架','project-flows.html#frameworks']
+  },
+  {
+    id: 'nginx', title: 'Nginx', video: 'BV1JXyWzcER7', lens: '网关报 502',
+    scene: '门店突然爆单，新加的三台服务在网关后面。有的请求连不上，有的请求一直等，还有的请求重试后重复扣款。',
+  },
+  {
+    id: 'docker', title: 'Docker', video: 'BV1pDyUzBE2K', lens: '换机器运行',
+    scene: '海报在自己电脑上正常，换到店里的服务器后文字成了方块。代码之外，字体、运行时和配置也会改变结果。',
+  },
+  {
+    id: 'k8s', title: 'Kubernetes', video: 'BV1J5k1zUEF3', lens: '故障后自愈',
+    scene: '一台机器故障，有副本的下单服务还能接活，只有一个实例的等餐服务却中断。团队希望能声明服务应该如何运行。',
+  },
+  {
+    id: 'incident', title: '订单超时排障', video: 'BV1Zpk4z8EUK', lens: '用证据定位',
+    scene: '会员日里部分店下不了单，应用实例和探针都正常，CPU 也很低。原视频用测试环境的一笔失败订单串起排查。',
+    project: ['打开 EchoMindJava 的评测与排障练习','project-evaluation.html#cases']
+  },
+  {
+    id: 'sharding', title: '分库分表', video: 'BV18ZCFz1EBJ', lens: '把写入分开',
+    scene: '会员日下单程序加到十二份，成功率仍只有六成。跟着一张订单从主库走到五个分片，再看客服拿着单号能否查到它。'
+  },
+  {
+    id: 'jvm', title: 'JVM 与垃圾回收', video: 'BV1BGC7zgEDT', lens: '追踪回收后的占用',
+    scene: '八家店的积分兑换都失败了，容器还在运行。重启只能暂时恢复，沿一周的内存曲线和一份堆快照查找谁留住了兑换结果。'
+  },
+  {
+    id: 'concurrency', title: 'Java 并发：锁与线程池', video: 'BV1kZCvzaEKs', lens: '从少算到积压',
+    scene: '八个线程核对同一批小票，两遍却少算了不同的杯数。修好计数后，结算按钮又卡住了，年底的全年对账还撑爆了内存。'
+  },
+  {
+    id: 'memory', title: '操作系统内存：虚拟内存到写时复制', video: 'BV1xdCtzDEU5', lens: '看清物理占用',
+    scene: '2 GB 测试机上，四份后台的虚拟内存合计近 4 GB，却一直能运行。导出十二个月订单时，为什么单个进程占到约 1.5 GB 就被杀了？'
+  },
+  {
+    id: 'microservices', title: '微服务', video: 'BV1EVCQzqEVg', lens: '划清服务边界',
+    scene: '会员日查积分挤停了下单。跟着 D2701 这杯芋泥波波，看看哪些事必须等、哪些能补办，以及门店最后为什么只拆出了积分。'
+  }
+];
+
+const playableChapters = {"http":[{"start":0,"end":40,"title":"引言：我电脑上明明好好的","notes":["手机扫码后无法点单，电脑上能打开","从顾客手机发出的实际请求开始查"],"cases":[],"frames":[{"time":16,"image":"tea-frames/001-http-16.jpg"}]},{"start":40,"end":82,"title":"前后端：一次点单的过程","notes":["前端呈现菜单并收集点单信息","后端判断库存、价格和订单规则","双方用请求与响应交换数据"],"cases":[],"frames":[{"time":56,"image":"tea-frames/002-http-56.jpg","title":"前端与后端怎么分工","note":"左边是顾客手机上的点单界面，右边是处理点单的服务。沿这两个角色说明谁收集输入、谁判断业务规则。"},{"time":62,"image":"tea-frames/003-http-62.jpg","title":"点单请求与响应","note":"看手机和服务器之间的箭头，分别指出请求发往哪里、处理结果回到哪里。"}]},{"start":82,"end":182,"title":"IP、域名和端口","notes":["手机的 localhost 指向手机自己","DNS 把域名解析到服务器地址","端口指向具体服务","HTTP 和 HTTPS 对应不同的连接方式"],"cases":[["电脑能打开菜单，手机扫码却一直转圈","打开浏览器 Network，先看扫码后的请求实际打到哪个地址。手机上的 localhost 指向手机自己。","换成手机能访问的域名或 IP，核对端口，再从手机侧重测。"]],"frames":[{"time":125,"image":"tea-frames/004-http-125.jpg","title":"DNS 把域名解析为地址","note":"从手机沿线路找到上方 DNS，再顺着服务器方向走。DNS 回答去哪个 IP，目标端口帮助找到对应服务。"},{"time":142,"image":"tea-frames/005-http-142.jpg","title":"拆开点单接口的 URL","note":"信封上方的地址里依次出现协议、域名、8080 端口和接口路径。排查时先对照手机实际请求的这几项。"},{"time":150,"image":"tea-frames/006-http-150.jpg","title":"HTTPS 如何保护订单内容","note":"对比上一张敞开的信封，本图给信封加了锁。地址中的协议会影响客户端怎样建立安全连接。"}]},{"start":182,"end":254,"title":"监听地址与安全组","notes":["进程绑定哪一个网卡地址和端口","只监听回环地址时外部设备无法直连","云安全组、防火墙还要允许对应流量"],"cases":[["换成服务器 IP，手机还是连不上","检查服务绑定的地址及端口，再核对主机防火墙和云安全组。只监听回环地址时，本机测试会成功。","按部署要求开放所需入口，分别验证进程监听与外部可达。"]],"frames":[{"time":213,"image":"tea-frames/007-http-213.jpg","title":"只监听 127.0.0.1","note":"看看本机能访问、外部访问却失败的对比。连服务器地址时，应用必须在对应地址和端口接收连接。"},{"time":219,"image":"tea-frames/008-http-219.jpg","title":"应用监听改为 0.0.0.0","note":"对照左下监听结果和右侧入口。应用开始接受其他网卡方向的连接，还需核对防火墙或安全组。"},{"time":228,"image":"tea-frames/009-http-228.jpg","title":"安全组仍可在入口拦截","note":"看服务器前面的砖墙。应用开始监听后，如果流量仍然到不了，要沿外部入口核对允许的端口。"}]},{"start":254,"end":337,"title":"CORS：浏览器为何拦截","notes":["同源要对照协议、主机和端口","区分服务端已收到请求和页面脚本可读响应","有些跨域请求要先通过预检"],"cases":[["接口能请求到，网页还是读不到结果","在 Network 找预检和实际请求，再看控制台是否明确报 CORS。终端请求成功无法判断浏览器是否允许页面脚本读取响应。","比较前端来源和服务端允许的来源、方法及请求头，按需要配置同源代理或 CORS。"]],"frames":[{"time":282,"image":"tea-frames/010-http-282.jpg","title":"同源同时比较三个字段","note":"上下两个 URL 的端口不同。核对协议、主机和端口时，任何一个字段不同就不是同源。"},{"time":290,"image":"tea-frames/011-http-290.jpg","title":"浏览器在哪一步拦截","note":"看网页一侧的拦截符号。排查时分别确认接口是否收到请求，以及页面脚本是否能访问响应。"}]},{"start":337,"end":495,"title":"HTTP 消息与状态码","notes":["请求包含方法、目标、请求头和主体","响应看状态码、响应头和主体","用浏览器网络面板查实际接口"],"cases":[["点单报错，怎么判断请求走到了哪里","先分清有没有收到 HTTP 响应，再看状态码、响应内容，以及命中的是哪个接口。","没有响应就继续查连接。已有响应就用状态码和服务端日志缩小范围。"]],"frames":[{"time":370,"image":"tea-frames/012-http-370.jpg","title":"HTTP 请求的开头","note":"从 POST、目标路径和版本读请求行，再看 Content-Type 请求头如何声明正文格式。"},{"time":408,"image":"tea-frames/013-http-408.jpg","title":"用响应状态码判断方向","note":"图里把示例分成 2xx、4xx、5xx。拿到状态码后，再读响应正文并核对服务端日志。"}]},{"start":495,"end":613,"title":"服务器与进程","notes":["机器为程序提供运行资源","监听端口的是正在运行的进程","先确认服务有没有启动及实际监听位置"],"cases":[],"frames":[{"time":573,"image":"tea-frames/014-http-573.jpg","title":"同一台机器可以有多个进程","note":"图里一台服务器内，两个程序各有职责。跟着请求方向区分接收入口的 Nginx 与执行业务的进程。"}]},{"start":613,"end":706,"title":"无状态与幂等","notes":["HTTP 协议本身不会替应用记住会话","连续请求需要显式携带会话线索","重复提交要按业务效果判断幂等"],"cases":[["点了两次提交，应该生成几笔订单","检查两次请求是不是同一次业务提交，核对订单表有没有写出两笔。","为同一次提交复用业务请求标识，服务端按该标识检查重复请求。"]],"frames":[{"time":644,"image":"tea-frames/015-http-644.jpg","title":"手机连点下单：识别重复提交，保证幂等","note":"看手机发出的三份请求和后厨打出的三张小票。后端要判断它们是否属于同一次下单，让同一次操作的重复提交只生效一次，这就是幂等。"},{"time":675,"image":"tea-frames/016-http-675.jpg","title":"同一次下单如何避免重复生效","note":"对比重复送来的多个请求与右侧订单结果。讲幂等时先说怎么识别同一次业务提交，再看最终只写了几笔。"}]},{"start":706,"end":754,"title":"总结：一条请求的一生","notes":["按域名解析、连到服务、发送消息、返回响应复述","每到一层先找能证明到达该层的证据"],"cases":[],"frames":[{"time":722,"image":"tea-frames/017-http-722.jpg"}]}],"mysql":[{"start":0,"end":52,"title":"引言：100 杯卖出 137 单","notes":["用限量活动说明库存和订单为何需要对得上","沿一笔写入看单次失败和并发冲突"],"cases":[],"frames":[{"time":25,"image":"tea-frames/018-mysql-25.jpg"}]},{"start":52,"end":107,"title":"表和 SQL：一笔下单改了什么","notes":["用库存表表示还可卖多少","用订单表表示已经成交哪些请求","区分查库存、扣库存与新增订单"],"cases":[],"frames":[{"time":88,"image":"tea-frames/019-mysql-88.jpg","title":"一次下单对应两张表的修改","note":"图中 stock 负责库存，orders 记录订单。读 SQL 时跟着 UPDATE 与 INSERT 两个操作核对各自修改哪一行。"}]},{"start":107,"end":344,"title":"索引与 B+ 树：百万订单三步找到","notes":["有序索引缩小扫描范围","二级索引拿到主键后可能回表","覆盖索引可以减少取整行的次数"],"cases":[],"frames":[{"time":209,"image":"tea-frames/020-mysql-209.jpg","title":"B+ 树的上层如何缩小搜索范围","note":"从根节点上标出的范围沿箭头下行，每层都丢掉一部分不可能的页。"},{"time":264,"image":"tea-frames/021-mysql-264.jpg","title":"找到起点后沿叶子页扫描","note":"看底部高亮的几页。范围查询先找到起点，再沿叶子页继续读满足条件的数据。"}]},{"start":344,"end":441,"title":"索引失效：建了索引还全表扫描","notes":["看执行计划实际选了什么路径","检查过滤条件能否有效缩小范围","判断回表成本是否值得"],"cases":[["建了索引，查询还是全表扫描","读执行计划，核对实际选的路径。过滤条件返回数据太多时，走索引再回表的代价可能更大。","结合过滤、排序和返回列调整查询或索引，用同样的数据重跑计划。"]],"frames":[{"time":378,"image":"tea-frames/022-mysql-378.jpg","title":"联合索引为什么看最左列","note":"从已经排好的序列里找同一前缀所在的连续区域。第一列的约束会影响能否尽早把范围缩小。"},{"time":409,"image":"tea-frames/023-mysql-409.jpg","title":"用执行计划确认时间范围是否用到索引","note":"上方把查询写成日期范围，下方展示执行计划。对同一 SQL 改写前后，比较访问路径和扫描量。"}]},{"start":441,"end":508,"title":"事务与 undo log：扣了库存没记单","notes":["扣库存和插订单在一个事务提交","失败要回滚同一批修改","undo 也用于构造旧版本"],"cases":[["库存已经扣了，订单却没有记下来","查扣库存和写订单是否在同一次事务内，再看写订单失败时有没有触发回滚。","让两次修改一起提交。故意让第二步失败，核对库存有没有回滚。"]],"frames":[{"time":458,"image":"tea-frames/024-mysql-458.jpg","title":"故障样本：库存变了，订单没落库","note":"对比右侧库存表与订单表。看到两个结果不一致时，先查两次写库是否处在同一事务。"},{"time":474,"image":"tea-frames/025-mysql-474.jpg","title":"用同一个事务包住两次修改","note":"看蓝框里的库存 −1 和新增订单。第二步失败时，验证第一步是否随事务回滚。"}]},{"start":508,"end":656,"title":"行锁与丢失更新：加了事务还超卖","notes":["两个请求可能都读到同一个旧库存","更新时带库存条件并检查受影响行数","避免拿旧值覆盖别人的更新"],"cases":[["加了事务，100 杯还是卖出 137 单","检查并发请求是否读到同一个旧库存，然后各自按旧值更新。","把库存判断放进 UPDATE 条件，以受影响行数决定是否继续写订单。"]],"frames":[{"time":546,"image":"tea-frames/026-mysql-546.jpg","title":"两笔订单读到同一个旧库存","note":"左右都先读到 5，再写回 4。无论外面包了几个事务，按同一个旧值覆盖都会少扣一次。"},{"time":602,"image":"tea-frames/027-mysql-602.jpg","title":"并发复验：售罄后剩余请求应失败","note":"看中间库存已归零和两侧终端结果，验证扣减条件是否阻止了库存不足的请求继续写订单。"}]},{"start":656,"end":799,"title":"MVCC 与隔离级别：对账不用关门","notes":["一致性读按可见性规则挑选版本","不同隔离级别影响可见的变化","区分普通查询与加锁读"],"cases":[["对账中还有顾客在下单，几次读的数据为什么会变","先核对隔离级别和读的类型，判断是同一事务的一致性读，还是新事务或加锁读。","对账需要稳定快照时，明确读视图何时建立，并核实查询都使用相应的读法。"]],"frames":[{"time":714,"image":"tea-frames/028-mysql-714.jpg","title":"读视图从版本链判断可见性","note":"沿中间的版本链回看，结合顶部事务信息判断当前读可以看到哪个版本。"}]},{"start":799,"end":951,"title":"redo与bin log：断电为什么不丢","notes":["Buffer Pool 里的脏页和写日志时机不同","redo 用于 InnoDB 崩溃恢复","binlog 用于复制等用途","协调两类记录涉及两阶段提交"],"cases":[["断电时写入已经返回成功，重启后如何恢复","核对事务是否提交以及 redo、binlog 的落盘配置。数据页尚未落盘时，日志记录尤其重要。","根据提交和恢复规则核验数据，结合实际刷盘设置说明可靠性边界。"]],"frames":[{"time":827,"image":"tea-frames/029-mysql-827.jpg","title":"脏页先在 Buffer Pool 更新","note":"比较上方内存和下方数据页。数据页延迟写盘时，从日志和提交状态解释崩溃后怎样恢复。"},{"time":899,"image":"tea-frames/030-mysql-899.jpg","title":"对照 redo log 与 binlog 的用途","note":"左边是 InnoDB redo 的环形图，右边是按次追加的 binlog。把崩溃恢复与供复制等场景使用的变更记录分开讲。"}]},{"start":951,"end":993,"title":"主从复制：查的人太多","notes":["副本可以承担部分读请求","刚写完就要读到时考虑复制延迟"],"cases":[],"frames":[{"time":979,"image":"tea-frames/031-mysql-979.jpg","title":"主库接写入，副本承担读请求","note":"看左侧写入流入主库，右侧两个副本通过同步承接查询。刚写完读取时，要考虑主副本之间的时差。"}]},{"start":993,"end":1060,"title":"总结：一图看懂一笔下单","notes":["从业务 SQL 复述事务、行锁和日志各管哪一步","把读路径与写路径分开讲"],"cases":[],"frames":[{"time":1019,"image":"tea-frames/032-mysql-1019.jpg"}]}],"redis":[{"start":0,"end":129,"title":"引言：Redis 是什么","notes":["从大量顾客同时查菜单引出快速读取","冰柜易取，仓库适合存放更多货"],"cases":[],"frames":[{"time":26,"image":"tea-frames/033-redis-26.jpg"}]},{"start":129,"end":192,"title":"缓存：先问冰柜再去仓库","notes":["命中时把缓存数据交给菜单","未命中再查数据库并回填","数据库改价后旧缓存可能继续存在，TTL 决定它何时过期"],"cases":[["后台改价了，顾客还看到旧价格","核对数据库值和 Redis 里同一菜单键的值、剩余 TTL，以及改价后是否执行了失效操作。","按读写链路设计失效，改价后同时验证缓存命中时与回源时的结果。"]],"frames":[{"time":148,"image":"tea-frames/034-redis-148.jpg","title":"查缓存，再决定是否回原库","note":"左边冰柜是 Redis，右边仓库是数据库。先讲命中直接返回，未命中才去数据库取值并回填。"},{"time":171,"image":"tea-frames/035-redis-171.jpg","title":"改价之后，为什么还是旧价格","note":"左边缓存仍是 18 元，右边数据库已改成 15 元。拿这两个值做对照，检查键的过期和失效操作。"}]},{"start":192,"end":283,"title":"数据类型：冰柜里的五种格子","notes":["String 存值，Hash 保存一组字段","List 看顺序，Set 做成员去重","ZSet 为成员附分值并排序"],"cases":[],"frames":[{"time":230,"image":"tea-frames/036-redis-230.jpg","title":"List 保存有顺序的队列","note":"看新订单如何进入已有队列。选 List 时先想有没有先进先出等顺序约束。"},{"time":236,"image":"tea-frames/037-redis-236.jpg","title":"Hash 用字段组织会员资料","note":"卡片里的名字、积分和等级对应独立字段。一次可以只读写其中某个字段。"},{"time":249,"image":"tea-frames/038-redis-249.jpg","title":"Set 用成员表达集合","note":"看两个圈以及中间重叠的成员。集合关注成员是否存在，也可以计算交集。"}]},{"start":283,"end":374,"title":"单线程：只有一个店员","notes":["多数命令由主线程依次执行","I/O 多路复用照看许多连接","慢命令仍会拖慢后面的任务"],"cases":[["Redis 响应忽然变慢，其他请求也在等","结合慢日志和命令耗时定位长命令，查看是否有单个操作持续占用命令执行路径。","缩小单次操作的数据范围，再比较处理前后的尾延迟。"]],"frames":[{"time":297,"image":"tea-frames/039-redis-297.jpg","title":"主线程串行处理命令","note":"看排成一列的 Redis 命令。它们依次进入执行路径，所以慢命令可能拖住后面的请求。"},{"time":327,"image":"tea-frames/040-redis-327.jpg","title":"两名店员抢同一台冰柜：多线程的锁竞争","note":"两名店员同时访问同一份共享数据。一人取用或修改时，另一人得等锁释放。画面展示了让多个线程操作同一份数据时的协调和等待成本。"}]},{"start":374,"end":473,"title":"跳表与 rehash：冰柜怎么摆","notes":["跳表用多层前进指针查有序位置","哈希扩容时可分批迁移，避免一次全搬"],"cases":[],"frames":[{"time":415,"image":"tea-frames/041-redis-415.jpg","title":"跳表靠多层索引加速跳转","note":"转盘解释节点如何被选到更高一层。理解这个选择后，再沿多层链表解释为什么可以跳过一段节点。"},{"time":459,"image":"tea-frames/042-redis-459.jpg","title":"一次搬完哈希表可能把请求卡住","note":"看两张哈希表之间的迁移和暂停点单的提示。渐进式 rehash 会把这次长迁移分摊到多个步骤。"},{"time":467,"image":"tea-frames/043-redis-467.jpg","title":"渐进式迁移逐步把条目搬到新表","note":"对照左边旧表与右边新表。迁移期间保留两张表，分批处理可以减少一次性迁移带来的停顿。"}]},{"start":473,"end":582,"title":"持久化：断电了会不会丢","notes":["RDB 保存快照","AOF 按配置记录写操作","故障时能恢复到哪里取决于配置和时间点"],"cases":[["断电后恢复数据，最后几条为什么没找回来","核对是否启用了 RDB 或 AOF、快照时间或刷盘策略。","用已知写入的小样本做重启验证，记录恢复到哪个时刻。"]],"frames":[{"time":496,"image":"tea-frames/044-redis-496.jpg","title":"RDB 保存某一时刻的快照","note":"看从 Redis 拍出的快照与右侧硬盘。恢复点取决于快照写到哪里。"},{"time":544,"image":"tea-frames/045-redis-544.jpg","title":"AOF 记录写操作用于重放","note":"右侧列出一条条写命令。和前图对照，区分保存状态与保存操作。"}]},{"start":582,"end":644,"title":"内存淘汰：冰柜满了怎么办","notes":["TTL 决定某个键何时过期","内存达到限制后，淘汰策略决定要不要赶走其他键"],"cases":[["键还没到期，怎么已经不见了","检查 Redis 是否达到内存上限、启用了哪种淘汰策略，同时确认是否有主动删除。","根据键的用途选择合适的内存策略，并观察淘汰和未命中是否同时增加。"]],"frames":[{"time":590,"image":"tea-frames/046-redis-590.jpg","title":"键过期与内存满是两件事","note":"图中带红点的格子有自己的期限。判断这个键为什么不可用时，先看自己的 TTL。"},{"time":622,"image":"tea-frames/047-redis-622.jpg","title":"内存紧张时可采用不同淘汰策略","note":"对照 LRU、LFU、只在有过期时间的键中选择和 noeviction。复述时分别说候选范围与挑选规则。"}]},{"start":644,"end":734,"title":"穿透、击穿、雪崩：挤爆仓库","notes":["查不存在的数据属于穿透","单个热点键过期引出击穿","大量键一起失效或缓存故障可能引出雪崩"],"cases":[["周六菜单查询把数据库挤爆","先看访问的是不存在的键、单个热门键，还是大量键同时失效。","分别考虑空值缓存、热点互斥重建或逻辑过期、过期打散和限流。"]],"frames":[{"time":660,"image":"tea-frames/048-redis-660.jpg","title":"缓存穿透：缓存和数据库都没有","note":"看 Redis 和仓库上方的缺失标记。重复查询这种不存在的数据，每次都可能回源。"},{"time":699,"image":"tea-frames/049-redis-699.jpg","title":"缓存击穿：一个热键过期","note":"看数据库前的排队场景。先确认这些并发是不是围着同一个热门数据，再考虑互斥重建。"},{"time":715,"image":"tea-frames/050-redis-715.jpg","title":"缓存雪崩：许多键同时过期","note":"看成排的缓存条目。判断雪崩要看失效范围，既可能是成批键集中失效，也可能是缓存整体故障。"}]},{"start":734,"end":811,"title":"主从与集群：一台不够用","notes":["主从负责复制","哨兵负责监控和组织切换","集群再解决键在多个节点上的分布"],"cases":[],"frames":[{"time":768,"image":"tea-frames/051-redis-768.jpg","title":"故障切换前后，哪个节点是主节点","note":"看哨兵与新主节点上的皇冠。故障切换处理的是角色和可用性。"},{"time":783,"image":"tea-frames/052-redis-783.jpg","title":"Redis Cluster 用哈希槽分布键","note":"图中写着 16384 个槽。分片时先把键映射到槽，再由节点负责一段槽。"}]},{"start":811,"end":881,"title":"总结：回到那个周六","notes":["先解释查询为什么可以更快","再说过期或故障时流量怎样回到数据库"],"cases":[],"frames":[{"time":838,"image":"tea-frames/053-redis-838.jpg"}]}],"login":[{"start":0,"end":48,"title":"引言：一分钱的芋泥波波","notes":["系统把改价记在老板名下","进入正题前区分登录身份与动作是否获授权"],"cases":[],"frames":[{"time":8,"image":"tea-frames/054-login-8.jpg"}]},{"start":48,"end":245,"title":"Cookie与Session：如何认出你","notes":["浏览器可用 Cookie 携带会话标识","服务器用标识查 Session 恢复身份","会话内容与会话标识分别存放"],"cases":[["登录后沿用了旧会话标识，为什么需要更换","检查登录前后的会话标识是否相同，确认它是否在认证成功时重新生成。","认证成功时轮换标识并废弃旧会话，验证旧标识无法使用新身份。"]],"frames":[{"time":169,"image":"tea-frames/055-login-169.jpg","title":"浏览器 Cookie 携带 Session ID","note":"对照左边的 Cookie 标识与右边服务端会话记录。解释恢复身份时，标识和会话内容要分别说。"},{"time":176,"image":"tea-frames/056-login-176.jpg","title":"服务端按会话标识查找状态","note":"顺着请求中的标识看到服务端。这个标识能否查到有效会话，决定本次请求能否恢复身份。"}]},{"start":245,"end":411,"title":"分布式Session：刷新就掉线","notes":["只存在单个进程的会话切换实例后可能丢失","共享会话存储让多个实例按同一标识查身份"],"cases":[["登录成功，刷新几次却掉线","对照每次响应来自哪个实例，检查各实例能否读取同一份会话状态。","在多实例部署中用共享会话存储，并用跨实例请求验证。"]],"frames":[{"time":281,"image":"tea-frames/057-login-281.jpg","title":"切到另一 worker 后为什么掉线","note":"左边是同一个 sid，右边各 worker 的内存分开。只有处理过登录的 worker 能查到原来的记录。"},{"time":312,"image":"tea-frames/058-login-312.jpg","title":"各实例通过共享存储查同一个会话","note":"对照 worker 指向共同存储的线路。复验时，让请求换一个 worker，核对能否查回同一个会话。"}]},{"start":411,"end":569,"title":"凭证被偷：XSS与CSRF","notes":["脚本可读权限和浏览器自动携带凭证是不同边界","HttpOnly 限制脚本读取 Cookie","业务仍要处理跨站请求校验"],"cases":[["浏览器携带了 Cookie，怎么判断提交动作是否可信","区分客户端脚本读取凭证与浏览器自动附带凭证两类风险。","针对跨站提交配置合适的 SameSite 和业务校验，并在渲染数据时做上下文转义。"]],"frames":[{"time":441,"image":"tea-frames/059-login-441.jpg","title":"HttpOnly 限制脚本读取 Cookie","note":"看浏览器到服务器的请求线和脚本旁的拦截符号。它限制的是脚本读取，仍要单独处理浏览器自动带凭证的请求。"}]},{"start":569,"end":755,"title":"Token与JWT：随身带凭证","notes":["Token 是凭证泛称","JWT 是有明确结构的凭证","服务端验证签名、有效期和适用范围"],"cases":[],"frames":[{"time":642,"image":"tea-frames/060-login-642.jpg","title":"OAuth 2.0 授权与微信小程序登录","note":"左侧是用户授权第三方应用访问资源，应用用授权码换访问令牌。右侧是小程序后端用临时 code 向微信核验身份并取得 openid，再由自己的后端建立登录会话。"},{"time":690,"image":"tea-frames/061-login-690.jpg","title":"看 JWT 的各部分和签名校验","note":"看上方三个分段和下方的服务端校验。读到内容之后，还要验证签名、过期时间和适用范围。"}]},{"start":755,"end":951,"title":"JWT的代价：难撤销难续期","notes":["自包含凭证在过期前可继续有效","访问凭证和刷新凭证有不同职责","立即撤销通常要额外状态"],"cases":[["用户退出后，旧访问凭证为什么可能仍然有效","核对访问凭证到期时间，检查是否有即时撤销机制。","按业务要求采用短期访问凭证以及受控的续期方案。需要即时撤销时，额外维护撤销状态。"]],"frames":[{"time":827,"image":"tea-frames/062-login-827.jpg","title":"JWT 立即撤销：jti 作废名单与令牌版本号","note":"图上方把单张 JWT 的 jti 加入作废名单并保留到令牌原本过期。下方把用户的令牌版本 ver 加一，旧令牌因版本不符被拒。右侧显示作废名单命中后返回 401。"},{"time":882,"image":"tea-frames/063-login-882.jpg","title":"刷新轮换如何改变凭证状态","note":"看 A1、R1 切换为 A2、R2 的图。讲撤销时指出旧凭证何时失效，以及还需要哪些服务端状态。"}]},{"start":951,"end":1135,"title":"越权：真凭证也能盗用他人账号","notes":["认证确定用户身份","业务层还要检查角色和订单归属","用自己的和他人的订单做两组校验"],"cases":[["持有有效凭证，为什么还能看到不属于自己的订单","验证是否只检查了登录状态，业务查询是否也检查当前用户与订单的归属。","服务端把归属条件同查询绑定，用自己的订单和无权限订单分别验证。"]],"frames":[{"time":987,"image":"tea-frames/064-login-987.jpg","title":"会员积分兑换越权（IDOR）：缺少归属校验","note":"绿色凭证已经证明请求者登录，红色正文里的 member_id 却属于另一位会员。服务端要根据认证身份校验该会员资源的归属或授权，再执行扣积分。"},{"time":1067,"image":"tea-frames/065-login-1067.jpg","title":"通用认证和接口权限各自在哪层","note":"看中间通用凭证检查，再看右边各接口的业务权限判断。把「认出是谁」与「允许做什么」两步分别说清楚。"}]},{"start":1135,"end":1319,"title":"撞库攻击与短信验证码","notes":["从异常登录尝试的频率和重复失败定位风险","为登录与验证码设置限频、有效期和重试边界"],"cases":[],"frames":[{"time":1203,"image":"tea-frames/066-login-1203.jpg","title":"撞库防护：先完成短信验证码挑战","note":"从密码通过看到正式会话，中间新增登录挑战。验证码发送到账号已绑定的手机，Redis 中的挑战有有效期，校验通过后才建立正式会话。"}]},{"start":1319,"end":1438,"title":"密码存储：MD5为何不够安全","notes":["密码存储需要带盐和可控计算成本的专用方案","服务端按一致的验证流程核对输入"],"cases":[["密码散列泄露后，哪些存储设计会拖慢猜测","检查密码存储有没有每个账号独立的盐及可调计算成本。","选择专用密码散列，保存参数以便后续逐步升级。"]],"frames":[{"time":1371,"image":"tea-frames/067-login-1371.jpg","title":"独立的盐改变相同密码的散列结果","note":"对照表中每个账号的盐与散列结果。独立使用盐有助于减少复用同一份计算结果。"},{"time":1396,"image":"tea-frames/068-login-1396.jpg","title":"为什么口令散列需要专用方案","note":"右侧出现 Argon2id。结合这一节说明为何要使用设计上具有可调计算成本的密码散列。"}]},{"start":1438,"end":1500,"title":"总结：一次登录的完整旅程","notes":["把凭证签发、请求携带、服务端恢复身份、业务授权串起来","区分会话失效和权限拒绝"],"cases":[],"frames":[{"time":1459,"image":"tea-frames/069-login-1459.jpg"}]}],"login-p2":[{"start":0,"end":20,"title":"引言：扫一下就进？","notes":["手机已经登录，电脑还是未登录","想清楚电脑怎么知道手机已确认"],"cases":[],"frames":[{"time":8,"image":"tea-frames/070-login-p2-8.jpg"}]},{"start":20,"end":130,"title":"扫码登录：手机替电脑担保","notes":["服务端给电脑创建短时有效的扫码请求","手机用已有登录状态确认本次请求","电脑通过长轮询等待服务端的状态变化"],"cases":[["手机已经确认，电脑怎么知道可以登录","扫码请求由服务端维护状态，电脑关心同一请求是否从待确认变成已确认。","用长轮询等待状态变化，同时处理过期、取消和超时。"]],"frames":[{"time":38,"image":"tea-frames/071-login-p2-38.jpg","title":"电脑发起扫码并创建授权记录","note":"三栏分别是电脑、服务端记录与手机。先在中间找到这次请求的状态和有效期。"},{"time":90,"image":"tea-frames/072-login-p2-90.jpg","title":"电脑用长轮询等待手机确认","note":"中间蓝条表示在等待状态变化。超时或取消后要由服务端返回相应结果。"}]},{"start":130,"end":235,"title":"QRLJacking：被借走的确认","notes":["二维码来自哪里和手机最终确认的是哪个会话，都需要核对","确认页明确展示登录目标和操作意图"],"cases":[["手机弹出登录确认，如何避免确认给错了对象","核对确认页显示的登录设备与操作意图，确认二维码来自自己发起的登录流程。","在手机端显式展示登录目标，并保留用户取消的入口。"]],"frames":[{"time":210,"image":"tea-frames/073-login-p2-210.jpg","title":"防范 QRLJacking：在手机上核对登录设备与位置","note":"手机确认页显示要登录的收银后台、Windows 和 Chrome，以及大致位置。扫码后要先核对这是不是自己发起的登录，遇到陌生设备或位置就取消。"}]},{"start":235,"end":361,"title":"一次领取：确认之后谁能领走会话","notes":["扫码确认与电脑领取会话分为两个阶段","领取绑定发起扫码请求的浏览器","状态需要有过期时间，并原子地标记为已领取"],"cases":[["两次领取同时到达，哪一个能拿到会话","检查领取是否同时约束来源浏览器、当前状态、有效期及是否已领取。","把判定与标记已领取放进原子操作，验证只有原发起端能完成一次有效领取。"]],"frames":[{"time":293,"image":"tea-frames/074-login-p2-293.jpg","title":"领取时同时核对会话来源和状态","note":"看电脑触发领取后，中间的状态与结果标志。讲清请求必须来自发起的浏览器，并且仍可领取。"},{"time":323,"image":"tea-frames/075-login-p2-323.jpg","title":"从已确认到已领取的状态转换","note":"看顶部状态链和下方取消、过期的分支。已确认之后还要完成一次原子领取，才能建立电脑会话。"}]}],"index":[{"start":0,"end":52,"title":"引言：走了索引，为什么还慢","notes":["结果只返回一行，检查的候选却有几十万行","走索引后仍要看扫描成本"],"cases":[["明明走了索引，返回一行为什么还慢","比较返回行数和检查行数，看看时间花在范围扫描、回表还是排序。","根据查询条件缩小实际扫描范围，再用执行计划对比。"]],"frames":[{"time":8,"image":"tea-frames/076-index-8.jpg"}]},{"start":52,"end":195,"title":"B+树：排好序就能跳","notes":["沿树找到范围起点","顺着叶子记录继续扫描","能否缩小范围取决于查询条件"],"cases":[],"frames":[{"time":82,"image":"tea-frames/077-index-82.jpg","title":"没有顺序时要一块块查找","note":"画面把数据放在一大片格子里。先说清为什么缺少有效条件时不得不多扫描。"},{"time":107,"image":"tea-frames/078-index-107.jpg","title":"排好序后可以先定位起点","note":"看一排有序格子和向下的箭头。索引可以跳到范围起点，再读后面的记录。"}]},{"start":195,"end":328,"title":"回表：索引只给了主键","notes":["二级索引保存索引列和主键","读取索引之外的字段可能要按主键回表"],"cases":[["用了二级索引，怎么还要再找一次数据","核对查询列是否都在二级索引里。索引返回主键后，缺少的字段要去聚簇索引取。","能只取必要字段时，比较覆盖索引与回表的实际代价。"]],"frames":[{"time":217,"image":"tea-frames/079-index-217.jpg","title":"走过索引也可能检查了很多记录","note":"看执行计划里的 key 和 rows。key 告诉你走了哪个索引，估计扫描的规模还要单独核对。"},{"time":286,"image":"tea-frames/080-index-286.jpg","title":"二级索引取得主键后去聚簇索引取行","note":"对照左右两棵树。先从索引条目读出主键，再到右边找完整记录。"}]},{"start":328,"end":466,"title":"联合索引：先店号后时间","notes":["联合索引按列顺序排列","把门店过滤、时间范围和排序条件一起看"],"cases":[["门店加时间范围的查询，联合索引怎么排","把等值条件、范围条件和 ORDER BY 一起看，再验证范围扫描边界。","用真实条件比较不同列序的执行计划和扫描行数。"]],"frames":[{"time":356,"image":"tea-frames/081-index-356.jpg","title":"联合索引先按门店、再按时间排","note":"看顶部的列顺序，再沿底下的索引块找到同一门店的连续区域。"},{"time":389,"image":"tea-frames/082-index-389.jpg","title":"用执行计划核验联合索引","note":"图中展示访问路径和扫描量。改索引前后用同一个查询作对照，再同时比较扫描和耗时。"},{"time":421,"image":"tea-frames/083-index-421.jpg","title":"把时间放在前面会怎样","note":"和第一张对照列序。第一列改成时间之后，同一家门店的数据分布也随之改变。"}]},{"start":466,"end":516,"title":"覆盖索引：不用回表","notes":["要查询的列能从同一个索引取得时，可以省掉回表","查询列变化可能改变覆盖情况"],"cases":[],"frames":[{"time":478,"image":"tea-frames/084-index-478.jpg","title":"查询所需数据在二级索引就能取得","note":"图左是联合索引，先沿它取销量查询所需的数据。"},{"time":486,"image":"tea-frames/085-index-486.jpg","title":"缺少金额列就会回表","note":"对照底部红线，统计营业额需要从主键树拿金额。用查询列来判断这个索引是否覆盖。"}]},{"start":516,"end":784,"title":"优化器：建了索引它不用","notes":["先看选中的访问路径和估计行数","用实际执行的扫描、排序和耗时核对"],"cases":[["索引明明存在，优化器为什么不用","区分索引是否可用和优化器是否愿意使用，核对计划中的估算与实际扫描。","必要时检查统计信息和查询条件，再用实际耗时确认。"]],"frames":[{"time":537,"image":"tea-frames/086-index-537.jpg","title":"看优化器选择的实际访问路径","note":"从计划和对比项目判断，索引存在与优化器选中它是两回事。"},{"time":569,"image":"tea-frames/087-index-569.jpg","title":"优化器估算偏差：三条横条对比行数","note":"从上到下分别是上月符合条件约 11.8 万行、EXPLAIN 估算约 115 万行、这次实际读取约 226 万行。用真实扫描行数判断估算偏差。"}]},{"start":784,"end":938,"title":"深分页：越翻越慢","notes":["大 OFFSET 需要先跳过较多记录","对比用上一页最后一个排序位置继续查询"],"cases":[["订单列表越往后翻越慢","观察 OFFSET 增大时需要先跳过多少候选记录。","业务允许连续翻页时，用上一页最后的排序键定位下一页，并给排序加稳定的唯一字段。"]],"frames":[{"time":841,"image":"tea-frames/088-index-841.jpg","title":"第 301 页要先跳过前 300000 条","note":"图中查第 301 页读了 301000 条，实际只返回后 1000 条。这个差值就是往后翻页时增加的扫描成本。"},{"time":850,"image":"tea-frames/089-index-850.jpg","title":"由上一页最后的排序位置继续查","note":"沿高亮区域找上一页的边界。翻下一页从这个位置继续，重复排序值需要稳定的唯一字段辅助定位。"}]},{"start":938,"end":1052,"title":"自增主键：表是一棵树","notes":["InnoDB 聚簇索引组织整行数据","主键的顺序影响写入位置，主键宽度影响二级索引"],"cases":[],"frames":[{"time":978,"image":"tea-frames/090-index-978.jpg","title":"自增 BIGINT 主键、页分裂与空间利用率","note":"画面先展示自增 BIGINT 主键占用 3,449 页的测试结果。顺序插入通常集中在索引尾部。页中部发生分裂时可能留下空位，整棵树的空间利用率也会受影响。"}]},{"start":1052,"end":1115,"title":"收尾：回到那个周六","notes":["从问题 SQL 开始检查过滤和排序","用同一批数据验证索引调整后的扫描量"],"cases":[],"frames":[{"time":1063,"image":"tea-frames/091-index-1063.jpg","title":"慢 SQL 的复查顺序","note":"图上从找到实际 SQL 开始，再查 EXPLAIN、提出索引调整、重新对比计划和耗时。复述时按这个顺序走。"}]}],"kafka":[{"start":0,"end":38,"title":"引言｜付一次钱，加了两次分","notes":["订单扣款与积分是两个业务结果","一次扣款出现两笔积分，引出重复处理"],"cases":[],"frames":[{"time":6,"image":"tea-frames/092-kafka-6.jpg"}]},{"start":38,"end":154,"title":"消息与异步｜付款成功，还要陪谁等","notes":["把积分和通知交给后台执行","用户收到支付响应与后台执行完成的时间不同"],"cases":[],"frames":[{"time":87,"image":"tea-frames/093-kafka-87.jpg","title":"付款已经成功，异步事项仍在队列","note":"左侧手机先收到成功，消息留在 Kafka，后台工作还没有完成。"},{"time":112,"image":"tea-frames/094-kafka-112.jpg","title":"后台消费者再处理另一项业务","note":"看下方消费者与处理结果。付款响应和后续通知或积分的实际成功是不同的时点。"}]},{"start":154,"end":350,"title":"消费位点与幂等｜重来一次不能再加","notes":["业务提交后、位点提交前可能中断","重放时按事件或业务键去重","位点提前提交也可能漏处理"],"cases":[["只付了一次钱，为什么加了两次积分","检查同一个事件是否已经写入积分，但消费者还没来得及提交位点就中断。","消费端用事件或业务唯一键保证积分记录只能生效一次，再提交消费位点。"]],"frames":[{"time":220,"image":"tea-frames/095-kafka-220.jpg","title":"提交业务和提交位点的两种顺序","note":"左边中断后可能重放，右边中断后可能漏处理。复述至少一次时要说出中断发生在哪两步之间。"},{"time":286,"image":"tea-frames/096-kafka-286.jpg","title":"重复事件只让业务数据更新一次","note":"看右侧数据库状态和积分仍为 10。消费者把同一个事件的重复交付收敛成一次业务生效。"}]},{"start":350,"end":456,"title":"消费组与分区｜一条记录各办各的","notes":["同组消费者分担分区","不同组各自处理积分和通知","组内并发受分区等条件限制"],"cases":[],"frames":[{"time":367,"image":"tea-frames/097-kafka-367.jpg","title":"不同消费组可各自处理同一条消息","note":"从同一个主题向右找到两组消费者。积分与通知分别记自己的消费进度。"},{"time":416,"image":"tea-frames/098-kafka-416.jpg","title":"同一个消费组按分区分工","note":"左侧消息拆到多个分区，再把分区分给同组消费者。组内可用并发受分区数量约束。"}]},{"start":456,"end":724,"title":"Outbox 与副本｜消息别弄丢","notes":["数据库 Outbox 可以把业务记录和待投递事件同事务保存","中继负责把待投递事件送进 Kafka","Kafka 副本保护写入后的记录"],"cases":[["支付写库成功，发消息之前进程就挂了","先确认待投递事件是否与业务记录同事务保存，再检查中继是否已投递和标记。","让 Outbox 记录随业务提交。允许恢复后重投，并让消费者能够处理重复投递。"]],"frames":[{"time":508,"image":"tea-frames/099-kafka-508.jpg","title":"订单与待投递记录同事务落库","note":"看同一个 MySQL 边框里的订单表和 Outbox 待发表。此时可以恢复投递，消息不需要已到 Kafka。"},{"time":525,"image":"tea-frames/100-kafka-525.jpg","title":"发送程序把待投递事件交给 Kafka","note":"沿图从 Outbox 走到中继再到 Kafka。核对投递和记录处理状态各自在哪一步。"},{"time":575,"image":"tea-frames/101-kafka-575.jpg","title":"进入 Kafka 后由副本提供冗余","note":"看同一条消息在多个 Broker 上的副本。把入队前的落库保证和入队后的副本保证分开说。"}]},{"start":724,"end":829,"title":"分区顺序｜退款后又显示付款","notes":["有序性在分区内定义","相关订单事件要考虑一致的分区键","消费并发和重试也会影响业务顺序"],"cases":[["退了款，界面随后又显示已付款","检查同一订单的相关事件是否落在同一分区，以及消费并发、重试是否改变业务处理顺序。","让同一订单使用稳定分区键，并核对状态机如何处理晚到事件。"]],"frames":[{"time":741,"image":"tea-frames/102-kafka-741.jpg","title":"同分区并发消费：看板用已付款覆盖了已退款","note":"分区 0 先写入支付、再写入退款，MySQL 中订单已退款。看板程序同时处理同一分区的两条消息，支付处理晚写回，让看板状态倒退成了已付款。"},{"time":791,"image":"tea-frames/103-kafka-791.jpg","title":"用同一订单键选择分区","note":"看同一组事件如何进入一个分区。还要继续检查同分区消息是否会被消费并发或重试改变业务处理顺序。"}]},{"start":829,"end":955,"title":"消费积压｜进度追完，活办完了吗","notes":["看消费者与生产端的位点差距","再核对待处理时间和实际业务结果"],"cases":[["消费积压归零，业务真的都处理完了吗","对照位点、待处理时长和业务数据。只看 Lag 不能判断积分是否写入或者失败消息去了哪里。","抽查业务记录和失败消息，确认处理完成的口径。"]],"frames":[{"time":875,"image":"tea-frames/104-kafka-875.jpg","title":"有队列削峰缓冲，业务仍需等待","note":"流量已经停止进入，Kafka 队列中的待办仍在减少。下游短信接口总共每秒只能处理 2 次，最老的一笔已等 54 秒。削峰缓冲把瞬时请求变成排队等待。"},{"time":916,"image":"tea-frames/105-kafka-916.jpg","title":"Lag 归零还要核对业务结果","note":"图里一边是 Lag 为 0，另一边用失败标志提醒你去查订单。位点只是进度，抽查消费结果才能确认动作完成。"}]},{"start":955,"end":1083,"title":"重试与死信｜失败了不丢也不乱发","notes":["对可恢复异常有限重试","保留无法处理的消息及错误原因","补处理前核对业务是否已完成"],"cases":[["有条消息一直失败，后面的任务怎么处理","先定位是暂时异常还是数据本身无法处理，记录消息标识和失败原因。","限制重试次数和频率，保留未处理记录用于后续复核与补处理。"]],"frames":[{"time":981,"image":"tea-frames/106-kafka-981.jpg","title":"异常先成为可追踪的失败记录","note":"看失败图标与落库记录。保留事件标识、失败原因和当前进度。"},{"time":1014,"image":"tea-frames/107-kafka-1014.jpg","title":"恢复后需要核验补处理结果","note":"对照右边成功标志与之前的失败。重试或补处理时仍按相同业务键检查是否重复执行。"}]},{"start":1083,"end":1285,"title":"批量与零拷贝｜发得快就等得少吗","notes":["批量能降低每条消息的固定开销","等待凑批也可能增加单条延迟","零拷贝关注数据传输路径"],"cases":[],"frames":[{"time":1166,"image":"tea-frames/108-kafka-1166.jpg","title":"多条消息合并成一批发送","note":"对照分着发与凑批发，理解每条消息分摊的开销。凑批也可能增加单条消息的等待时间。"},{"time":1216,"image":"tea-frames/109-kafka-1216.jpg","title":"零拷贝优化的是数据传输路径","note":"沿图比较文件数据到网络的路径，理解减少用户态与内核态之间的数据搬运。"}]},{"start":1285,"end":1318,"title":"收尾｜别多送，也别漏掉","notes":["复述生产前的 Outbox、Kafka 存储和消费后的业务幂等","分别说清哪里可能漏、哪里可能重"],"cases":[],"frames":[{"time":1302,"image":"tea-frames/110-kafka-1302.jpg"}]}],"tcp-tls":[{"start":0,"end":45,"title":"引言｜八家店同时点不了单","notes":["多家店同时受影响且应用没有发布","先确认请求是否成功建立安全连接"],"cases":[],"frames":[{"time":32,"image":"tea-frames/111-tcp-tls-32.jpg"}]},{"start":45,"end":181,"title":"HTTPS｜证书过期就不认人","notes":["客户端校验证书有效期和域名等条件","验证失败时应用接口可能未收到请求"],"cases":[["八家门店一起点不了单，应用日志却没有请求","业务尚未收包时先查客户端的连接与证书错误，核对有效期及域名。","恢复入口证书并验证证书链，再从客户端发真实 HTTPS 请求。"]],"frames":[{"time":71,"image":"tea-frames/112-tcp-tls-71.jpg","title":"证书校验失败，请求还没进入业务层","note":"看手机旁的红叉与证书字段。应用日志没请求时，先判断安全连接有没有建成。"},{"time":133,"image":"tea-frames/113-tcp-tls-133.jpg","title":"沿接入链路区分证书与业务问题","note":"从手机到服务逐段看连接建立、身份验证和加密通信。证书出错先在入口验证。"}]},{"start":181,"end":312,"title":"CA 与证书链｜谁来担保","notes":["沿签发链查到客户端信任的根","核对证书匹配的域名、有效期与链条"],"cases":[["证书没过期，浏览器为什么仍然不信任","检查服务返回的签发链是否完整、根是否被信任，以及访问域名与证书是否匹配。","按入口实际部署补齐链并复测，保留浏览器证书校验。"]],"frames":[{"time":239,"image":"tea-frames/114-tcp-tls-239.jpg","title":"证书的签名需要可信的签发方","note":"图中把签名和服务器证书放在一起。客户端沿签发关系核对能否走到受信的根。"}]},{"start":312,"end":449,"title":"TCP 三次握手｜先把线接通","notes":["用 SYN、SYN-ACK、ACK 建立双方连接状态","连接建立后才在这条链路上送上层数据"],"cases":[],"frames":[{"time":325,"image":"tea-frames/115-tcp-tls-325.jpg","title":"在报文里找 SYN、SYN-ACK、ACK","note":"看左侧终端的握手记录。按发出方向讲三次交换，连通之后再传上层数据。"},{"time":410,"image":"tea-frames/116-tcp-tls-410.jpg","title":"客户端和服务端怎么确认对方在这条连接上","note":"对照两端各自的序号和确认信息，复述一次发出、一次回信和最后确认的关系。"}]},{"start":449,"end":731,"title":"TLS 握手｜认人、商量钥匙","notes":["用证书验证服务端身份","协商参数并生成会话密钥","应用数据通过安全通道传输"],"cases":[],"frames":[{"time":546,"image":"tea-frames/117-tcp-tls-546.jpg","title":"中间证书缺失怎么暴露出来","note":"图中红圈和 unknown ca 提醒你核对服务端发送的证书链。"},{"time":635,"image":"tea-frames/118-tcp-tls-635.jpg","title":"身份验证和加密传输的分工","note":"对照画面左边的身份验证与右边的会话密钥。把确认对方身份和保护后续应用数据分开讲。"}]},{"start":731,"end":866,"title":"可靠传输｜不丢，只是慢","notes":["重传和确认帮助保证可靠送达","流量控制与拥塞控制会影响何时发送"],"cases":[["请求没有丢，响应为什么突然变慢","查看往返时间、重传和窗口变化，区分网络传输慢与服务端处理慢。","关联网络指标和请求耗时，先确认慢点出现在哪一层。"]],"frames":[{"time":796,"image":"tea-frames/119-tcp-tls-796.jpg","title":"丢包时用确认与重传修复","note":"沿客户端和服务端之间的编号看哪些已确认、哪些需要补发。"},{"time":818,"image":"tea-frames/120-tcp-tls-818.jpg","title":"接收端现有窗口限制发送速度","note":"按图中接收区与窗口位置解释流量控制。发送方的节奏还会受链路拥塞影响。"}]},{"start":866,"end":1151,"title":"TIME_WAIT｜端口用完了","notes":["主动关闭的一侧通常会保留一段连接状态","大量短连接要关注可用端口和连接复用"],"cases":[["机器 CPU 不忙，却建不了更多连接","查看短连接数量、TIME_WAIT 和本地临时端口占用。","评估连接池、长连接和请求并发上限，结合实际吞吐复测。"]],"frames":[{"time":923,"image":"tea-frames/121-tcp-tls-923.jpg","title":"先在故障证据里找 TIME_WAIT","note":"看状态与资源指标。CPU 低时仍可能有大量短连接把临时端口用掉。"},{"time":993,"image":"tea-frames/122-tcp-tls-993.jpg","title":"主动关闭侧为什么还要保留连接状态","note":"沿两端之间的收尾信息看 TIME_WAIT 所在的一侧。画面用 60 秒举例，复述时把它视为演示环境的值。"}]},{"start":1151,"end":1295,"title":"长连接与HTTP/3｜少开几条线","notes":["复用连接减少建连开销","HTTP/3 使用 QUIC，与 TCP 上的 HTTPS 属于不同传输路径"],"cases":[],"frames":[{"time":1181,"image":"tea-frames/123-tcp-tls-1181.jpg","title":"复用连接后观测 TIME_WAIT 与耗时","note":"看同一连接上连续走的请求，再核对下方的连接状态指标。"},{"time":1246,"image":"tea-frames/124-tcp-tls-1246.jpg","title":"HTTP/3 的传输基于 QUIC","note":"看道路上的 QUIC 标注，与建立多个 TCP 连接的情形对照。复述时说清连接复用与切换传输协议是两个选择。"}]},{"start":1295,"end":1353,"title":"收尾｜一单走完的全程","notes":["串起 DNS、TCP、TLS、HTTP 和响应","证书失败时优先验证 TLS 入口"],"cases":[],"frames":[{"time":1330,"image":"tea-frames/125-tcp-tls-1330.jpg"}]}],"seckill":[{"start":0,"end":66,"title":"引言｜限一杯，他买了三杯","notes":["用一个账号买到多杯引出并发失控","区分库存超卖和一人多单"],"cases":[],"frames":[{"time":14,"image":"tea-frames/126-seckill-14.jpg"}]},{"start":66,"end":239,"title":"本地锁｜三台服务器各锁各的","notes":["单 JVM 的锁协调同一进程内线程","多台服务各有自己的锁，需要共同业务约束"],"cases":[["明明加了锁，同一个账号还是买到三杯","核对并发请求是否落到不同服务实例，检查它们锁住的是不是同一个共享资源。","把约束放到多实例共同使用的存储上，并验证数据库一人一单。"]],"frames":[{"time":144,"image":"tea-frames/127-seckill-144.jpg","title":"同一个进程内，本地锁使请求串行","note":"左侧并发请求经过一台服务，右侧只保留一条订单记录。"},{"time":184,"image":"tea-frames/128-seckill-184.jpg","title":"请求分到三台机器后，各有自己的锁","note":"看看同一批请求到了不同实例。JVM 里的锁只能约束本进程内的竞争。"}]},{"start":239,"end":366,"title":"SETNX｜Redis分布式锁","notes":["锁记录要同时表达排他性、持有者和过期时间","持有者退出后资源要能被重新获取"],"cases":[],"frames":[{"time":286,"image":"tea-frames/129-seckill-286.jpg","title":"多台实例争用 Redis 里的同一个业务锁","note":"连线都指向同一个 Redis 锁键。锁键需要与要互斥的用户和活动对应。"},{"time":325,"image":"tea-frames/130-seckill-325.jpg","title":"只用 SETNX 的反例：服务停了，锁还在","note":"画面里服务已停止，Redis 仍留着未记录持有者的锁，TTL=-1 表示永不过期，后续请求会一直拿不到锁。加锁时要同时设置过期时间和唯一的持有者标识，释放前校验归属。"}]},{"start":366,"end":513,"title":"锁过期与误删｜Lua原子释放","notes":["旧持有者操作时锁可能已由别人获得","验证持有者与删除记录要原子执行"],"cases":[["任务超时后结束，为什么可能删掉别人持有的锁","检查任务完成时，锁是否已经过期并被另一实例重新获取。","释放时同时匹配持有者标识与删除锁记录，把两步合成原子操作。"]],"frames":[{"time":424,"image":"tea-frames/131-seckill-424.jpg","title":"旧持有者误删别人的锁","note":"沿时间线看 A 的锁过期后 B 已拿锁，A 的释放仍删掉它，C 又被放了进来。"},{"time":482,"image":"tea-frames/132-seckill-482.jpg","title":"释放时把校验持有者和删除合在一起","note":"看时间线下面的 Lua 片段。只有当前值仍是自己的标识时才删除，且两步之间不能插入其他客户端操作。"}]},{"start":513,"end":585,"title":"看门狗续期｜没干完就续上","notes":["任务仍持有锁时延长锁期限","考虑续期线程、进程停顿和外部连接的边界"],"cases":[],"frames":[{"time":530,"image":"tea-frames/133-seckill-530.jpg","title":"锁的有效期快用完，任务还在执行","note":"看锁剩余时间和任务耗时两个量。只按固定时间释放会留下未执行完的任务。"},{"time":563,"image":"tea-frames/134-seckill-563.jpg","title":"观察多次续期及实际执行时间","note":"右侧记录任务耗时和续期次数。续期仍要求这个任务活着且持有原来的锁。"}]},{"start":585,"end":763,"title":"锁失效｜唯一索引兜底","notes":["进程停顿或主从切换可能让两个实例继续写","数据库用用户与活动的唯一约束守住一人一单"],"cases":[["用了分布式锁，为什么还要数据库唯一索引","思考锁过期、停顿或故障切换后会不会有两条写入同时到达数据库。","数据库用用户与活动的业务唯一键兜底，测试锁失效时是否仍只有一条订单。"]],"frames":[{"time":630,"image":"tea-frames/135-seckill-630.jpg","title":"进程停顿时续期也可能中断","note":"图里的持锁时间与任务停顿重叠，最后两台实例都可能写单。"},{"time":702,"image":"tea-frames/136-seckill-702.jpg","title":"最终用数据库唯一约束守住一人一单","note":"图上单独标出唯一索引。就算应用锁有失效窗口，同一用户与活动的业务键也只能落一条有效订单。"}]},{"start":763,"end":940,"title":"秒杀｜Lua扣库存不用锁","notes":["Redis 脚本里一起判断库存、限购和扣减","扣库存、拿到单号、写成订单是不同状态","数据库写失败要核对恢复机制"],"cases":[["Redis 说抢到了，为什么订单页可能还没出现","区分 Redis 预扣成功、收到订单标识、数据库落单这几个时点。","用可核对的订单状态呈现结果，检查写入失败时如何恢复或补偿。"]],"frames":[{"time":795,"image":"tea-frames/137-seckill-795.jpg","title":"前面的流量为什么会压到数据库","note":"看多个实例、排队请求和终端对照。将库存判断前移以前，数据库要承担这些竞争。"},{"time":853,"image":"tea-frames/138-seckill-853.jpg","title":"在同一个 Lua 脚本里检查并扣减","note":"右侧把限购、库存、扣库存和记录购买人放在同一次执行里。预扣完成后还需要确认最终订单。"}]},{"start":940,"end":995,"title":"收尾｜一人一杯","notes":["分别说明缓存预扣、订单写入和数据库唯一性","用失败样本验证补偿有没有多扣或多返"],"cases":[],"frames":[{"time":978,"image":"tea-frames/139-seckill-978.jpg","title":"回到一人一杯，核对最终结果","note":"图上把服务侧的步骤连到顾客手机。复述时区分预扣成功和真正持久化订单的状态。"}]}],"threads":[{"start":0,"end":48,"title":"引言｜服务器闲着却下不了单","notes":["CPU 低与用户能下单是两件事","先判断请求在哪儿等待"],"cases":[],"frames":[{"time":27,"image":"tea-frames/140-threads-27.jpg"}]},{"start":48,"end":332,"title":"进程与阻塞｜一处卡住全店等","notes":["进程有自己的地址空间和资源","等待数据库或外部接口也会占住处理路径","客户端超时后服务端可能仍在执行"],"cases":[["CPU 明明很闲，顾客还是下不了单","看线程栈和请求耗时，判断处理线程是否等待数据库、网络或锁。","把超时的位置与调用链对齐，先处理阻塞点，再判断需不需要增加线程。"]],"frames":[{"time":174,"image":"tea-frames/141-threads-174.jpg","title":"进程里的任务在哪一步阻塞","note":"沿操作列表找黄色等待行。任务等外部 I/O 时，CPU 可以很空，但这条处理路径仍占着。"},{"time":222,"image":"tea-frames/142-threads-222.jpg","title":"单进程被等餐请求阻塞，下单耗时 24.12 秒","note":"画面中后台只运行一份程序。等餐请求阻塞了当前处理流程，另一个页面的下单直到 24.12 秒后才成功，当时 CPU 只有约 1%。"}]},{"start":332,"end":484,"title":"线程｜一个程序几个人干","notes":["多线程可共用同一进程的资源","线程各自有栈和执行状态","共享状态仍需要协调"],"cases":[],"frames":[{"time":392,"image":"tea-frames/143-threads-392.jpg","title":"一个进程内的线程共享内存，各用各的栈","note":"看进程框里共同访问的订单内容和计数，再看每个线程旁边单独的笔记本。它比喻各线程独立的栈，保存各自调用现场。"},{"time":431,"image":"tea-frames/144-threads-431.jpg","title":"多个进程为什么各自占用资源","note":"独立框代表各进程有独立空间。选线程还是进程，先区分共享需求与隔离需求。"}]},{"start":484,"end":620,"title":"并发与并行｜轮流上CPU","notes":["并发是多个任务交错推进","并行是同一时刻同时执行","切换有开销"],"cases":[],"frames":[{"time":534,"image":"tea-frames/145-threads-534.jpg","title":"并发与并行：睡眠、就绪和正在运行","note":"左边睡眠的线程在等条件，暂不占用 CPU。中间就绪线程在排队等核，多个任务轮流推进体现并发。右边不同 CPU 核同时执行多个任务体现并行。"}]},{"start":620,"end":816,"title":"线程安全｜竞态条件与锁","notes":["把读、计算、写拆开看交错执行","锁保护临界区","再检查顺序与持锁时长"],"cases":[["两名店员同时改库存，结果为什么少扣了一份","把读、计算、写三个动作分开，观察两个线程是否读到了同一个旧值。","用适合的同步方式保护共享状态，或把该修改交给提供原子操作的存储。"]],"frames":[{"time":707,"image":"tea-frames/146-threads-707.jpg","title":"把读、计算、写拆开，看两个线程怎样交错","note":"从上面的三个动作往下看 A、B 的时序。两边都读了旧值，后写回的结果可能覆盖前一次更新。"},{"time":749,"image":"tea-frames/147-threads-749.jpg","title":"把必须连续完成的动作放进临界区","note":"看红框圈住的读、算、写，其他线程要等持有者离开再进入。"}]},{"start":816,"end":1033,"title":"线程池｜线程不是越多越好","notes":["池控制并行执行量","忙时任务排进有限队列","队列满要有拒绝或降级策略"],"cases":[["线程数量加了，接口怎么反而更慢","比较队列长度、上下文切换、资源占用和下游响应，判断是否把等待向后转移。","限制队列和并发，设置拒绝或降级方式，并压测尾延迟。"]],"frames":[{"time":855,"image":"tea-frames/148-threads-855.jpg","title":"线程正在处理，剩余任务进队列","note":"上排是工作人员，下排是在等待的任务。排查时把实际执行时间和排队时间分开。"},{"time":957,"image":"tea-frames/149-threads-957.jpg","title":"负载升高后，对照处理量与排队压力","note":"看计数和多块执行区。增加并行量之前，要先知道任务是不是都在等同一个下游。"}]},{"start":1033,"end":1357,"title":"协程与IO多路复用｜盯一万连接","notes":["用就绪事件照看多条连接","协程把等待和继续执行组织成易读流程","不要把 I/O 等待误当作 CPU 工作"],"cases":[["大量连接大部分时间都在等，怎样看出瓶颈","区分连接等待和真正运行的任务，观察线程数、CPU 与连接就绪情况。","结合 I/O 复用处理多个连接，只在就绪时安排对应工作。"]],"frames":[{"time":1099,"image":"tea-frames/150-threads-1099.jpg","title":"请求可以在不同的 I/O 阶段等待","note":"按图找数据库、Redis 和执行任务的位置。等待时，执行线程仍可安排其他已就绪的工作。"},{"time":1173,"image":"tea-frames/151-threads-1173.jpg","title":"通过就绪事件找该继续的连接","note":"看图中被突出标记的连接，而不是逐个问所有连接。用这个对照理解 I/O 多路复用。"}]},{"start":1357,"end":1554,"title":"GIL与怎么选｜进程线程协程","notes":["按 CPU 密集或 I/O 密集选择模型","Python 的 GIL 会影响其线程并行计算"],"cases":[],"frames":[{"time":1394,"image":"tea-frames/152-threads-1394.jpg","title":"协程能否让出：同步等待让 1,500 个协程一起停","note":"左侧当前协程等待数据库时让出执行权，同一线程可以推进别的协程。右侧沿用同步阻塞的老写法，数据库回应前执行线程停住，图里的 1,500 张协程卡跟着一起停。"},{"time":1487,"image":"tea-frames/153-threads-1487.jpg","title":"多个进程有各自的运行资源","note":"看多个独立工作框。复述 Python 示例时，区分线程受解释器 GIL 影响的条件与多个进程分开运行。"}]},{"start":1554,"end":1571,"title":"收尾｜先看它在等什么","notes":["对照 CPU、线程栈、队列与下游耗时","先定位瓶颈再扩容"],"cases":[],"frames":[{"time":1570,"image":"tea-frames/154-threads-1570.jpg","title":"收尾：先看线程到底在等什么","note":"画面把“加一台服务器”划掉，提醒先沿线程栈、队列和依赖耗时定位瓶颈。"}]}],"nginx":[{"start":0,"end":66,"title":"引言｜一点下单就是 502","notes":["扩容后仍收到网关错误","区分客户端、代理和上游实例"],"cases":[],"frames":[{"time":7,"image":"tea-frames/155-nginx-7.jpg"}]},{"start":66,"end":239,"title":"反向代理｜门口那个接待员在干嘛","notes":["客户端访问统一入口","Nginx 和上游建立连接并转发","上游响应异常与等待超时要分别定位"],"cases":[["一点下单就 502，应该先查哪里","从 Nginx 错误日志确定是连接不上上游、上游提前关闭，还是返回了无效响应。","定位到实际的上游实例，验证监听端口和入口到它的可达性。"]],"frames":[{"time":105,"image":"tea-frames/156-nginx-105.jpg","title":"Nginx 统一收请求，再转给上游实例","note":"在门口的代理与右侧三间上游分开找入口。502 时先从代理日志确认命中的上游。"},{"time":180,"image":"tea-frames/157-nginx-180.jpg","title":"查上游应用是否监听可达入口","note":"图中突出应用的监听地址。入口代理正常时，仍需验证它能连接应用真正监听的地址和端口。"}]},{"start":239,"end":413,"title":"真实 IP｜后台怎么知道顾客是谁","notes":["应用直接看到的对端可能是代理","从可信代理提供的转发信息恢复客户端地址"],"cases":[["后台日志为什么只显示代理的 IP","应用直接连接的对端可能是反向代理。检查受信代理转发的来源信息。","在已知代理边界覆盖或校验转发头，避免将客户端自填值当作可信数据。"]],"frames":[{"time":270,"image":"tea-frames/158-nginx-270.jpg","title":"代理接收来自不同客户端的请求","note":"看左边不同的客户端地址和中间代理。对照应用实际看到的是哪一跳。"},{"time":353,"image":"tea-frames/159-nginx-353.jpg","title":"恢复客户端来源要依赖可信代理的信息","note":"看图中代理和转发给应用的来源字段。把 socket 对端与代理转发的信息分别核对。"}]},{"start":413,"end":521,"title":"负载均衡｜三台怎么分","notes":["对比轮询、权重和哈希的分配思路","扩容后核对各实例流量与耗时"],"cases":[],"frames":[{"time":435,"image":"tea-frames/160-nginx-435.jpg","title":"轮询让请求逐台分发","note":"跟着 A、B、C 的列表找每个请求被分到哪个实例。"},{"time":458,"image":"tea-frames/161-nginx-458.jpg","title":"按权重调整各实例的份额","note":"对照图中实例对应的不同权重。加机器后要核对真实流量、容量和错误率。"}]},{"start":521,"end":704,"title":"健康检查｜一台卡住了，门口知道吗","notes":["代理可根据请求失败判断上游异常","检查上游地址、连接失败还是响应超时"],"cases":[["其中一台上游卡住了，为什么还有请求被分过去","分别检查健康信号、请求超时和上游失败计数。端口能连通只能说明有限的状态。","按部署方式配置探测和超时，并用故障实例复测流量切换。"]],"frames":[{"time":589,"image":"tea-frames/162-nginx-589.jpg","title":"上游连不上时，流量切到其他实例","note":"场景里 B 已关闭，A、C 仍接单，30 次演示下单成功。"},{"time":604,"image":"tea-frames/163-nginx-604.jpg","title":"能连上但迟迟不回复，可能收到 504","note":"同样看 B，这次它还有入口连接，结果却一直没出来。对比前图区分连接失败与等待超时。"}]},{"start":704,"end":949,"title":"幂等｜自动重试，扣了两次钱","notes":["上游可能已经产生业务效果","代理超时不能证明写入失败","再次执行前要有业务幂等依据"],"cases":[["网关超时自动重试，为什么扣了两次钱","对照两个请求和业务记录，查第一次是否已经完成写入但响应超时。","写操作使用业务幂等标识，明确哪些请求可以安全重试。"]],"frames":[{"time":799,"image":"tea-frames/164-nginx-799.jpg","title":"请求压根没进去与进去后无响应","note":"左、右两种网络结果对应不同的重试风险。上游已经收到了请求时，可能也产生了业务写入。"},{"time":867,"image":"tea-frames/165-nginx-867.jpg","title":"用同一次业务标识判断是否已经处理","note":"看右侧订单记录和请求的对应关系。决定要不要重试时，到业务数据里核对同一笔提交。"}]},{"start":949,"end":1155,"title":"限流｜人太多时，门口怎么控量","notes":["考虑按接口或业务维度控制流量","对比排队和拒绝的影响","观察核心接口是否仍能完成"],"cases":[["突然涌入大量顾客，怎么保护真正的下单流量","先查哪条路径耗尽连接或后端能力，区分普通浏览与关键交易。","按接口、用户或业务维度限流，再观察关键请求成功率和尾延迟。"]],"frames":[{"time":987,"image":"tea-frames/166-nginx-987.jpg","title":"大流量先在哪里造成拥堵","note":"沿手机、代理、实例、数据库看红色告警与拥堵点。先确定耗尽的是哪种资源。"},{"time":1084,"image":"tea-frames/167-nginx-1084.jpg","title":"用限流保护下游处理能力","note":"图把限流画成流量经过漏斗。决定允许通过多少后，继续观察拒绝量、延迟和关键请求完成率。"}]},{"start":1155,"end":1218,"title":"收尾｜热搜这一天","notes":["沿统一入口复述转发、分流及健康判断","把用户收到的错误与上游证据对应起来"],"cases":[],"frames":[{"time":1189,"image":"tea-frames/168-nginx-1189.jpg","title":"入口单点：三台后端共用一台 Nginx","note":"看红框里的门口，只有一台 Nginx。它宕机时，即使后面三台应用实例都正常，用户也进不来。入口同样需要考虑冗余和故障切换。"}]}],"docker":[{"start":0,"end":38,"title":"引言｜换台电脑，字全成了方块","notes":["程序换机器能启动，海报字体却消失","运行环境也会改变结果"],"cases":[],"frames":[{"time":30,"image":"tea-frames/169-docker-30.jpg"}]},{"start":38,"end":184,"title":"环境｜我电脑上明明好好的","notes":["字体、运行时、系统库和配置都是依赖","把手工环境变成可重复构建"],"cases":[["换机器后海报上的字全变成方块","比较原环境和新环境的字体、系统库和运行时，核对字体是不是程序的隐含依赖。","把必要字体打进镜像，用同一份海报输入验证新环境。"]],"frames":[{"time":98,"image":"tea-frames/170-docker-98.jpg","title":"程序可运行，环境里却缺少字体","note":"看终端里与字体有关的提示。海报显示异常时，不只检查程序有没有起来。"},{"time":135,"image":"tea-frames/171-docker-135.jpg","title":"把字体和依赖列进运行环境","note":"对照左侧依赖清单与右边恢复后的中文海报。用相同输入验证依赖是否补齐。"}]},{"start":184,"end":344,"title":"镜像和容器｜把一圈东西一起带走","notes":["镜像打包程序与运行环境","容器是从镜像启动的实例","同一个镜像可启动多个容器"],"cases":[],"frames":[{"time":218,"image":"tea-frames/172-docker-218.jpg","title":"先用构建清单打包运行环境","note":"图中列表从基础环境、程序、依赖走到启动方式。构建指令保证结果可以重复。"},{"time":248,"image":"tea-frames/173-docker-248.jpg","title":"同一镜像可以启动多个容器","note":"看左边同一套打包层和右边三个容器。容器是运行中的实例，镜像提供它们共同的基础。"}]},{"start":344,"end":460,"title":"分层｜改一个字，为什么要四分多钟","notes":["构建指令及输入改变会影响缓存复用","将低频变动的依赖放在变化频繁的代码之前"],"cases":[["改了一个字，为什么镜像又构建了好几分钟","看哪条指令最先失去层缓存，是否把频繁变化的源文件放在依赖下载之前。","把稳定依赖和变动代码分层，用相同改动对比构建耗时。"]],"frames":[{"time":372,"image":"tea-frames/174-docker-372.jpg","title":"找到哪个步骤让后续缓存失效","note":"图用逐层标记区分复用与重做。依赖稳定时，先下载依赖，再复制经常变动的代码。"},{"time":394,"image":"tea-frames/175-docker-394.jpg","title":"程序放前面：修改一个字后重建耗时 278 秒","note":"当前画面只有「程序放前面」这一根柱子，记录改一个字后重新构建的 278 秒。应用文件放得靠前，文件一变就会使后面的构建层失去缓存。"}]},{"start":460,"end":592,"title":"隔离｜箱子是不是一台电脑","notes":["容器依靠系统提供进程、网络和资源隔离","默认与宿主共享内核"],"cases":[],"frames":[{"time":555,"image":"tea-frames/176-docker-555.jpg","title":"容器和虚拟机怎样使用内核","note":"对照左边虚拟机的来宾系统和内核，以及右边直接依托宿主内核的容器。用这张并排图讲清隔离边界。"}]},{"start":592,"end":744,"title":"资源限制｜海报吃内存，库被杀了","notes":["容器资源可能有限","超出内存约束时进程可能被终止","先看退出原因和内存曲线"],"cases":[["海报生成吃内存，容器里的进程为什么被杀了","核对容器退出状态、内存限制以及峰值占用。","调整资源设置或业务并发，用同一批海报重跑，查看峰值和退出原因。"]],"frames":[{"time":623,"image":"tea-frames/177-docker-623.jpg","title":"把容器内存占用和业务负载对起来","note":"看终端与右侧业务刺激，从海报生成这类任务追查实际消耗的是哪一个容器。"},{"time":690,"image":"tea-frames/178-docker-690.jpg","title":"内存耗尽演示：海报容器 Exited (137)","note":"终端里 poster 已退出，order 仍在运行，右侧手机也能下单。137 表示进程收到 SIGKILL，确认是否由 OOM 引起要核对容器状态或系统日志。这里引出给容器设置内存上限。"}]},{"start":744,"end":860,"title":"数据卷｜换个新箱子，照片全没了","notes":["容器可写层随实例变化","数据卷用于跨实例保留需要的文件","核对挂载点与写入路径"],"cases":[["换了容器，生成的照片都去哪儿了","核对照片真实写入的路径，确认是否落在容器可写层或已挂载的卷。","让需要保留的文件写入正确挂载点，替换容器后复查数据。"]],"frames":[{"time":790,"image":"tea-frames/179-docker-790.jpg","title":"容器换了，先确认原照片写到哪里","note":"对照终端和页面上的照片。相同镜像重建时，容器自身的可写层可能不是上一份。"},{"time":848,"image":"tea-frames/180-docker-848.jpg","title":"把需要持久化的目录接到宿主文件夹","note":"从容器内部顺着连线找到右侧目录。实际验证时对比容器写路径与挂载点。"}]},{"start":860,"end":1025,"title":"端口映射｜外面怎么进箱子","notes":["区分宿主端口、容器端口与应用监听地址","端口映射把外部入口转到目标容器"],"cases":[["容器里访问正常，宿主机为什么访问不了","逐层核对应用监听地址、容器端口、宿主机映射和外部入口。","通过宿主机真实入口复测，确保映射到实际在监听的服务。"]],"frames":[{"time":957,"image":"tea-frames/181-docker-957.jpg","title":"用端口映射把宿主入口接到容器","note":"看命令里的端口映射参数，分别指出宿主机端口和容器端口。"},{"time":972,"image":"tea-frames/182-docker-972.jpg","title":"从容器外部重新验证海报请求","note":"右侧显示返回的海报结果。复验需从真实客户端入口发请求，不能只凭容器内部通了就判断。"}]},{"start":1025,"end":1085,"title":"收尾｜先装箱，再上机","notes":["复述构建镜像、启动容器、开放入口和保存数据","验证迁移后环境及业务结果"],"cases":[],"frames":[{"time":1050,"image":"tea-frames/183-docker-1050.jpg"}]}],"k8s":[{"start":0,"end":113,"title":"引言｜一台机器坏了","notes":["有副本的下单服务还能接单，单实例服务中断","需要把期望运行状态明确地写下来"],"cases":[],"frames":[{"time":45,"image":"tea-frames/184-k8s-45.jpg"}]},{"start":113,"end":364,"title":"期望状态｜写下来，让它盯着","notes":["通过 Deployment 声明镜像版本和数量","实际 Pod 变少时，控制器尝试补足副本"],"cases":[["一台机器坏了，为什么有的服务还能下单","看是否已有其他就绪副本，以及控制器发现实际副本不够后如何补齐。","把副本放到合适的故障域，模拟节点不可用并验证入口仍可接单。"]],"frames":[{"time":158,"image":"tea-frames/185-k8s-158.jpg","title":"把想要的服务版本和数量声明出来","note":"看上方记录的副本目标，与下方正在运行的实例比较。"},{"time":173,"image":"tea-frames/186-k8s-173.jpg","title":"持续对照期望与实际运行状态","note":"顶部面板写着各服务要运行的数量，底部是分布到各节点的实例。控制器持续对照，有缺口时会尝试补齐。"}]},{"start":364,"end":514,"title":"资源预约｜机器闲着却排不上","notes":["调度考虑资源请求和约束","总资源看起来有余，也可能没有满足要求的节点"],"cases":[["节点看起来还很闲，Pod 怎么一直排不上","读 Pod 调度事件，比较 CPU 和内存的 requests、节点可分配资源与调度约束。","据实际需求修正资源请求或调度条件，再核对新 Pod 的节点。"]],"frames":[{"time":432,"image":"tea-frames/187-k8s-432.jpg","title":"requests 描述调度前要预留的资源","note":"图上给每个节点画了小格子。调度检查是否有某一个节点能同时满足该 Pod 的约束。"},{"time":453,"image":"tea-frames/188-k8s-453.jpg","title":"Deployment YAML 中的资源请求与上限","note":"在容器的 resources 里，requests 中的 CPU 200m、内存 128Mi 用来参与调度。limits 显示内存上限 256Mi。"}]},{"start":514,"end":585,"title":"Service｜换了地方怎么找","notes":["Pod 重建可以换地址","Service 为一组后端提供稳定入口"],"cases":[["Pod 换了 IP，调用方去哪儿找它","查看 Service 的选择器、后端端点以及 Pod 就绪状态。","调用方使用稳定服务地址，通过滚动替换验证流量是否仍路由到就绪后端。"]],"frames":[{"time":544,"image":"tea-frames/189-k8s-544.jpg","title":"Service 给一组 Pod 提供稳定入口","note":"画面里的 order 入口连到多个后端。先找调用方实际使用的地址。"},{"time":559,"image":"tea-frames/190-k8s-559.jpg","title":"后端变化后继续通过同一个 Service 查找","note":"顺着入到具体 Pod 的新连接看端点变化。排障时核对 Service 选择器与实际就绪端点。"}]},{"start":585,"end":780,"title":"探针｜挂上了，就能接单吗","notes":["Readiness 决定能否进流量","Liveness 失败可触发重启","业务可用性还要靠实际请求验证"],"cases":[["Pod 显示 Running，怎么还是不能接单","核对 Readiness 结果和 Service 端点，再发真实下单请求检查依赖。","让探针覆盖合适的条件，同时保留业务请求的可用性验证。"]],"frames":[{"time":621,"image":"tea-frames/191-k8s-621.jpg","title":"用真实下单验证替换过程是否可用","note":"看终端中的滚动替换结果，以及右下角的实际测试单。结合二者判断是否影响接单。"},{"time":666,"image":"tea-frames/192-k8s-666.jpg","title":"三个下单 Pod 都 Ready，压测仍有 40 单超时","note":"kubectl get pods 中三个 order Pod 都是 READY 1/1 且 Running。右下角的 90 秒压测却是 109 单里 40 单超时。探针状态通过后，仍要用业务请求验证可用性。"}]},{"start":780,"end":965,"title":"滚动更新｜换新版不用停店","notes":["分批让新版就绪，再停用旧版","检查回滚路径和版本兼容性"],"cases":[],"frames":[{"time":818,"image":"tea-frames/193-k8s-818.jpg","title":"滚动更新逐批替换旧副本","note":"图里在维持 order 入口的同时替换实例。先确认新副本就绪，再移除旧副本。"},{"time":848,"image":"tea-frames/194-k8s-848.jpg","title":"滚动更新超时，执行 rollout undo 回到 v2","note":"先看 rollout status 超时，再看 kubectl rollout undo 的回滚输出。字幕说明撤掉了新起的 v3，恢复为三份 v2。"}]},{"start":965,"end":1093,"title":"自动扩缩容｜人多了谁来加","notes":["HPA 根据配置的指标调整期望副本","外部依赖成了瓶颈时，增加应用实例未必解决问题"],"cases":[["加了副本，订单怎么没变快","核对扩容触发指标，以及慢点是在应用还是共享数据库、锁或外部接口。","根据瓶颈选择优化对象，通过同样负载比较扩容前后的结果。"]],"frames":[{"time":987,"image":"tea-frames/195-k8s-987.jpg","title":"先看触发扩缩容的指标和目标","note":"图中仪表对应负载，副本数根据目标变化。应用慢时还得确认瓶颈是不是在应用实例。"},{"time":1017,"image":"tea-frames/196-k8s-1017.jpg","title":"用 HPA 的实际输出核对副本变化","note":"看终端中的指标和目标副本数。达到指标阈值后，核对期望数量、已有数量与就绪数的变化。"}]},{"start":1093,"end":1172,"title":"核心组件｜总管自己是什么","notes":["控制面保存和协调期望状态","节点运行容器并报告实际状态"],"cases":[],"frames":[{"time":1107,"image":"tea-frames/197-k8s-1107.jpg","title":"控制面负责维护期望与实际状态","note":"从上方的控制面走到下方各节点。解释谁决策、谁执行和谁汇报运行状态。"},{"time":1129,"image":"tea-frames/198-k8s-1129.jpg","title":"控制面不可用与业务是否还能接流量","note":"看命令反馈和右下测试结果。控制管理面的访问失败，与已经运行的应用是否可用是两个检查。"}]},{"start":1172,"end":1237,"title":"收尾｜它不管的","notes":["平台能补副本和管理流量","业务逻辑、数据库事务和依赖的正确性还要各自验证"],"cases":[],"frames":[{"time":1199,"image":"tea-frames/199-k8s-1199.jpg"}]}],"incident":[{"start":0,"end":39,"title":"引言｜Pod 全绿下不了单","notes":["服务容器显示正常，顾客却一直等不到结果","从真实请求的结果出发"],"cases":[],"frames":[{"time":20,"image":"tea-frames/200-incident-20.jpg","title":"监控报警，但 Pod 显示 Running","note":"同时看上方报警和右侧状态列表。进程在运行时，也可能有真实的下单请求超时。"},{"time":28,"image":"tea-frames/201-incident-28.jpg","title":"把平台状态与顾客实际结果并排对照","note":"左边是容器状态，右边手机仍在等待。排障从一次真实失败请求开始。"}]},{"start":39,"end":129,"title":"现象｜跟一笔失败的单","notes":["复现一笔失败订单，记下状态码、耗时和请求号","拿正常请求作对照","Pod Running 只说明进程状态"],"cases":[["Pod 全绿，为什么下单还是超时","用一笔失败订单记录状态、耗时和请求号，再用一笔成功的同类请求对照。","保留两类样本，把请求号作为后续查日志和 Trace 的入口。"]],"frames":[{"time":75,"image":"tea-frames/202-incident-75.jpg","title":"先记录网关与请求样本","note":"看终端里的请求入口和参数。复验要固定同类操作、记录标识并保留对照。"},{"time":105,"image":"tea-frames/203-incident-105.jpg","title":"37 号店的下单返回 500","note":"故障注入测试中，这笔请求约 50 秒后才失败。记录返回码和用时，再找一笔同类成功请求对照。"}]},{"start":129,"end":281,"title":"分组｜把失败分组","notes":["按门店、状态码和耗时分组","缩小到受影响门店，再对照版本及发布时间"],"cases":[["只有一批店失败，怎样缩小范围","按门店、状态和耗时聚合，并把异常范围与版本和发布时间对照。","将异常店和正常店的相同操作并排核验，留给下一步查链路。"]],"frames":[{"time":195,"image":"tea-frames/204-incident-195.jpg","title":"先把不同类型的失败分组","note":"画面分出 502 与 500 两类。状态码相异时，先别把所有失败当作同一个原因。"},{"time":244,"image":"tea-frames/205-incident-244.jpg","title":"异常集中在 1–120 号门店","note":"分组卡片还给出版本线索。先用它缩小影响范围，再沿具体请求找慢点。"}]},{"start":281,"end":369,"title":"定位｜拿请求号逐层找","notes":["用同一请求号对齐网关日志、应用日志与 Jaeger Trace","定位耗时长的环节，继续跟到 MySQL 操作"],"cases":[["请求等了几十秒，时间花在哪一层","用同一请求号关联入口日志、应用日志和 Jaeger Trace，定位耗时最长的调用。","沿慢查询或 UPDATE 的 Span 下查数据库等待。"]],"frames":[{"time":296,"image":"tea-frames/206-incident-296.jpg","title":"从网关日志拿到链路检索线索","note":"看终端里的订单请求日志与高亮字段。接下来的日志和 Trace 要对应同一笔请求。"},{"time":318,"image":"tea-frames/207-incident-318.jpg","title":"Jaeger 记录整条请求耗时 49.88 秒","note":"看 POST /orders 的条和耗时数字。随后需要下钻到数据库操作，并用数据库证据核对根因。"},{"time":341,"image":"tea-frames/208-incident-341.jpg","title":"对照请求耗时与 MySQL 1205","note":"图中把集中在约 50 秒的失败样本与锁等待超时线索放在一起。下一节再查是哪条事务挡住了请求。"}]},{"start":369,"end":475,"title":"找源头｜锁在谁手里","notes":["查 MySQL 的等待事务和阻塞事务","对应它们执行的语句","继续追查持锁不提交的原因"],"cases":[["MySQL 执行卡住，怎么知道谁堵住了谁","确认等待和阻塞事务各自的语句，再检查持锁事务在哪一步没有提交。","把持锁情况和应用操作对齐，形成可核对的阻塞关系。"]],"frames":[{"time":387,"image":"tea-frames/209-incident-387.jpg","title":"区分等待关系、等待会话和阻塞会话","note":"结果是 94 对等待关系、88 个等待会话、7 个阻塞会话。数量说明影响范围，接着还要找是谁持锁。"},{"time":439,"image":"tea-frames/210-incident-439.jpg","title":"从 sync-1 的应用日志追到 ERP 121 号店","note":"查看 Kubernetes Job sync-1 的最近日志，最后一条停在向外部 ERP 查询 121 号店。以这条日志为线索去 ERP 一侧核查调用为什么没有返回。"}]},{"start":475,"end":572,"title":"止损｜带着证据交接","notes":["带上影响范围、锁等待关系和风险，和负责方确认止损","记录临时操作，让后续结果能对照"],"cases":[["发现持锁事务后，怎样先恢复接单","整理受影响门店、阻塞关系和临时操作风险，与负责人确认。","执行约定的止损步骤后，用新单和数据库结果复验。"]],"frames":[{"time":492,"image":"tea-frames/211-incident-492.jpg","title":"值班账号无权 KILL 或 delete，按团队分工止损","note":"终端显示只读账号无法结束别人的 MySQL 会话，删除 sync-1 Job 也被拒绝。按右侧分工，请数据库值班处理会话、供应链组停同步任务、下单服务组负责回滚。"},{"time":537,"image":"tea-frames/212-incident-537.jpg","title":"止损之后复查锁等待是否退下去","note":"右侧给出新的等待数量。指标恢复之后，再用真实的新单确认接单和数据结果。"}]},{"start":572,"end":668,"title":"复验｜用新单复验","notes":["重新下单，对照成功响应和新请求号","核对订单数据、库存与同期指标"],"cases":[["页面显示恢复，怎么证明订单真的成功","发一条新订单，记录新请求号和耗时，并核对订单记录和库存。","再对照同期监控与复现条件，判断是否只恢复了部分门店。"]],"frames":[{"time":604,"image":"tea-frames/213-incident-604.jpg","title":"成功新单给出 200、请求号和订单号","note":"这一个样本约 4.8 毫秒。拿新请求号与订单号继续核对记录和库存。"},{"time":612,"image":"tea-frames/214-incident-612.jpg","title":"看新单成功后，监控是否也恢复","note":"对照图上异常信号的走势。单笔成功后仍要核对是否只是部分门店恢复。"}]},{"start":668,"end":768,"title":"修复与边界｜修完重演一遍","notes":["把等外部接口的操作移到事务外并设置超时","重放同类故障，核对同步时间与剩余影响"],"cases":[["止损后为什么还要重演一次故障","原来的持锁路径可能还存在，核对外部请求是否在数据库事务期间等待。","把外部调用移出事务并设超时，重放故障条件，检查锁等待和数据结果。"]],"frames":[{"time":686,"image":"tea-frames/215-incident-686.jpg","title":"复查根因修复对应的代码路径","note":"从终端里找旧路径等外部请求的位置。解释为什么外部等待要放到持锁事务之外。"},{"time":747,"image":"tea-frames/216-incident-747.jpg","title":"用同步时间检查重演后的影响边界","note":"对照 121 号店与两侧正常样本的 synced_at。该店的同步时间早于本轮任务开始，不能只看库存数值相同就判断成功。"}]},{"start":768,"end":800,"title":"复盘｜版本对照","notes":["区分故障版、临时恢复和根因修复","保留对照样本与观察结果"],"cases":[],"frames":[{"time":784,"image":"tea-frames/217-incident-784.jpg","title":"回滚到 v1.8.2 重跑 sync-1，仍出现 1205","note":"日志只有 v1.8.2，但用原先有问题的同步方式重跑后仍出现 1205 锁等待超时。这组测试说明即使回到旧版，也能复现这次故障。"},{"time":799,"image":"tea-frames/218-incident-799.jpg","title":"用复盘表整理现象、原因和验证结果","note":"按图中三块内容分别复述看到什么、改了什么、如何确认影响收敛。"}]},{"start":800,"end":887,"title":"深一层｜缓解、死锁与收尾","notes":["失败更快只能说明等待时间缩短","区分长事务锁等待与互相等待的死锁","以新单和数据核对作为恢复证据"],"cases":[["请求失败得更快，等于问题解决了吗","区分锁等待超过阈值与互相等待形成死锁，同时看真实业务有没有恢复。","以新订单成功率和数据核对作为恢复证据，继续追查持锁的原因。"]],"frames":[{"time":814,"image":"tea-frames/219-incident-814.jpg","title":"更快失败与业务真正恢复是两回事","note":"对照左、右两种等待时间与返回结果。超时阈值可以缩短等待，最终还得看新单能否成功。"},{"time":829,"image":"tea-frames/220-incident-829.jpg","title":"死锁图中双方形成了等待环","note":"看两条相反的等待方向，区分单向被长事务阻塞与互相等待。"}]}],"sharding":[{"start":0,"end":43,"title":"引言｜加到十二份也没用","notes":["先沿写入路径找瓶颈","分清应用副本和订单数据"],"cases":[],"frames":[{"time":14,"image":"tea-frames/221-sharding-14.jpg","title":"会员日 20:03，下单成功率 60%","note":"看红色曲线右端，再看右侧唯一的订单库。下单程序已经加到十二份，订单写入仍集中在这里。"}]},{"start":43,"end":99,"title":"主库｜为什么只有一台能写","notes":["认清主库","同一份数据要处理写入冲突，备份恢复也要时间"],"cases":[],"frames":[{"time":74,"image":"tea-frames/222-sharding-74.jpg","title":"五个下单入口都写蓝色订单库","note":"五条线向左侧库口汇聚，右侧库是灰色。把同一份数据交给一个主库写，可以避免多处同时改出不同结果。"}]},{"start":99,"end":287,"title":"读写分离｜刚付款却查不到","notes":["把读请求分流","主从异步复制有延迟，刚付款可回主库读或等从库追到指定位点"],"cases":[],"frames":[{"time":133,"image":"tea-frames/223-sharding-133.jpg","title":"两边都写了 2,000 行，查询却只去从库","note":"终端上半段看复制，下半段看分流。“我的订单”查询从库收到 2,000 条，主库收到 0 条。写入工作仍在。"},{"time":174,"image":"tea-frames/224-sharding-174.jpg","title":"主从延迟让刚付的订单暂时查不到","note":"每组试 200 次。写完立刻读从库，200 次查不到。等 0.2 毫秒再查，仍有 23 次查不到。"},{"time":232,"image":"tea-frames/225-sharding-232.jpg","title":"等到从库追上，代价是等待","note":"注入复制延迟后，指定写入在从库可见才查，20 次全查到，每次等了 2.99～3.01 秒。"},{"time":259,"image":"tea-frames/226-sharding-259.jpg","title":"垂直拆分按业务搬表","note":"左边放会员、积分，中间留订单，右边放菜单、门店。订单表行数没变，下单加积分却跨了库。"}]},{"start":287,"end":420,"title":"水平拆分｜按什么拆订单","notes":["选分片键","按会员号定位固定槽，再从槽定位库，兼顾写入分散和按会员查单"],"cases":[],"frames":[{"time":319,"image":"tea-frames/227-sharding-319.jpg","title":"同机分表与跨机分库","note":"左图四叠不同颜色的表仍在同一个蓝色库里。右图写入路径分到四个库，机器才分担了写入。"},{"time":343,"image":"tea-frames/228-sharding-343.jpg","title":"按时间拆，最近 7 天的订单全挤到 3 号库","note":"终端里 0、1、2 号库各 0 单，3 号库独占 5,054 单。历史数据分开了，最新写入仍有热点。"},{"time":397,"image":"tea-frames/229-sharding-397.jpg","title":"同一会员号始终落到同一格","note":"红线从会员号指向网格中的红色槽。先固定 1,024 个槽，再分给各库，以后扩容只需迁移部分槽。"}]},{"start":420,"end":573,"title":"分布式 ID｜订单号撞了","notes":["统一发号","雪花算法要分配唯一机器号，处理序号用尽和时钟回拨"],"cases":[],"frames":[{"time":495,"image":"tea-frames/230-sharding-495.jpg","title":"雪花 ID 的三段有效信息","note":"从左往右看，蓝色时间占 41 位，黄色机器号占 10 位，可区分 1,024 台，绿色序号占 12 位，每台每毫秒有 4,096 个取值。"},{"time":534,"image":"tea-frames/231-sharding-534.jpg","title":"时钟拨回 5 毫秒，继续发号会怎样","note":"模拟时钟前后各发 10,000 个号，结果重复 250 个。红箭头标出回拨处，时间和序号可能再次撞上。"}]},{"start":573,"end":723,"title":"跨库查询｜只有单号去哪找","notes":["从单号找库","缺少分片键会造成查询扩散，可查路由表或在新单号中编码槽号"],"cases":[],"frames":[{"time":648,"image":"tea-frames/232-sharding-648.jpg","title":"客服查单分两步","note":"沿黄箭头看，① 先问路由表，② 再问 0 号库。其余三库没收到请求，代价是下单时要多记一条路由。"}]},{"start":723,"end":922,"title":"双写一致性｜漏写了一行","notes":["修补双写缺口","先写路由再写订单，查不到时兜底并报警，定时对账避开在途订单"],"cases":[["有付款记录，客服却查无此单","先按会员号查订单，再按单号查路由，分清订单缺失还是路由漏写。","路由未命中时跨库查证并报警。对账任务补齐缺失路由，过了时间窗口再清掉多余记录。"]],"frames":[{"time":778,"image":"tea-frames/233-sharding-778.jpg","title":"先写订单，五次中断留下五条缺失路由","note":"下 2,000 单，在两次写入之间强制结束 5 次。黄框里的五行 exit 137 都是订单已写入、路由没写。"},{"time":890,"image":"tea-frames/234-sharding-890.jpg","title":"第 1 秒对账，订单第 3 秒才写入","note":"时间轴从写路由到写订单。马上删会误删在途路由，3 秒后查无此单。只删 60 秒以前的记录，这次就能找到。"}]},{"start":922,"end":1044,"title":"扩容｜边下单边搬到五个库","notes":["按槽迁移","逐槽冻结、复制、核对再切换映射，大槽先复制再短暂停写追平"],"cases":[],"frames":[{"time":955,"image":"tea-frames/235-sharding-955.jpg","title":"只改取模规则，155 个会员的列表变空","note":"40 万单原按除以 4 的余数分库。规则改成除以 5，数据没搬，200 个会员中只有 45 个显示正常。"},{"time":1022,"image":"tea-frames/236-sharding-1022.jpg","title":"核对迁移期间新增的 1,061 单","note":"搬了 205 个槽、80,816 行。新单找到 1,061 单，跨库重复 0 单。原路由改了 0 行，405,057 行仍能定位订单。"}]},{"start":1044,"end":1132,"title":"跨分片分页｜翻到后面很慢","notes":["用游标续翻","按时间和单号确定唯一顺序，比较实际扫描行数，游标适合连续翻页"],"cases":[],"frames":[{"time":1067,"image":"tea-frames/237-sharding-1067.jpg","title":"四库返回 400,000 行，只取 20 条","note":"第 5,000 页每页 20 条，各库先取前 10 万条。看中间的长叠和彩色库，合并排序后只留下箭头指的 20 条。"},{"time":1109,"image":"tea-frames/238-sharding-1109.jpg","title":"相同游标，条件写法影响扫描量","note":"本机 MySQL 8.4.11 第 500 页，时间和单号成对比较时每库翻 2,461～2,586 行。展开为时间更早或同时间单号更小，只翻 20 行。"}]},{"start":1132,"end":1225,"title":"不该分｜什么时候别拆","notes":["先判断是否值得拆","先看查询、索引、归档与单机余量，按实际瓶颈决定是否分库"],"cases":[],"frames":[{"time":1165,"image":"tea-frames/239-sharding-1165.jpg","title":"从查询和索引走到水平拆分","note":"沿台阶看，归档老订单、换大机器排在读写分离之前。右侧依次出现主从延迟、分布式事务，以及发号、找单、双写、扩容和翻页成本。"}]}],"jvm":[{"start":0,"end":72,"title":"引言｜还在运行却都失败","notes":["追踪兑换失败","重启后先保存现场，比较每天回收后的最低占用"],"cases":[],"frames":[{"time":60,"image":"tea-frames/240-jvm-60.jpg","title":"一周的内存曲线像上行的锯齿","note":"蓝线每次都有回落，黄色虚线连起的低点却越来越高。观察每轮回收留下多少，才能看见持续增长。"}]},{"start":72,"end":228,"title":"内存区域｜heap 是哪块","notes":["分清内存区域","线程各有栈，实例放在共享堆，类的元数据还占元空间"],"cases":[],"frames":[{"time":170,"image":"tea-frames/241-jvm-170.jpg","title":"三个线程的引用指进同一个堆","note":"左边三个“兑换”栈帧各有一条线，分别连到右边的紫色对象。栈帧随方法返回弹出，对象能否回收还看其他引用。"},{"time":209,"image":"tea-frames/242-jvm-209.jpg","title":"容器有 2 GB，堆只有 512 MB","note":"黄色块标的是堆，下面括号标的是监控上的 744.8 MiB。容器占用还包括堆外开销，不能据此推算堆还剩多少。"}]},{"start":228,"end":369,"title":"可达性分析｜谁算用完了","notes":["沿引用找对象","从 GC Roots 做可达性分析，互相引用的对象也能一起回收"],"cases":[],"frames":[{"time":323,"image":"tea-frames/243-jvm-323.jpg","title":"橙线能到达哪些对象","note":"从左侧线程和右上方兑换服务的静态字段沿橙线找。右下灰色兑换单与会员互指，根却到不了这两者。"},{"time":344,"image":"tea-frames/244-jvm-344.jpg","title":"三次剪断外部引用，再看回收结果","note":"终端三组都从“兑换单 在，会员 在”变成两者都没了。右下虚线表示用于观察的弱引用，不会把对象留住。"}]},{"start":369,"end":533,"title":"回收算法｜为什么要停","notes":["读懂停顿","标记清除留碎片，复制要预留空间，标记整理要移动对象并更新引用"],"cases":[],"frames":[{"time":405,"image":"tea-frames/245-jvm-405.jpg","title":"Pause Full 之后只少了 1M","note":"看 GC(728) 的 501M→500M(512M)，耗时 79.987ms。上方还有 501M→501M，频繁停顿却腾不出多少空间。"},{"time":463,"image":"tea-frames/246-jvm-463.jpg","title":"标记整理把存活对象移到一起","note":"五个色块在左侧紧挨着，右侧腾出连续空间。弯线指向移动后的紫色块，引用也要跟着改。"},{"time":500,"image":"tea-frames/247-jvm-500.jpg","title":"STW 时暂停应用线程","note":"Stop The World 下方，三个兑换线程和右侧的堆并排显示。暂停能避免线程在检查或搬动对象时改动引用关系。"}]},{"start":533,"end":712,"title":"分代｜新生代和老年代","notes":["比较新老年代","新对象先进 Eden，幸存对象在两个 Survivor 区间复制，满足条件后晋升老年代"],"cases":[],"frames":[{"time":600,"image":"tea-frames/248-jvm-600.jpg","title":"这轮幸存者集中在 S1","note":"左半边是新生代，Eden 和 S0 都空着，S1 有两个年龄 2 和一个年龄 1 的紫块。右侧是回收较少的老年代。"},{"time":653,"image":"tea-frames/249-jvm-653.jpg","title":"看回收后还剩多少","note":"对照终端与右侧折线，第 0、20、41 秒的低点分别为 2M、64M、118M，红虚线标着 512 MB 上限。"},{"time":671,"image":"tea-frames/250-jvm-671.jpg","title":"老年代塞满，Pause Full 接连出现","note":"粉色区域下方排着两行停顿记录。加速实验从第 191 秒到第 203 秒，就从第一次整堆回收走到兑换全失败。"}]},{"start":712,"end":856,"title":"垃圾回收器｜G1 和 ZGC","notes":["比较回收器","G1 按区域选取回收目标，ZGC 并发搬移，低停顿时仍可能发生分配等待"],"cases":[],"frames":[{"time":750,"image":"tea-frames/251-jvm-750.jpg","title":"Allocation Stall 是线程等内存","note":"黄框圈出分配等待，右侧几行约 159 ms。即使整体停顿很短，申请空间的请求也可能卡住。"},{"time":794,"image":"tea-frames/252-jvm-794.jpg","title":"G1 如何选择区域","note":"图里 512 格，每格 1 MB。下方图例区分出生区、幸存区、老年代和空格。右上 200 毫秒是目标，压力大时可能超过。"},{"time":825,"image":"tea-frames/253-jvm-825.jpg","title":"四种回收器的曲线都走到“换不成”","note":"本轮最长停顿从上到下为 Serial 135 ms、Parallel 98 ms、G1 116 ms、ZGC 0.15 ms。各跑一轮，不能据此排名，仍被引用的对象都留着。"}]},{"start":856,"end":1063,"title":"内存泄漏｜谁攥着不放","notes":["追到静态表","用 MAT 支配树定位内存泄漏，防重只记请求号与单号，限制数量并设置过期"],"cases":[["重启后又能兑换，怎么保留证据","比较每次回收后的低点，定位仍在增长的对象。抓快照会暂停程序。","片中先摘流量再抓堆快照，用支配树查到防重表，修改后按相同压力复测。"]],"frames":[{"time":978,"image":"tea-frames/254-jvm-978.jpg","title":"顺着 MAT 展开防重表","note":"从 RedeemService 展开 DONE，能看到 ConcurrentHashMap 的 table 和节点。紫框圈住 val 指向的 RedeemResult，留住了整份兑换结果。"},{"time":1032,"image":"tea-frames/255-jvm-1032.jpg","title":"修复后低点落在 24M 到 27M","note":"每秒 40 单的复测中，终端列出第 380～600 秒的回收结果。末行是 25M，低点没有继续一路抬高。"}]},{"start":1063,"end":1199,"title":"调优｜内存要不要加","notes":["给堆外留空间","结合回收后存活量、停顿和容器上限决定是否调大 -Xmx"],"cases":[],"frames":[{"time":1121,"image":"tea-frames/256-jvm-1121.jpg","title":"容器被杀，Java 日志没报内存溢出","note":"先看 OOMKilled=true 和 ExitCode=137，再看日志里 OutOfMemoryError 为 0 行。这次先撞上了容器内存上限。"},{"time":1145,"image":"tea-frames/257-jvm-1145.jpg","title":"修复后，扩大堆还能快多少","note":"每秒 150 单，蓝线是 512 MB，橙线是 1.5 GB。纵轴是每秒最慢的一次兑换，两条线都在 8 毫秒上下。"}]},{"start":1199,"end":1226,"title":"收尾｜看谷底","notes":["监控谷底","观察回收后的占用是否持续上升，验证修复能否跨过会员日"],"cases":[],"frames":[{"time":1215,"image":"tea-frames/258-jvm-1215.jpg","title":"把告警放在回收后的低点上","note":"蓝色锯齿的低点沿绿色虚线排列，上方红色提醒线低于内存上限。右边纸条还写着“每天半夜重启”。"}]}],"concurrency":[{"start":0,"end":49,"title":"引言｜同一堆小票，两遍两个数","notes":["复现少算","同一批小票先单线程对账，再比较多线程结果"],"cases":[],"frames":[{"time":39,"image":"tea-frames/259-concurrency-39.jpg","title":"一个帮手逐张核对","note":"上方只有 1 号拿着小票，旁边时钟写着“一个多小时”。为了缩短结算时间，阿杰把核对改成八个帮手一起做。"}]},{"start":49,"end":287,"title":"线程安全｜杯子在哪一步丢的","notes":["拆开读改写","竞态条件会丢更新，volatile 提供可见性，复合累加还需要原子性"],"cases":[],"frames":[{"time":147,"image":"tea-frames/260-concurrency-147.jpg","title":"卖两杯，5 号店只加了 1","note":"看 A 和 B 中间的 1001。两人都从 1000 算起，B 写回相同结果，覆盖了 A 的更新。"},{"time":191,"image":"tea-frames/261-concurrency-191.jpg","title":"去掉支付查询，仍少算 72 杯和 108 杯","note":"上方直接执行 stat.cups += c。下方小票都是 1056244 杯，两次只算出 1056172 和 1056136，去掉慢调用仍会竞争。"},{"time":246,"image":"tea-frames/262-concurrency-246.jpg","title":"打烊标志变了，循环能看见吗","note":"上面 while (!closed) 等打烊，下面 ClosedVolatile 输出“看见打烊了，停”。这个例子只需看见新值，累加还要根据旧值写回。"}]},{"start":287,"end":469,"title":"synchronized｜锁谁","notes":["找对锁对象","synchronized 实例方法锁当前对象，共享计数要用同一把锁，慢查询移到锁外"],"cases":[],"frames":[{"time":327,"image":"tea-frames/263-concurrency-327.jpg","title":"960,000 张小票，960,000 把锁","note":"左边每张票各顶着一把锁，右侧共用的 5 号店账本仍写着 1000。锁每个任务自己的 run 方法，挡不住其他任务。"},{"time":359,"image":"tea-frames/264-concurrency-359.jpg","title":"改锁共享的 stat，三次都对上","note":"黄框里 synchronized (stat) 包住累加。下面三行算出和小票都是 1056244 杯，三次都少了 0 杯。"},{"time":409,"image":"tea-frames/265-concurrency-409.jpg","title":"查支付在外，改数字在内","note":"ask(o) 放在 synchronized (stat) 上方。各线程可以同时去问支付平台，回来只在更新同一家店的计数时互斥。"}]},{"start":469,"end":617,"title":"CAS｜不上锁行不行","notes":["比较后再交换","CAS 失败就重读重试，AtomicLong 适合单值更新，高竞争计数可分散到 LongAdder"],"cases":[],"frames":[{"time":505,"image":"tea-frames/266-concurrency-505.jpg","title":"B 记着 1000，账本已到 1001","note":"对照黄色纸条和 5 号店当前值。CAS 比较失败就不写，B 要重新取值，再尝试加一。"},{"time":578,"image":"tea-frames/267-concurrency-578.jpg","title":"LongAdder 把竞争分到四格","note":"八个帮手两两分组，四格分别为 250、253、256、259。读取时把各格加起来，并发更新期间不能当成同一时刻的精确快照。"},{"time":594,"image":"tea-frames/268-concurrency-594.jpg","title":"ABA 问题，数字相同就能改吗","note":"A 的纸条和账本都是 1000，右侧显示“一样，改”。如果中间改过又改回来也要识别，就把版本号一起比较。"}]},{"start":617,"end":822,"title":"Lock｜点了三下全卡住","notes":["控制结算入口","用 jstack 查阻塞对象，ReentrantLock.tryLock 可快速返回，成功拿锁后在 finally 释放"],"cases":[["多人重复点击结算，如何快速返回","线程转储里三个请求都在等结算入口的同一个对象。","尝试用 tryLock 取得执行权，没拿到就提示正在结算。拿到后用 finally 释放，避免异常让后续请求一直进不来。"]],"frames":[{"time":650,"image":"tea-frames/269-concurrency-650.jpg","title":"三个 BLOCKED 都在等同一个对象","note":"逐行对照 jstack 中的 waiting to lock，三个地址相同，类型都是 SettleController。一个请求把整个结算锁住，其余请求只能等。"},{"time":753,"image":"tea-frames/270-concurrency-753.jpg","title":"同步代码块有两条退出路径","note":"14 处是 monitorenter，30 和 36 处各有一条 monitorexit，分别对应正常与异常退出。显式 Lock 需要自己安排释放。"}]},{"start":822,"end":1025,"title":"AQS｜锁里面怎么排队","notes":["跟踪等待队列","AQS 用状态和队列组织获取与唤醒，重入计次数，公平策略影响谁先拿到锁"],"cases":[],"frames":[{"time":885,"image":"tea-frames/271-concurrency-885.jpg","title":"state 归零，唤醒队首的 2 号","note":"门边的 unpark 箭头指向 2 号，3、4 号仍在睡。唤醒后还要重新尝试获取锁。"},{"time":951,"image":"tea-frames/272-concurrency-951.jpg","title":"默认锁与公平锁，后来者能否抢先","note":"各试 2,000 次，刻意让新线程撞上释放间隙。默认锁抢先 603 次，公平锁 0 次。数字来自这次竞争实验。"}]},{"start":1025,"end":1292,"title":"线程池｜内存还是满了","notes":["限制任务积压","线程池七个参数要一起看，先用核心线程、再排队、队满扩容，饱和后执行拒绝策略"],"cases":[],"frames":[{"time":1072,"image":"tea-frames/273-concurrency-1072.jpg","title":"分页读也可能塞满 workQueue","note":"左侧主线程不断读小票，中间队列越堆越高，右边只有八个帮手。上一页的任务还在排队，翻页没释放这些任务占的内存。"},{"time":1144,"image":"tea-frames/274-concurrency-1144.jpg","title":"核心 2、最多 4、队列容量 3","note":"第 1、2 个任务先执行，篮里排着 3、4、5。队满后新增的两个线程手上拿的是 6、7，第 8 个再来就要走拒绝策略。"},{"time":1181,"image":"tea-frames/275-concurrency-1181.jpg","title":"CallerRuns 把第 8 个任务交回 main","note":"第 5 个任务入队后篮里已有 3 个，第 7 个提交后有 4 个人。下方完成列表包含 1 到 8，最后一个由提交者自己做。"},{"time":1204,"image":"tea-frames/276-concurrency-1204.jpg","title":"DiscardPolicy 跑完了，却少算 1,588,048 杯","note":"队列容量 2,000。红框里用时 10.6 秒，只算出 61,952 杯，小票是 1,650,000 杯。静默丢弃让任务消失了。"}]},{"start":1292,"end":1315,"title":"收尾｜一张图串起来","notes":["串起并发工具","区分进程内同步和多实例之间的协调"],"cases":[],"frames":[{"time":1300,"image":"tea-frames/277-concurrency-1300.jpg","title":"从一本账到六幅图","note":"上排用本子、门、纸条串起竞态、synchronized 和 CAS。下排用能商量的门、牌子和队、帮手和筐对应 ReentrantLock、AQS 和线程池。"}]}],"memory":[{"start":0,"end":51,"title":"开场｜两个数","notes":["核对被杀进程","先查内核日志，把进程的虚拟地址空间与实际驻留量分开"],"cases":[],"frames":[{"time":42,"image":"tea-frames/278-memory-42.jpg","title":"导出进程的两种内存数字","note":"看 dmesg 第一条 Killed process，PID 9483 的 total-vm 为 2499260kB，换行处的 anon-rss 为 1546464kB。后者只计驻留的匿名页。"}]},{"start":51,"end":253,"title":"虚拟内存｜同一个地址，两个数","notes":["区分虚拟与物理地址","每个进程有自己的地址空间，线程共享堆、各用各的栈"],"cases":[],"frames":[{"time":125,"image":"tea-frames/279-memory-125.jpg","title":"同一个虚拟地址，甲读到 5，乙读到 3","note":"两边门牌号都写着 1024。沿蓝线和橙线往下看，它们落在内存条的不同位置，格子里的 5 和 3 是存放的值。"},{"time":185,"image":"tea-frames/280-memory-185.jpg","title":"从低地址往上看一个进程","note":"底部放指令和初始数据，黄色堆放查出的订单，上方栈区连着右边三个线程。每个线程单独记自己的调用和临时变量。"},{"time":214,"image":"tea-frames/281-memory-214.jpg","title":"VIRT 接近 1 GB，RES 约 110 MB","note":"四行 VIRT 都是 995.2m，黄框中对应的 RES 却只有 110.4m 到 110.7m。最上面 24.8m 的是管理进程。"}]},{"start":253,"end":460,"title":"页表｜一本对照表","notes":["按页翻译地址","按 4 KiB 分页，用页号查多级页表，保留页内偏移，TLB 缓存近期映射"],"cases":[],"frames":[{"time":313,"image":"tea-frames/282-memory-313.jpg","title":"第 2 页映射到第 37 格","note":"上方第 2 页从 8,192 开始，地址 8,200 的页内偏移是 8。沿橙线看表中高亮行，到第 37 格后偏移仍是 8。"},{"time":409,"image":"tea-frames/283-memory-409.jpg","title":"四级页表按需展开","note":"从左侧目录沿两条橙线往右，各走四层。没有用到的范围不建下一级表，省去为整段空地址铺表的开销。"},{"time":437,"image":"tea-frames/284-memory-437.jpg","title":"CPU 用 TLB 记住最近的翻译","note":"左边小本子记着第 2 页到第 37 格、第 0 页到第 12 格、第 1 页到第 5 格。命中时可跳过右边四层查表。"}]},{"start":460,"end":625,"title":"缺页｜写到哪页，给哪页","notes":["看首次写入","合法范围内缺页可按需分配，再重试指令，越界访问可能触发段错误"],"cases":[],"frames":[{"time":488,"image":"tea-frames/285-memory-488.jpg","title":"申请 1 GiB 后逐页写一个字节","note":"申请后 VmSize 从 14 到 1038，VmRSS 仍是 8。逐页写后驻留升至 1,032 MB，minflt 从 896 到 263040，增加 262,144 次。"},{"time":589,"image":"tea-frames/286-memory-589.jpg","title":"导出时单个进程的 RES 涨到 1.4g","note":"右侧正在导出八家店订单，左侧 PID 10853 的 RES 已占 75.0%，空闲仅 68.7 MiB，Swap 总量为 0。"}]},{"start":625,"end":816,"title":"内存不够｜先答应，再挑一个杀","notes":["观察系统回收","超额分配 overcommit 允许先申请，内存紧张时回收、换页，仍不足时可能触发 OOM Killer"],"cases":[],"frames":[{"time":637,"image":"tea-frames/287-memory-637.jpg","title":"一次要 4 G 被拒，分开申请却成功","note":"底下对照 4 G 与 1 G × 200。上方还显示 available 只有 184 时，申请 1.5 GiB 仍能成功。申请成功不能保证将来每页都能写入。"},{"time":676,"image":"tea-frames/288-memory-676.jpg","title":"OOM Killer 选中了哪一份","note":"按图中相对分数看，导出进程 11530 实占 728 MB、分数 914，其他工作进程为 704，总程序为 674。这是导出中途的采样。"},{"time":772,"image":"tea-frames/289-memory-772.jpg","title":"刚换出去又要搬回来","note":"左侧内存已满，右侧是交换空间。刚换出的页又被访问，程序只能等硬盘。频繁页面置换造成抖动，交换空间只能应急。"}]},{"start":816,"end":1006,"title":"分配器｜还给柜台，不等于还给机器","notes":["区分释放与归还","malloc 分配器可保留空闲块，区分碎片与泄漏，导出改为分批查询并写文件"],"cases":[["删掉数据后占用没降，怎样区分碎片与泄漏","比较仍在使用的数据和进程驻留量。分配器能复用的空闲块也可能留在进程里。","观察多轮操作后是否趋稳。导出任务还要从数据库开始分批读取，逐批写文件，限制同时存活的数据量。"]],"frames":[{"time":858,"image":"tea-frames/290-memory-858.jpg","title":"释放前 99,999 块后仍是 101 MiB","note":"这次 C 单线程实验申请了 10 万个 1 KiB 小块，最上面一个仍在用。看两行末尾，释放前后的占用相同。"},{"time":897,"image":"tea-frames/291-memory-897.jpg","title":"空闲块被留在 malloc 分配器里","note":"蓝色“在用”块顶在柜台最上方，下面多格空着。中间的空闲块可以复用，这次却没法从顶部整段退还。"},{"time":940,"image":"tea-frames/292-memory-940.jpg","title":"每批 2,000 单，导出用时 14.8 秒","note":"左侧高亮 RES 117.0m，右侧八家店的导出已完成。数据库分批给，文件分批写，避免在内存里同时保留整年订单。"}]},{"start":1006,"end":1187,"title":"写时复制｜多开四份，多不多占","notes":["沿页表看写时复制","fork 后共享页，写入才复制。用 PSS 分摊共享页，避免把各进程的 RSS 直接相加"],"cases":[],"frames":[{"time":1039,"image":"tea-frames/293-memory-1039.jpg","title":"八份后台，预加载前后如何比较","note":"下方同样按共享份数摊开，各自读合计 616 MB，总程序先读好为 330 MB。上方 RES 合计 826，PSS 合计 330，共享页在 RES 里会重复计算。"},{"time":1094,"image":"tea-frames/294-memory-1094.jpg","title":"写时复制 COW 只改写入者的映射","note":"总程序和中间分身的第 1 页仍指第 3 格，右侧分身改指第 6 格。沿绿线找到新副本，第 0、2 页仍共用第 2、5 格。"},{"time":1155,"image":"tea-frames/295-memory-1155.jpg","title":"四份各读一遍，为什么多了 732 MB","note":"左图一页放了六个小对象，右图是 150 万条、四份各读一遍的实验。这里 Python 更新引用计数会写到页，触发复制。"},{"time":1172,"image":"tea-frames/296-memory-1172.jpg","title":"Redis 后台快照也会用到 fork","note":"分身连到右侧快照，右上提示系统记账可能按再要一整份处理。即使物理页起初共享，内存申请也可能被拒绝。"}]},{"start":1187,"end":1217,"title":"收尾｜那还升不升","notes":["再判断是否升级","先降导出峰值，再看常驻占用与机器余量"],"cases":[],"frames":[{"time":1202,"image":"tea-frames/297-memory-1202.jpg","title":"老郑的本子上还留着“升级 8 G？”","note":"“开大虚拟内存”已被划掉。下方提醒操作系统只能挪、只能杀，先看程序真占多少，再决定是否升级。"}]}],"microservices":[{"start":0,"end":337,"title":"单体架构、服务与微服务","notes":["从单体到微服务","会员日反复加载 60 万条名单，积分和下单一起停了。单体开十二份仍要整套换版，按业务分工后可单独运行、发布。"],"cases":[],"frames":[{"time":190,"image":"tea-frames/298-microservices-190.jpg","title":"第 312 单成功后，程序因内存不足退出","note":"上方绿字是第 312 单成功，下面接连出现连接错误。16.9 秒的黄字报 OutOfMemoryError，积分查询耗尽了点单程序的堆。"},{"time":327,"image":"tea-frames/299-microservices-327.jpg","title":"一台电脑也能跑三个服务","note":"下单、库存、积分各有自己的标题栏和运行灯，下面却只标一台电脑。拆分后，积分可以单独发版。"}]},{"start":337,"end":564,"title":"同步与异步","notes":["先出号还是先等","留杯要等库存确认。赠分能记待办稍后送，积分抵钱却得先确认扣成，再按约定收款。"],"cases":[["扣分后回信丢了，能再扣一次吗？","没收到答复，仍可能已经扣过。","先暂停收款，保留原单，按订单号查抵扣明细。确认已扣才收折后价。"]],"frames":[{"time":465,"image":"tea-frames/300-microservices-465.jpg","title":"先出 27 号，给 M7 的 16 分待送","note":"蓝框已经出号，右边的积分程序已停。下单程序的内存里还留着 D2701 的待办，手机上的会员页打不开。"},{"time":482,"image":"tea-frames/301-microservices-482.jpg","title":"同一个 27 号，两种等待方式","note":"上排要等库存办完再继续，下排先出号，送积分的结果晚点再拿。底部提醒，单体里也能做后台任务。"},{"time":559,"image":"tea-frames/302-microservices-559.jpg","title":"核实抵扣后才收 14 元","note":"测试台显示积分扣过但回信丢了。D2701 核实后收了 14 元，积分剩 80 分、明细 1 笔，手机和柜台都出 27 号。"}]},{"start":564,"end":798,"title":"本地事务与幂等","notes":["让待办可恢复","下单把付款状态和送分待办放在同一笔本地事务里。积分端把奖励明细与余额一起改，重复送达按原单核对。"],"cases":[["昨天和今天都叫过 27 号，怎么追一笔漏发？","取餐号会复用，订单号才标识这笔买卖。","按订单号核对会员和分值。办过就返回原结果，内容冲突要拒绝，反复失败留给人核查。"]],"frames":[{"time":597,"image":"tea-frames/303-microservices-597.jpg","title":"重启后找不到送分任务","note":"D2701 已收 16 元，手机和柜台都有 27 号。红框里待送任务却是 0 份，右边仍是 100 分，明细 0 笔。"},{"time":661,"image":"tea-frames/304-microservices-661.jpg","title":"已付款和送分待办一起存","note":"订单数据库的虚线框同时圈住“D2701 已付款 · 27 号”和“给 M7 送 16 分”。绿勾表示这两条都存成了。"},{"time":761,"image":"tea-frames/305-microservices-761.jpg","title":"八份请求只加一次，改分或换人被拒","note":"从左往右读三次实验。中断时余额仍为 100 分，八份同送后变成 116 分，同号改分或换人仍是 116 分。"}]},{"start":798,"end":1103,"title":"服务拆分边界与远程调用 RPC","notes":["划清留杯的边界","库存负责检查和占杯，下单按约定传门店、饮料、杯数与订单号。RPC 隔着网络，重试仍沿用同一个号。"],"cases":[],"frames":[{"time":895,"image":"tea-frames/306-microservices-895.jpg","title":"占了一杯，算不算卖出","note":"D2701 已占一杯、还没付。左圈库存不能再卖这一杯，右圈结算按收钱算，今天的销量还不能加一。"},{"time":1033,"image":"tea-frames/307-microservices-1033.jpg","title":"gRPC 的 16 字节里包含什么","note":"看终端下方，Protobuf 正文 11 字节，加前缀 5 字节，整帧 16 字节。下方黄字给出的 JSON 请求体是 38 字节。"},{"time":1096,"image":"tea-frames/308-microservices-1096.jpg","title":"留杯请求重发，单号不变","note":"两封信都从下单发往库存，上面是 D2701 留一杯，下面是同号再发。库存按号查重，办过就回原结果。"}]},{"start":1103,"end":1189,"title":"分布式事务与补偿","notes":["按原单补偿","订单写入失败，库存已经占杯。关掉原单，确认没收钱、没扣分，再按原笔释放，未完成的补偿留待重办。"],"cases":[["库存原来有两杯，为什么不能直接改回两杯？","中间可能有另一位顾客拿走了最后一杯。","只撤销原单占用。同号释放再次到达时，返回已办结果。"]],"frames":[{"time":1168,"image":"tea-frames/309-microservices-1168.jpg","title":"放回一杯后又没收到回复","note":"测试台按同一笔重办释放。下单已关单、尚未收款，库存仍够 1 杯，积分仍是 100 分，右上角提示原笔已办。"},{"time":1183,"image":"tea-frames/310-microservices-1183.jpg","title":"沿 D2701 对齐三本账","note":"虚线圈着订单、库存、积分三个数据库。同一单从左到右是已关单没收钱、已放回、没扣分，右上角打勾。"}]},{"start":1189,"end":1478,"title":"服务注册与发现、优雅下线","notes":["找服务与撤地址","实例向 Nacos 注册，调用方订阅并查询名单，自己选址。下线先注销，等流量改道，停接新活，办完在手请求再关。"],"cases":[["注销十秒后关机，为什么仍有人打到旧地址？","下单查到的新名单和负载均衡工具的缓存可能不同。","核对各层刷新时间和最后一笔旧流量。片中等 40 秒是这轮的结果，换环境要重测。"]],"frames":[{"time":1262,"image":"tea-frames/311-microservices-1262.jpg","title":"通知漏了，下单还能主动问","note":"下单向注册中心发出“库存在哪？”的信。名单里列着 18101、18102、18103，与下方三个库存实例对应。"},{"time":1322,"image":"tea-frames/312-microservices-1322.jpg","title":"调用方自己挑库存地址","note":"下单拿到的名单已换成 18102、18103、18104。虚线连向最下方的 18104，这次由客户端选实例。"},{"time":1367,"image":"tea-frames/313-microservices-1367.jpg","title":"注销后再接 10 秒，仍有 17 单失败","note":"红条汇总 600 单，成功 583、失败 17。往下看，通知 18102 正常退出后，最后一次失败出现在 14.9 秒。"},{"time":1413,"image":"tea-frames/314-microservices-1413.jpg","title":"同一个下单程序，两份名单","note":"左边查到的名单只剩 18101、18103，右边挑地址工具的缓存还夹着 18102。请求仍可能发给已注销的实例。"},{"time":1458,"image":"tea-frames/315-microservices-1458.jpg","title":"保留缓存，等 40 秒再关","note":"右上角写着缓存开着、注销后等 40 秒。绿条显示 500 单全部成功，最长等待 0.014 秒，18102 共接了 65 单。"}]},{"start":1478,"end":1553,"title":"超时与熔断","notes":["给等待设限","读超时限制等回复的时间。连续失败先熔断，稍后放少量试探请求。超时的原单仍须核实。"],"cases":[],"frames":[{"time":1515,"image":"tea-frames/316-microservices-1515.jpg","title":"限制等待后，仍有请求失败","note":"终端汇总 600 单，成功 527、失败 73，最长等待 1.008 秒。18102 卡住不回，缩短等待也无法确认那杯留没留。"},{"time":1546,"image":"tea-frames/317-microservices-1546.jpg","title":"从暂停发送到少量试探","note":"按箭头从左往右读。正常发时接连失败，进入粉色的暂停发，过一阵再放几次试探，看对方能否恢复。"}]},{"start":1553,"end":1784,"title":"配置中心与网关","notes":["核实生效配置","配置中心发出通知，还要确认 OpenFeign 刷新了实际超时。网关负责路由、验身份和限流，后端还要核对订单归属。"],"cases":[],"frames":[{"time":1658,"image":"tea-frames/318-microservices-1658.jpg","title":"集中设置、下单读到、最终采用各是多少","note":"左边集中设置 1 秒，中间下单读到 5 秒，右边最终采用 3 秒。第 2 版还没通知到，下单持有第 1 版，本地设置又优先。"},{"time":1755,"image":"tea-frames/319-microservices-1755.jpg","title":"过了入口也看不到别人的订单","note":"左栏访问者是小陈，中间要查 D2702。右上角标着非本人订单，右栏可见内容为无，后端还要核对归属。"}]},{"start":1784,"end":2063,"title":"CAP 与注册中心集群","notes":["名单能否继续用","分区时，一边已确认的改动，另一边可能还看不见。对照 ZooKeeper 和 Nacos 的实测，区分临时地址与持久登记。"],"cases":[],"frames":[{"time":1903,"image":"tea-frames/320-microservices-1903.jpg","title":"分区发生时，看 C 和 A 各要求什么","note":"左边 C 要求办完的改动下一笔能看到，中间 A 要求仍在工作的每一份都能给有效答复，右边蓝色 P 对应分区容错性。"},{"time":1956,"image":"tea-frames/321-microservices-1956.jpg","title":"三台 ZooKeeper 只剩 z3","note":"上方 z1、z2 是 follower，z3 是 leader。停掉前两台后，z3 的红字提示不再服务，这次没有开启只读模式。"},{"time":2008,"image":"tea-frames/322-microservices-2008.jpg","title":"二号停了约 85 秒，名单才去掉它","note":"红色拒连与绿色成功交错。黄条分别在 181.7 秒和 181.8 秒列出下单和注册中心的名单，都只剩 18101、18103。"},{"time":2056,"image":"tea-frames/323-microservices-2056.jpg","title":"Nacos 的两种登记","note":"左栏临时登记跟着连接走，只剩一份也给名单，地址可能过期。右栏持久登记要几份记成同一份，凑不齐多数就不收。"}]},{"start":2063,"end":2158,"title":"拆分的取舍","notes":["最后只拆积分","积分组常换活动，独立发布有收益。菜单和下单仍由同组维护，留在一起。漏分还得按原单交接、核对与补发。"],"cases":[],"frames":[{"time":2095,"image":"tea-frames/324-microservices-2095.jpg","title":"积分单独发版，菜单仍和下单在一起","note":"左框点单程序里保留菜单、下单、库存，右边积分单列。下方两条粉色提示提醒两边各管发版，出错还要查清哪一步。"},{"time":2136,"image":"tea-frames/325-microservices-2136.jpg","title":"27 号取到奶茶后，怎么补分","note":"左边五步先停送、确认不会再发、交给指定的人，再核对已收钱、没退款、没送过，最后补上。绿条确认只加了一回。"}]}]};
+const episodeFlows = {"http":[[40,"手机发请求","前端把点单交给后端"],[82,"找到目标","域名解析、目标端口"],[182,"连到服务","监听地址与入口放行"],[254,"浏览器放行","校验跨域规则"],[337,"收到响应","看状态码和返回内容"]],"mysql":[[52,"准备下单","核对订单表与库存表"],[107,"找到记录","根据条件使用索引"],[508,"并发扣库存","行锁与条件更新"],[441,"写订单并提交","事务失败整组回滚"],[799,"故障后恢复","redo 与 binlog 协调"]],"redis":[[129,"查询菜单","先查缓存，缺失再回源"],[192,"选存储结构","按读写模式组织键值"],[283,"执行命令","事件循环处理连接"],[582,"管理内存","区分过期与淘汰"],[644,"防止回源拥堵","评估热点与缓存故障"],[734,"处理节点故障","复制、切换和分片"]],"login":[[48,"签发会话","服务端生成标识"],[245,"跨实例恢复","共享会话状态"],[569,"验证凭证","校验签名和有效期"],[951,"检查权限","确认资源归属"],[755,"延长或结束会话","续期和撤销"]],"login-p2":[[0,"电脑发起扫码","创建待确认请求"],[20,"手机确认","用已登录身份授权"],[130,"核对登录目标","确认页展示操作意图"],[235,"电脑领取会话","绑定发起端并一次领取"]],"index":[[0,"先看慢查询","结果少也可能扫描多"],[52,"找索引范围","按条件缩小扫描"],[328,"排列索引列","结合门店、时间和排序"],[466,"判断是否回表","比较覆盖索引"],[516,"用计划验收","核对扫描、排序和耗时"]],"kafka":[[38,"完成付款","后台处理积分和通知"],[456,"保存并投递事件","Outbox 和 Kafka 副本"],[350,"分组消费","不同组各做各的"],[154,"提交业务与位点","重放也要幂等"],[829,"追踪积压和失败","核对进度、重试与结果"]],"tcp-tls":[[1295,"解析地址","找到目标主机"],[312,"建立 TCP","三次握手建立连接"],[449,"握手加密","验证证书，生成密钥"],[731,"可靠传输","确认、重传与控制"],[1151,"复用或关闭","减少短连接压力"]],"seckill":[[66,"多实例受理","本地锁保护单实例"],[239,"争取执行权","共享锁与过期时间"],[366,"保护持有者","原子释放和续期"],[585,"守住限购","数据库唯一约束"],[763,"预扣并生成订单","Redis Lua 与数据库落单"]],"threads":[[48,"接收任务","进程持有运行资源"],[332,"派给线程","共享资源，各自执行"],[484,"分配 CPU","交错推进或并行"],[816,"限制处理量","线程池和任务队列"],[1033,"等待外部 I/O","就绪后继续执行"]],"nginx":[[66,"收进统一入口","反向代理到上游"],[239,"保留来源","从可信代理取客户端信息"],[413,"分流到实例","按负载策略选择"],[521,"处理异常上游","健康判断与超时"],[704,"保护重复写入","代理重试走业务幂等"],[949,"高峰限流","保护核心服务"]],"docker":[[38,"列出运行依赖","运行时、系统库和字体"],[184,"构建镜像","打包可重复的环境"],[344,"复用构建层","稳定依赖放前面"],[592,"启动并约束资源","隔离运行，监控内存"],[744,"挂载数据","保留跨容器状态"],[860,"对外开放入口","核对端口与监听"]],"k8s":[[113,"声明期望状态","镜像与副本数"],[364,"调度启动","按请求匹配节点"],[514,"提供访问入口","Service 关联后端"],[585,"判定可接流量","Readiness 与 Liveness"],[780,"发布和扩容","滚动更新与 HPA"]],"incident":[[39,"抓失败样本","记状态码、耗时和请求号"],[129,"按照门店分组","找影响范围并对照版本"],[281,"用 Trace 找慢点","应用请求跟到 MySQL"],[369,"找阻塞事务","确认谁持有锁"],[475,"止损并复验","临时恢复后用新单验证"],[668,"根因修复","事务外等外部调用，并重演"]],"sharding":[[43,"认清主库","写入集中在一处"],[99,"把读请求分流","读列表和写订单分流"],[287,"选分片键","按会员号分散写入"],[420,"统一发号","时间、机器号与序号"],[573,"从单号找库","单号查路由再查库"],[723,"修补双写缺口","给在途订单留时间"],[922,"按槽迁移","搬槽后切换映射"],[1044,"用游标续翻","用时间和单号续查"],[1132,"先判断是否值得拆","核算多库维护成本"]],"jvm":[[72,"分清内存区域","容器上限和堆上限"],[228,"沿引用找对象","从 GC Roots 出发"],[369,"读懂停顿","看停多久、腾出多少"],[533,"比较新老年代","跟踪存活和晋升"],[712,"比较回收器","对照停顿和分配等待"],[856,"追到静态表","从快照追到防重表"],[1063,"给堆外留空间","按实测保留堆外余量"]],"concurrency":[[49,"拆开读改写","两次写回覆盖一次"],[287,"找对锁对象","共享账本共用一把锁"],[469,"比较后再交换","对不上就重试"],[617,"控制结算入口","重复点击快速返回"],[822,"跟踪等待队列","看状态、排队和唤醒"],[1025,"限制任务积压","限制队列并选拒绝策略"]],"memory":[[51,"区分虚拟与物理地址","看 VIRT 与 RES"],[253,"按页翻译地址","页号查表，偏移不变"],[460,"看首次写入","逐页写才占用"],[625,"观察系统回收","看换页和 OOM 日志"],[816,"区分释放与归还","区分空闲块和泄漏"],[1006,"沿页表看写时复制","只复制写到的页"]],"microservices":[[0,"从单体到微服务","看谁一起发版"],[337,"先出号还是先等","分清送分和抵扣"],[564,"让待办可恢复","同一笔只加一次"],[798,"划清留杯的边界","按接口远程调用"],[1103,"按原单补偿","只放回那一杯"],[1189,"找服务与撤地址","等调用方改道"],[1478,"给等待设限","失败后少量试探"],[1553,"核实生效配置","入口和业务分工"],[1784,"名单能否继续用","分区时如何取舍"],[2063,"最后只拆积分","算上排障和对账"]]};
+
+const exercises = {"http":[[82,"电脑能打开菜单，手机扫码却一直转圈。你会从哪一步开始查？","先看手机实际请求的 URL。手机的 localhost 指向手机自己，再核对域名解析、端口、服务监听地址和网络规则。能收到响应后再根据状态码查接口。"],[254,"命令行能调通接口，网页却读不到响应。你怎么判断是不是跨域问题？","看浏览器控制台的 CORS 报错和 Network 里的预检、实际请求。核对页面来源及服务端允许的来源、方法和请求头。"]],"mysql":[[441,"扣库存成功，插入订单时抛异常。你怎么保证两张表对得上？","让扣库存和写订单在同一数据库事务里完成。插入失败时回滚扣减。用一次故意失败的下单核对库存和订单状态。"],[508,"两个顾客都读到库存 5，最后却只扣了一份。你怎么解释和修复？","两边都按旧值算出 4，再各自把 4 写回去，后一笔覆盖了前一笔的扣减。把扣减和库存条件放在一条 UPDATE 里，以受影响行数决定要不要继续写订单。"]],"redis":[[129,"后台改价成功，顾客仍看到旧价格。你先查什么？","对比数据库记录和同一个缓存键里的值，检查 TTL 及改价后的失效操作。分别用命中和未命中请求检查新的价格是否一致。"],[644,"数据库流量突然升高，怎么区分穿透、击穿和雪崩？","看请求对象与缓存失效范围。查不存在的对象是穿透，单个热点键失效后同时回源是击穿，大量键集中失效或缓存整体故障会引发雪崩。"]],"login":[[245,"第一次登录没问题，切到另一台实例就掉线。你怎么定位？","用响应日志确认请求是否换了实例，再核对同一个 Session ID 能否查到会话。若会话只存在实例内存里，改成共享存储后做跨实例复测。"],[951,"请求带着有效凭证，就能查任意订单吗？接口还要查什么？","凭证校验只确认身份。查单还要根据当前用户和订单归属做授权。在自己的订单和无权限订单上各发一次请求核验。"]],"login-p2":[[235,"手机已经确认扫码，电脑怎样安全地领到会话？","电脑用本次发起扫码请求关联的凭证来领取会话。服务端同时检查已确认、未过期、匹配发起端和未领取，把领取与状态更新做成原子操作。"]],"index":[[195,"订单查询走了二级索引，为什么可能还要回表？","二级索引里能找到索引列和主键。访问索引没有的字段时，要按主键取整行。检查查询列是否全部被同一个索引覆盖。"],[784,"订单列表越往后翻越慢，你会如何证明是深分页的问题？","在相同筛选和排序条件下，比较不同 OFFSET 的扫描行数与耗时。如果可以连续翻页，按上一页最后的排序键和唯一主键继续查询。"]],"kafka":[[154,"积分已经写入，消费者还没提交位点就挂了。重启后会怎样？","位点没推进，消息可能重新消费。用事件或业务唯一键在数据库层防止重复加分，完成处理后再提交位点。"],[456,"付款入库了，进程在发消息前挂了，怎么恢复？","检查订单和待投递记录有没有在同一事务提交。中继从 Outbox 继续发送，确认投递后更新状态。中间还可能出现重发，所以消费者仍要做幂等。"]],"tcp-tls":[[45,"多家店同时点不了单，应用日志没有请求。你会怎么判断是不是 HTTPS 入口的问题？","从客户端的连接错误出发，检查 DNS、TCP 是否先建立，再查证书有效期、域名和签发链。修好后发一次 HTTPS 下单确认入口和业务都可用。"],[866,"CPU 不忙，却建不了更多连接。你会先验证哪些数据？","看短连接数量、TIME_WAIT、本地临时端口占用和失败类型。若压力来自频繁建连，评估连接复用，再对比吞吐和失败率。"]],"seckill":[[366,"请求 A 慢到锁过期，请求 B 拿到了锁。A 恢复后能直接删锁吗？","先确认锁里的持有者仍是 A。用原子操作做比对和删除，避免检查通过后锁已换人。数据库还可以用业务唯一约束兜住一人一单。"],[763,"Redis 返回抢购成功，订单页却还没记录。你怎么解释？","说明 Redis 预扣和订单持久化是两个时点。沿订单标识查写库或补偿状态，用数据库结果核对最终落单。"]],"threads":[[48,"应用 CPU 不高，下单仍然超时。第一轮排查查什么？","先看慢请求的调用链、线程栈和下游耗时，判断是在等锁、数据库还是外部接口。查到阻塞点之后，再决定要不要扩大线程池。"],[816,"增大线程池后尾延迟反而上升。你怎么验证原因？","同时看线程活跃数、队列长度、等待时长和下游耗时。若下游资源已满，再加线程可能让更多任务积在同一个地方。用相同负载对比。"]],"nginx":[[66,"用户下单收到 502，你会怎样从 Nginx 追到具体实例？","用该请求对应的 Nginx 错误日志确认实际上游和错误阶段，再查它的监听端口、连接结果与服务日志。"],[704,"代理超时后重试，下单扣了两次。第一次超时为什么仍可能产生结果？","第一次请求可能已经在业务侧提交，只是响应没回来。拿同一业务标识核对两次写入，通过幂等约束让同一次业务重试只产生一次效果。"]],"docker":[[344,"改一行代码后构建又要几分钟。你怎么验证是哪一层导致的？","检查构建日志里第一处缓存未命中，看稳定依赖有没有被源代码变更一起打失效。按依赖变化频率重新排序构建步骤，再用同一改动复测。"],[744,"新容器启动正常，旧照片却没了。你怎么排查？","先找应用真正写入的目录，再看是否被挂载到持久卷。把数据写到正确的挂载点，替换容器后再读出同一份文件。"]],"k8s":[[364,"节点看起来很空，Pod 却一直 Pending。你先读哪条证据？","看 Pod 的调度事件，再比较各节点可分配资源、已有请求、该 Pod 的 requests 和调度约束。用新 Pod 的调度结果复验。"],[585,"Pod 显示 Running，为什么还是可能接不了订单？","Running 表示容器在运行。接流量还要看 Readiness 和 Service 端点，上游依赖和业务是否可用则要用实际请求验证。"]],"incident":[[281,"Pod 全绿，订单为什么还是超时？按顺序讲你会抓哪些证据。","先拿一笔失败订单记录状态码、耗时和请求号，再按门店分组对照正常样本。用同一请求号串起网关、应用和 Jaeger。找到慢操作后，到 MySQL 核实谁在等锁、谁持有锁。"],[668,"新单已经成功，怎样验证根因也修好了？","新单成功验证了这次接单恢复。再修掉事务内等待外部调用的路径，在相同故障条件下重演，观察锁等待范围、订单与库存结果，再查同步时间确认影响边界。"]],"sharding":[[99,"刚付款刷新才看到订单，怎么验证是不是读写分离引起的？","拿同一个订单号分别查主库和从库，核对复制位点和延迟。刚付款的详情读可以短时回主库，也可等从库追上这次写入，后者要计入等待成本。"],[723,"把写订单和写路由交换顺序，为什么还要对账窗口？","先写路由时，中断会留下一条没有订单的路由。对账太早又会删掉仍在写订单的正常路由。片中跳过最近 60 秒，再逐条核对，缺的补、多的清。"]],"jvm":[[228,"兑换单和会员互相引用，GC 能收掉它们吗？","从线程栈、静态字段等根出发，沿强引用检查可达性。外部路径都断开时，只剩相互引用也能回收。片中用弱引用观察，三轮都验证了这一点。"],[856,"换成 ZGC 仍然兑换失败，你下一步查什么？","先看回收后的占用趋势和分配等待。摘掉流量后取堆快照，用 MAT 找出保留对象的路径。片中防重表长期保存完整结果，改成有期限、有上限的轻量记录后，再按相同压力复测。"]],"concurrency":[[287,"给每个任务的 run 方法加 synchronized，为什么账还会错？","实例方法锁住当前任务对象，不同小票对应不同对象。所有修改同一计数的路径要共用锁。片中把支付查询放到外面，只锁共享 stat 的累加。"],[1025,"读全年小票时，为什么换成有界队列还可能少算？","队列满且不能再扩线程时会触发拒绝策略。DiscardPolicy 静默丢任务，片中改用 CallerRunsPolicy 让读票线程也去处理，从而放慢提交。换成网页请求线程就要考虑阻塞用户的代价。"]],"memory":[[460,"为什么申请 1 GiB 后驻留量没涨，逐页写却多了 262,144 次缺页？","实验先拿到地址范围。每个 4 KiB 页第一次写时才建立可写映射，1 GiB 除以 4 KiB 正好是 262,144。这里增长的是次缺页计数，不代表读了这么多次磁盘。"],[1006,"预加载后开八份，怎样证明共享了内存？哪些操作又会打破共享？","在相同进程数下比较 PSS 合计，片中从 616 MB 降到 330 MB。fork 后页表可指向相同物理页，写入时才复制相应页。片中 Python 读对象时更新引用计数，也会引发写入。"]],"microservices":[[337,"积分服务停了，为什么一杯能出号，另一杯却得等？","赠分是付款后的待办，可先出号再补。要用积分抵两元，就得先确认扣成。没收到回信时按原单查询，避免多扣或收错钱。"],[564,"订单还在却没送分，补发时如何避免又多送一次？","付款状态和待办一起提交，重启还能找回。积分端按订单号核对会员、分值，把明细和余额一起改。回信丢了就用原号重试。"],[1189,"库存注销了，为什么 600 单中仍有 17 单失败？","挑地址工具还缓存着 18102。先注销，测清调用方多久不再选它，等流量改道后停止接新请求，处理完已接的再关。"],[1784,"注册中心只剩一个节点，拿到名单就能放心用吗？","片中 Nacos 临时登记还能给名单，却一度保留了已停的二号。持久登记需要多数同意，凑不齐就拒绝这次变更。要分清能拿到答复与地址仍然可用。"]]};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const view = Object.fromEntries([
+    'episode-picker','episode-list','episode-order','position','lesson-title','original','story','video-parts',
+    'chapter-picker','chapter-mastered','chapter-search','chapter-search-status','chapter-search-results',
+    'project','prev','next'
+  ].map(id => [id, document.getElementById(id)]));
+  const progress = window.DeskProgress;
+
+  function element(tag, text, attributes = {}) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  }
+
+  function episodeNumber(index) {
+    return String(index + 1).padStart(2, '0');
+  }
+
+  function timestamp(seconds) {
+    return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  function pagerLink(key, neighbor, prefix, suffix) {
+    const link = view[key];
+    link.hidden = !neighbor;
+    if (!neighbor) return;
+    link.textContent = prefix + episodeNumber(episodes.indexOf(neighbor)) + ' ' + neighbor.title + suffix;
+    link.href = '#' + neighbor.id;
+  }
+
+  const chapterKey = (section, start) => section + '@' + start;
+  const searchableText = text => text.normalize('NFKC').toLowerCase();
+  const directory = new Map(episodes.map((episode, index) => {
+    const label = episodeNumber(index) + ' · ' + episode.title;
+    const sections = episode.extra ? [episode.id, 'login-p2'] : [episode.id];
+    const entries = sections.flatMap(section => playableChapters[section].map(part => {
+      const episodeLabel = section === episode.id ? label : label + ' · 扫码登录番外';
+      const title = searchableText(part.title);
+      const text = searchableText([
+        episodeLabel, part.title, ...part.notes, ...part.cases.flat(),
+        ...part.frames.flatMap(({title, note}) => [title, note])
+      ].join(' '));
+      return { key:chapterKey(section, part.start), part, episodeLabel, title, text };
+    }));
+    const option = element('option', '', {value:episode.id});
+    const item = element('li');
+    const link = element('a', '', {href:'#' + episode.id});
+    const count = element('span', '', {class:'episode-progress'});
+    link.append(element('span', episodeNumber(index), {class:'number'}), element('span', episode.title), count);
+    item.append(link);
+    return [episode.id, { label, entries, option, item, link, count }];
+  }));
+  const searchIndex = [...directory.values()].flatMap(({entries}) => entries);
+  const knownChapters = new Set(searchIndex.map(({key}) => key));
+  const masteryKey = 'study-desk.v2.tea-mastered';
+
+  function readMastery() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(masteryKey));
+      return new Set(Array.isArray(saved) ? saved.filter(key => knownChapters.has(key)) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  let mastered = readMastery();
+  let currentChapter;
+  let currentEpisode;
+  let order = episodes;
+  const chainIds = new Set([...document.querySelectorAll('.series-map a')].map(link => link.hash.slice(1)));
+  const chainOrder = [...new Set([...chainIds].map(id => episodes.find(episode => episode.id === id)).filter(Boolean).concat(episodes))];
+
+  function updateEpisodeNavigation() {
+    view['episode-picker'].value = currentEpisode.id;
+    for (const [id,{link}] of directory) {
+      if (id === currentEpisode.id) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+    const index = order.indexOf(currentEpisode);
+    pagerLink('prev', order[index - 1], '← ', '');
+    pagerLink('next', order[index + 1], '', ' →');
+  }
+
+  function showDirectory() {
+    order = view['episode-order'].value === 'chain' ? chainOrder : episodes;
+    view['episode-list'].replaceChildren(...order.map(episode => directory.get(episode.id).item));
+    view['episode-picker'].replaceChildren(...order.map(episode => directory.get(episode.id).option));
+    if (currentEpisode) updateEpisodeNavigation();
+  }
+
+  function updateMastery() {
+    for (const {label,entries,count,option} of directory.values()) {
+      const completed = entries.filter(({key}) => mastered.has(key)).length;
+      const ratio = completed + '/' + entries.length;
+      count.textContent = ratio;
+      count.setAttribute('aria-label','已看懂 ' + completed + ' 节，共 ' + entries.length + ' 节');
+      option.textContent = label + ' · ' + ratio;
+    }
+    if (!currentChapter) return;
+    const {sectionId,part,parts,controls} = currentChapter;
+    const picker = view['chapter-picker'];
+    parts.forEach((chapter,index) => {
+      const done = mastered.has(chapterKey(sectionId, chapter.start));
+      controls[index].toggleAttribute('data-mastered', done);
+      controls[index].querySelector('.chapter-mastered-mark').hidden = !done;
+      picker.options[index].textContent = timestamp(chapter.start) + ' ' + chapter.title + (done ? ' · 已看懂' : '');
+    });
+    const done = mastered.has(chapterKey(sectionId, part.start));
+    view['chapter-mastered'].setAttribute('aria-pressed', String(done));
+    view['chapter-mastered'].textContent = done ? '已看懂 ✓' : '标记本节已看懂';
+  }
+
+  view['chapter-mastered'].addEventListener('click', () => {
+    if (!currentChapter) return;
+    const key = chapterKey(currentChapter.sectionId, currentChapter.part.start);
+    if (mastered.has(key)) mastered.delete(key);
+    else mastered.add(key);
+    try {
+      localStorage.setItem(masteryKey, JSON.stringify([...mastered].sort()));
+    } catch { /* Keep showing the current mark if storage is unavailable. */ }
+    updateMastery();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key !== masteryKey && event.key !== null) return;
+    mastered = readMastery();
+    updateMastery();
+  });
+
+  function revealSection(section) {
+    section.focus({preventScroll:true});
+    section.scrollIntoView({block:'start'});
+  }
+
+  function showSearchResults() {
+    const query = searchableText(view['chapter-search'].value.trim());
+    const tokens = query.split(/\s+/);
+    const matches = query ? searchIndex.filter(entry => tokens.every(token => entry.text.includes(token))) : [];
+    const rank = entry => entry.title.startsWith(query) ? 0 : entry.title.includes(query) ? 1 : 2;
+    matches.sort((a,b) => rank(a) - rank(b));
+    const status = view['chapter-search-status'];
+    const results = view['chapter-search-results'];
+    status.hidden = !query;
+    status.textContent = matches.length ? '找到 ' + matches.length + ' 个章节' : '没有匹配的章节';
+    results.hidden = !matches.length;
+    results.replaceChildren(...matches.map(({key,part,episodeLabel}) => {
+      const row = element('li');
+      const link = element('a', '', {href:'#' + key});
+      link.append(
+        element('small', episodeLabel),
+        element('strong', part.title),
+        element('small', timestamp(part.start) + '–' + timestamp(part.end))
+      );
+      row.append(link);
+      return row;
+    }));
+  }
+
+  function clearSearch() {
+    view['chapter-search'].value = '';
+    showSearchResults();
+  }
+
+  view['chapter-search'].addEventListener('input', showSearchResults);
+  view['chapter-search'].addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape' && view['chapter-search'].value) {
+      event.preventDefault();
+      clearSearch();
+    }
+    if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      const first = view['chapter-search-results'].querySelector('a');
+      if (!first) return;
+      event.preventDefault();
+      first.click();
+    }
+  });
+  view['chapter-search-results'].addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    history.replaceState(history.state, '', link.hash);
+    clearSearch();
+    show();
+    revealSection(document.getElementById('chapter-panel'));
+  });
+
+  function setFigureNote(container, note) {
+    container.hidden = !note;
+    container.replaceChildren();
+    if (note) container.append(element('strong','读图'),document.createTextNode(' '+note));
+  }
+
+  function showPractice(entries, parts, select) {
+    const items = entries.map(([start, prompt, reference]) => {
+      const chapter = parts.find(part=>part.start===start);
+      const item = element('article','',{class:'practice-item'});
+      const answer = element('details');
+      answer.append(element('summary','看参考答法'),element('p',reference));
+      const related = element('button','回看 '+timestamp(start)+' 章节',{type:'button',class:'chapter-reference',
+        'aria-label':'回看 '+timestamp(start)+' '+chapter.title});
+      related.addEventListener('click',() => {
+        select(start);
+        revealSection(document.getElementById('chapter-panel'));
+      });
+      item.append(element('h4',prompt),answer,related);
+      return item;
+    });
+    document.getElementById('practice-list').replaceChildren(...items);
+  }
+
+  const galleryControls = [...document.querySelectorAll('[data-gallery-controls]')];
+  const frameDialog = document.getElementById('frame-dialog');
+  const chapterImage = document.getElementById('frame-image');
+  const zoomImage = document.getElementById('dialog-image');
+  const viewport = document.getElementById('frame-viewport');
+  const nativeSize = document.getElementById('native-size');
+  let zoomTrigger;
+  let gallery;
+
+  function fillPicture({image,source,title,note,description}, zoomed) {
+    const picture = zoomed ? zoomImage : chapterImage;
+    picture.src = image;
+    picture.alt = description;
+    const label = document.getElementById(zoomed?'dialog-frame-title':'frame-title');
+    label.hidden = !title;
+    label.textContent = title || '';
+    const link = document.getElementById(zoomed?'dialog-source':'frame-link');
+    link.href = source;
+    link.setAttribute('aria-label','查看 '+timestamp(gallery.frames[gallery.index].time)+' 的原片画面');
+    setFigureNote(document.getElementById(zoomed?'dialog-note':'frame-note'),note);
+  }
+
+  function currentPicture() {
+    const frame = gallery.frames[gallery.index];
+    const source = new URL(gallery.original);
+    source.searchParams.set('t',frame.time);
+    return {...frame,source:source.href,description:frame.title || '「'+gallery.chapterTitle+'」的原片画面'};
+  }
+
+  function renderGallery() {
+    const {index,frames} = gallery;
+    const picture = currentPicture();
+    fillPicture(picture,false);
+    document.getElementById('frame-caption').textContent = '原片 '+timestamp(frames[index].time)+' · 720p';
+    document.getElementById('frame-zoom').setAttribute('aria-label','放大图片：'+picture.description);
+    for(const controls of galleryControls) {
+      controls.hidden = frames.length < 2;
+      controls.querySelector('[data-frame-shift="-1"]').disabled = index===0;
+      controls.querySelector('[data-frame-shift="1"]').disabled = index===frames.length-1;
+      controls.querySelector('.frame-count').textContent = (index+1)+' / '+frames.length;
+    }
+    if(frameDialog.open) {
+      fillPicture(picture,true);
+      viewport.scrollTo(0,0);
+    }
+  }
+
+  function showGallery(chapter, original) {
+    gallery = {frames:chapter.frames,index:0,chapterTitle:chapter.title,original};
+    renderGallery();
+  }
+
+  function shiftFrame(direction) {
+    const next = gallery.index + direction;
+    if (next < 0 || next >= gallery.frames.length) return;
+    gallery.index = next;
+    renderGallery();
+  }
+
+  document.querySelectorAll('[data-frame-shift]').forEach(button => {
+    button.addEventListener('click', () => shiftFrame(Number(button.dataset.frameShift)));
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!gallery || gallery.frames.length < 2) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (
+      target.isContentEditable || target.closest('input,textarea,select,[role="combobox"],[role="textbox"]')
+    )) return;
+
+    event.preventDefault();
+    shiftFrame(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+
+  function zoomFrame(event) {
+    zoomTrigger = event.currentTarget;
+    document.getElementById('dialog-title').textContent = gallery.chapterTitle;
+    nativeSize.setAttribute('aria-pressed','false');
+    viewport.removeAttribute('data-native');
+    fillPicture(currentPicture(),true);
+    frameDialog.showModal();
+    viewport.scrollTo(0,0);
+  }
+  document.getElementById('frame-zoom').addEventListener('click',zoomFrame);
+  document.getElementById('frame-zoom-label').addEventListener('click',zoomFrame);
+  nativeSize.addEventListener('click',() => {
+    const actualSize = viewport.toggleAttribute('data-native');
+    nativeSize.setAttribute('aria-pressed',String(actualSize));
+    viewport.scrollTo(0,0);
+  });
+  frameDialog.addEventListener('close',() => {
+    zoomImage.removeAttribute('src');
+    zoomTrigger.focus();
+  });
+
+  function showChapterCases(cases) {
+    const panel = document.getElementById('chapter-cases');
+    const list = document.getElementById('case-list');
+    panel.hidden = cases.length === 0;
+    list.replaceChildren(...cases.map(([question,check,action]) => {
+      const details = element('details','',{class:'chapter-case'});
+      const description = element('dl');
+      description.append(element('dt','怎么判断'),element('dd',check),element('dt','怎么处理'),element('dd',action));
+      details.append(element('summary',question),description);
+      return details;
+    }));
+  }
+
+  function showEpisodeFlow(steps, select) {
+    const controls = steps.map(([start,label,context]) => {
+      const button = element('button','',{type:'button','aria-controls':'chapter-panel'});
+      button.append(element('strong',label),element('span',context));
+      button.addEventListener('click',() => select(start));
+      return [start,button];
+    });
+    document.getElementById('flow-steps').replaceChildren(...controls.map(([,button])=>{
+      const step = element('li');
+      step.append(button);
+      return step;
+    }));
+    return controls;
+  }
+
+  function readChapter(episode, sectionId, original, start, parts, controls, chart, flowControls) {
+    const index = Math.max(0, parts.findIndex(part => part.start <= start && start < part.end));
+    const part = parts[index];
+    view['chapter-picker'].value = String(part.start);
+    controls.forEach((control,i) => control.setAttribute('aria-pressed',String(i===index)));
+    chart.forEach((segment,i) => segment.classList.toggle('active',i===index));
+    flowControls.forEach(([step,button])=>{
+      if (step === part.start) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    });
+
+    const range = timestamp(part.start)+'–'+timestamp(part.end);
+    document.getElementById('chapter-range').textContent = range;
+    document.getElementById('chapter-name').textContent = part.title;
+    const startUrl = new URL(original);
+    startUrl.searchParams.set('t',part.start);
+    document.getElementById('chapter-watch').href = startUrl.href;
+    document.getElementById('chapter-notes').replaceChildren(...part.notes.map(note=>element('li',note)));
+    showChapterCases(part.cases);
+    showGallery(part,original);
+    currentChapter = {sectionId,part,parts,controls};
+    updateMastery();
+    const number = episodeNumber(episodes.indexOf(episode));
+    progress?.remember({episode:episode.id,section:sectionId,chapter:part.start}, '第 '+number+' 集 · '+episode.title+' · '+part.title);
+  }
+
+  function showChapters(episode, sectionId, original, requested) {
+    const parts = playableChapters[sectionId];
+    const list = document.getElementById('chapter-list');
+    const picker = view['chapter-picker'];
+    const bar = document.getElementById('chapter-bar');
+    const controls = parts.map(part => {
+      const button = element('button','',{type:'button',class:'chapter-button','aria-pressed':'false','aria-controls':'chapter-panel'});
+      const label = timestamp(part.start)+'–'+timestamp(part.end)+(part.cases.length ? ' · 有案例' : '')+(part.frames.length>1 ? ' · '+part.frames.length+' 图' : '');
+      button.append(element('small',label),element('strong',part.title),
+        element('small','✓ 已看懂',{class:'chapter-mastered-mark',hidden:''}));
+      button.addEventListener('click',() => select(part.start));
+      return button;
+    });
+    const chart = parts.map(part => {
+      const segment = element('span');
+      segment.style.flexGrow = part.end-part.start;
+      return segment;
+    });
+    function select(start) {
+      history.replaceState(history.state,'','#'+sectionId+'@'+start);
+      readChapter(episode,sectionId,original,start,parts,controls,chart,flowControls);
+    }
+    list.replaceChildren(...controls.map(btn=>{
+      const item=element('li');
+      item.append(btn);
+      return item;
+    }));
+    picker.replaceChildren(...parts.map(part=>element('option','',{value:part.start})));
+    picker.onchange = () => select(Number(picker.value));
+    bar.replaceChildren(...chart);
+    const flowControls = showEpisodeFlow(episodeFlows[sectionId],select);
+    showPractice(exercises[sectionId],parts,select);
+    readChapter(episode,sectionId,original,requested,parts,controls,chart,flowControls);
+  }
+
+  function show(focusTitle = false) {
+    const [route, marking] = location.hash.slice(1).split('@');
+    const saved = new URLSearchParams(location.search).has('resume') ? progress?.initial : null;
+    const section = Object.hasOwn(playableChapters,route) ? route : '';
+    const requested = section || saved?.section || saved?.episode;
+    const isBonus = requested === 'login-p2';
+    const index = Math.max(0, episodes.findIndex(({id}) => id === (isBonus ? 'login' : requested)));
+    const chapter = episodes[index];
+    const sectionId = isBonus ? 'login-p2' : chapter.id;
+    const chapterStart = section ? Number(marking ?? 0) : saved?.chapter ?? 0;
+    const original = isBonus ? chapter.extra[1] : 'https://www.bilibili.com/video/' + chapter.video + '/';
+    currentEpisode = chapter;
+    updateEpisodeNavigation();
+    view.position.textContent = '第 ' + episodeNumber(index) + ' 集 / ' + episodes.length + ' · ' + chapter.lens;
+    view['lesson-title'].textContent = chapter.title;
+    view.original.href = original;
+    view.story.textContent = chapter.scene;
+    view['video-parts'].hidden = !chapter.extra;
+    view['video-parts'].querySelectorAll('a').forEach(link => {
+      if (link.hash === '#' + sectionId) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+    if (isBonus) view.story.textContent = chapter.extra[2];
+    showChapters(chapter, sectionId, original, chapterStart);
+    view.project.hidden = !chapter.project;
+    if (chapter.project) {
+      view.project.textContent = chapter.project[0] + ' →';
+      view.project.href = chapter.project[1];
+    }
+    if (focusTitle) {
+      view['lesson-title'].focus({preventScroll:true});
+      document.querySelector('.workspace').scrollIntoView({block:'start'});
+    }
+  }
+
+  view['episode-order'].addEventListener('change', showDirectory);
+  view['episode-picker'].addEventListener('change', event => { location.replace('#' + event.target.value); });
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#lesson-title') show(true);
+  });
+  showDirectory();
+  show();
+
+});
+  </script>
+</body>
+</html>

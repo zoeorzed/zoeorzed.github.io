@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 433" width="824" height="866" role="img" aria-labelledby="title desc">
+  <title id="title">TCP 三次握手</title>
+  <desc id="desc">客户端发送 SYN 后为 SYN-SENT。服务端收到 SYN 后为 SYN-RECEIVED，并发送 SYN+ACK。客户端收到后进入 ESTABLISHED，发出最后一个 ACK。服务端收到 ACK 后进入 ESTABLISHED。</desc>
+  <style>
+    text { font: 16px "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; fill: #183a32; }
+    .title { font-size: 23px; font-weight: 750; }
+    .label { font-weight: 700; }
+    .code { font: 600 15px ui-monospace, Consolas, monospace; }
+    .hint { font-size: 15px; fill: #456358; }
+    .state { font: 700 15px ui-monospace, Consolas, monospace; }
+    .panel { fill: #fff; stroke: #bed4ca; }
+    .accent { fill: #e2f2eb; stroke: #97c2b1; }
+    .commit { fill: #dfefe7; stroke: #75af99; }
+    .rollback { fill: #fbefe9; stroke: #cea48f; }
+    .line, .arrow, .lifeline { fill: none; stroke: #537c6f; stroke-width: 1.8; }
+    .arrow { marker-end: url(#arrowhead); }
+    .lifeline { stroke: #a8c1b6; stroke-dasharray: 4 4; }
+  </style>
+  <defs><marker id="arrowhead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#537c6f"/></marker></defs>
+  <rect x=".5" y=".5" width="411" height="432" rx="15" fill="#f4f8f5" stroke="#c3d9ce"/>
+    <text x="206" y="35" class="title" text-anchor="middle">TCP 三次握手</text>
+    <text x="83" y="66" class="label" text-anchor="middle">客户端 · 主动打开</text>
+    <text x="329" y="66" class="label" text-anchor="middle">服务端 · 被动打开</text>
+    <path d="M83 75 L83 318" class="lifeline"/>
+    <path d="M329 75 L329 318" class="lifeline"/>
+    <rect x="44" y="79" width="78" height="25" rx="9" class="accent"/>
+    <text x="83" y="97" class="state" text-anchor="middle">CLOSED</text>
+    <rect x="290" y="79" width="78" height="25" rx="9" class="accent"/>
+    <text x="329" y="97" class="state" text-anchor="middle">LISTEN</text>
+    <text x="206" y="136" class="code" text-anchor="middle">SYN · seq=x</text>
+    <path d="M83 146 L329 146" class="arrow"/>
+    <rect x="38.1" y="162" width="89.8" height="25" rx="9" class="accent"/>
+    <text x="83" y="180" class="state" text-anchor="middle">SYN-SENT</text>
+    <rect x="265.9" y="162" width="126.19999999999999" height="25" rx="9" class="accent"/>
+    <text x="329" y="180" class="state" text-anchor="middle">SYN-RECEIVED</text>
+    <text x="206" y="215" class="code" text-anchor="middle">SYN+ACK · seq=y · ack=x+1</text>
+    <path d="M329 225 L83 225" class="arrow"/>
+    <rect x="24.450000000000003" y="241" width="117.1" height="25" rx="9" class="accent"/>
+    <text x="83" y="259" class="state" text-anchor="middle">ESTABLISHED</text>
+    <text x="206" y="294" class="code" text-anchor="middle">ACK · seq=x+1 · ack=y+1</text>
+    <path d="M83 304 L329 304" class="arrow"/>
+    <rect x="270.45" y="320" width="117.1" height="25" rx="9" class="accent"/>
+    <text x="329" y="338" class="state" text-anchor="middle">ESTABLISHED</text>
+    <rect x="13" y="362" width="386" height="58" rx="9" class="panel"/>
+    <text x="206" y="385" class="hint" text-anchor="middle">SYN 占 1 个序号，纯 ACK 不占序号。</text>
+    <text x="206" y="407" class="hint" text-anchor="middle">第 3 段丢失时，服务端仍为 SYN-RECEIVED。</text>
+</svg>

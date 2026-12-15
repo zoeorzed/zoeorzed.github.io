@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="以真实面试复盘为主线，配合后端核心图解与项目源码链路，清爽高效备战 Java 后端与 AI 应用实习面试。">
+  <title>我的学习书桌</title><link rel="icon" href="favicon.ico">
+  <script>
+    try {
+      const sp = new URLSearchParams(location.search);
+      const qt = sp.get('theme'), qp = sp.get('palette');
+      if (qt === 'dark' || qt === 'light') localStorage.setItem('hub-theme', qt);
+      if (['forest', 'warm', 'geek'].includes(qp)) localStorage.setItem('hub-palette', qp);
+      if (qt || qp) {
+        sp.delete('theme'); sp.delete('palette');
+        const qs = sp.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      }
+      const m = localStorage.getItem('hub-theme');
+      if (m === 'dark' || m === 'light') document.documentElement.dataset.theme = m;
+      const p = localStorage.getItem('hub-palette');
+      if (['forest', 'warm', 'geek'].includes(p)) document.documentElement.dataset.palette = p;
+    } catch {}
+  </script>
+  <script defer src="desk-progress.js"></script><link rel="stylesheet" href="desk-study.css"><script defer src="desk-study-index.js"></script><script defer src="desk-course-index.js"></script><script defer src="desk-study.js"></script>
+  <link rel="stylesheet" href="desk.css">
+</head>
+<body>
+  <a class="skip" href="#catalog">跳到核心学习区</a>
+  <header class="topline" id="welcome">
+    <div class="frame masthead">
+      <a class="brand" href="./index.html">我的学习书桌</a>
+      <nav aria-label="书桌导航">
+        <a href="learn/interview-recap.html">真题复盘</a>
+        <a href="#catalog">原理字典</a>
+        <a href="#desk-questions">搜题</a>
+        <span id="site-nav" class="site-nav" hidden></span>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="hero" aria-label="每日学习">
+      <div>
+        <section class="today" id="desk-today" aria-labelledby="today-title" hidden>
+          <div class="today-heading">
+            <h1 id="today-title">今天的学习</h1>
+            <a class="today-demo" href="learn/interview-recap.html">全部真实面试复盘 ↗</a>
+          </div>
+          <div class="today-grid">
+            <a class="today-card" id="due-primary" hidden>
+              <span class="today-label" id="due-label"></span>
+              <strong id="due-title"></strong>
+              <span class="today-card-action" aria-hidden="true">开始复述 →</span>
+            </a>
+            <a class="today-card" id="resume" hidden>
+              <span class="today-label">上次学到</span>
+              <strong id="resume-title"></strong>
+              <small id="resume-detail"></small>
+              <span class="today-card-action" aria-hidden="true">继续上次学习 →</span>
+            </a>
+          </div>
+        </section>
+
+        <div id="welcome-lesson">
+          <span class="eyebrow">唯一每日主线 · 先别乱点其他页</span>
+          <h1 id="welcome-lesson-title"><span>先讲顺两场</span><span>真实面试复盘</span></h1>
+          <p class="intro">安克一面与 11 月 30 日真实被问原题都在这里。每天闭卷复述 8–10 题，听不懂再查下方图解字典，彻底告别信息过载。</p>
+          <div class="hero-actions">
+            <a class="start" href="learn/interview-recap.html">开始真题复述 <span aria-hidden="true">→</span></a>
+            <a class="secondary-link" href="#catalog">查看原理字典</a>
+          </div>
+        </div>
+      </div>
+
+      <section class="roadmap-card" aria-label="真题复盘进度">
+        <div class="roadmap-head">
+          <span class="roadmap-name">真题复盘进度</span>
+          <span class="roadmap-ratio" id="recap-progress-text">加载中…</span>
+        </div>
+        <div class="recap-track" aria-hidden="true"><span class="recap-bar" id="recap-progress-bar"></span></div>
+        <dl class="recap-stats">
+          <div><dt>真题总数</dt><dd id="recap-total">--</dd></div>
+          <div><dt>已掌握</dt><dd id="recap-good">0</dd></div>
+          <div><dt>当前到期</dt><dd id="recap-due">0</dd></div>
+        </dl>
+        <ol class="rhythm-list">
+          <li><b>60%</b><span>死磕「真实面试复盘」，每天闭卷口述 8–10 题</span></li>
+          <li><b>30%</b><span>卡壳时查「后端图解课 / 项目链路」，只看对应那一节</span></li>
+          <li><b>10%</b><span>按 <a href="learn/project-flows.html#coding-plan">14 天刷题规划</a>每天 2 道基础力扣 + SQL 保底</span></li>
+        </ol>
+      </section>
+    </section>
+
+    <section class="catalog" aria-labelledby="catalog">
+      <div class="catalog-heading">
+        <h2 id="catalog" tabindex="-1">核心学习区</h2>
+        <span>只留 3 个高频入口 · 不必从头刷完</span>
+      </div>
+      <div class="core-grid">
+        <a class="leaf core-card core-primary" data-course="interview-recap" href="learn/interview-recap.html">
+          <div>
+            <span class="core-badge">① 每日主线</span>
+            <h4>真实面试复盘（原题闭卷练）</h4>
+            <p>安克一面与 11 月 30 日真实追问原题，对照现场回答练口述，自评后自动安排到期复习。</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="leaf core-card" data-course="tea-backend" href="learn/tea-backend.html">
+          <div>
+            <span class="core-badge">② 原理字典</span>
+            <h4>后端核心图解课（18 集）</h4>
+            <p>从 HTTP 点单走到分库分表和微服务拆分，沿途看 Java 并发、JVM 垃圾回收和操作系统内存。</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="leaf core-card" data-course="project-flows" href="learn/project-flows.html">
+          <div>
+            <span class="core-badge">③ 源码核对</span>
+            <h4>两个项目的交互链路图</h4>
+            <p>按请求入口对照 NexusOps 与雅鉴生活志的真实代码流转、超时治理、Outbox 与缓存设计。</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <details class="archive-drawer">
+        <summary>
+          <span>更多题库与扩展参考（6 页 · 考前查漏体检再打开）</span>
+          <span class="archive-toggle" aria-hidden="true">
+            <span class="archive-expand">展开</span><span class="archive-collapse">收起</span>
+          </span>
+        </summary>
+        <div class="archive-grid">
+          <a class="leaf archive-item" data-course="mindmap" href="learn/mindmap.html">
+            <div><h4>面试知识导图与个人题库</h4><p>考前用总导图查漏补缺，保存个人作答与自评。</p></div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="leaf archive-item" data-course="interview-map" href="learn/interview-map.html">
+            <div><h4>Java 面试考点地图</h4><p>按后端与 Agent 考点覆盖率选题与练追问。</p></div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="leaf archive-item" data-course="interview-notebook" href="learn/interview-notebook.html">
+            <div><h4>校招面试复习手记</h4><p>按公司回看他人面经，辅助扩展场景问法。</p></div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="leaf archive-item" data-course="spring-redis" href="learn/spring-redis.html">
+            <div><h4>Spring 与 Redis 请求实验室</h4><p>逐步交互观察登录态拦截器、商铺缓存与秒杀请求。</p></div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="leaf archive-item" data-course="spring-basics" href="learn/spring-basics.html">
+            <div><h4>Spring 从请求到容器</h4><p>跟着一次请求理解分层、依赖注入与事务陷阱。</p></div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="leaf archive-item" data-course="project-evaluation" href="learn/project-evaluation.html#cases">
+            <div><h4>EchoMindJava 评测与排障</h4><p>用历史回答、Trace 和测试证据定位答错原因。</p></div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </details>
+    </section>
+
+    <div class="tools">
+      <section class="desk-study-panel" id="desk-questions" aria-labelledby="desk-questions-title">
+        <h2 id="desk-questions-title">全站搜题与直达路线</h2>
+        <label class="visually-hidden" for="desk-question-search">搜知识点、项目实现或面试题</label>
+        <input type="search" id="desk-question-search" placeholder="输入关键词，例如：重排、Lua、Outbox、回表" autocomplete="off">
+        <p class="desk-study-status" id="desk-search-status" role="status">可查面试原题、项目实现、评测证据和课程章节。</p>
+        <section class="topic-path" id="desk-topic-path" aria-labelledby="desk-topic-title" hidden>
+          <h3 id="desk-topic-title">按这条路线学</h3><ol></ol>
+        </section>
+        <ul class="desk-study-list" id="desk-search-results" hidden></ul>
+      </section>
+      <section class="desk-study-panel desk-review" aria-labelledby="desk-review-title">
+        <h2 id="desk-review-title">到期复述队列</h2>
+        <p class="desk-study-status" id="desk-review-status"></p>
+        <ol class="desk-study-list" id="desk-review-list" hidden></ol>
+        <a href="learn/interview-recap.html#question-search">去真实面试复盘选题 →</a>
+      </section>
+    </div>
+    <footer><a href="#welcome">回到页首 ↑</a></footer>
+  </main>
+</body></html>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 419" width="824" height="838" role="img" aria-labelledby="title desc">
+  <title id="title">InnoDB 回表与覆盖索引</title>
+  <desc id="desc">两条查询都选择按手机号的二级索引。二级索引记录含手机号和主键。只查主键时索引覆盖所需列。还查简介时，需要通过主键访问聚簇索引读取简介。</desc>
+  <style>
+    text { font: 16px "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; fill: #183a32; }
+    .title { font-size: 23px; font-weight: 750; }
+    .label { font-weight: 700; }
+    .code { font: 600 15px ui-monospace, Consolas, monospace; }
+    .hint { font-size: 15px; fill: #456358; }
+    .state { font: 700 15px ui-monospace, Consolas, monospace; }
+    .panel { fill: #fff; stroke: #bed4ca; }
+    .accent { fill: #e2f2eb; stroke: #97c2b1; }
+    .commit { fill: #dfefe7; stroke: #75af99; }
+    .rollback { fill: #fbefe9; stroke: #cea48f; }
+    .line, .arrow, .lifeline { fill: none; stroke: #537c6f; stroke-width: 1.8; }
+    .arrow { marker-end: url(#arrowhead); }
+    .lifeline { stroke: #a8c1b6; stroke-dasharray: 4 4; }
+  </style>
+  <defs><marker id="arrowhead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#537c6f"/></marker></defs>
+  <rect x=".5" y=".5" width="411" height="418" rx="15" fill="#f4f8f5" stroke="#c3d9ce"/>
+    <text x="206" y="35" class="title" text-anchor="middle">回表与覆盖索引</text>
+    <text x="206" y="61" class="hint" text-anchor="middle">InnoDB · 主键 id，二级索引 idx_phone(phone)</text>
+    <rect x="34" y="82" width="344" height="94" rx="9" class="accent"/>
+    <text x="206" y="108" class="label" text-anchor="middle">两条查询都按手机号检索</text>
+    <text x="206" y="133" class="code" text-anchor="middle">FROM users WHERE phone = ?</text>
+    <text x="206" y="157" class="hint" text-anchor="middle">二级索引记录包含 phone 和主键 id</text>
+    <path d="M206 176 L206 197" class="line"/>
+    <path d="M104 197 L308 197" class="line"/>
+    <path d="M104 197 L104 218" class="arrow"/>
+    <path d="M308 197 L308 218" class="arrow"/>
+    <rect x="12" y="220" width="184" height="151" rx="9" class="panel"/>
+    <text x="104" y="247" class="label" text-anchor="middle">覆盖索引</text>
+    <text x="104" y="274" class="code" text-anchor="middle">SELECT id</text>
+    <text x="104" y="307" class="" text-anchor="middle">二级索引里已有 id</text>
+    <text x="104" y="337" class="label" text-anchor="middle">从索引取所需列</text>
+    <rect x="216" y="220" width="184" height="151" rx="9" class="panel"/>
+    <text x="308" y="247" class="label" text-anchor="middle">需要回表</text>
+    <text x="308" y="274" class="code" text-anchor="middle">SELECT id, bio</text>
+    <text x="308" y="302" class="" text-anchor="middle">二级索引里缺少 bio</text>
+    <text x="308" y="327" class="" text-anchor="middle">用 id 查聚簇索引</text>
+    <text x="308" y="351" class="label" text-anchor="middle">从完整行取出 bio</text>
+    <text x="206" y="400" class="hint" text-anchor="middle">示例假设两条查询都选用 idx_phone。</text>
+</svg>

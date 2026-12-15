@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-CN" data-desk-page="spring-basics">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Spring 从请求到容器 · 新人学习页</title>
+<style>
+  :root {
+    font: 16px/1.7 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    color: var(--map-ink);
+    background: var(--map-bg);
+    --green: var(--map-brand);
+    --mint: var(--map-active);
+    --muted: var(--map-sub);
+    --line: var(--map-line);
+  }
+  * { box-sizing: border-box; }
+  body, h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+  button, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  :focus-visible { outline: 3px solid var(--map-focus); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  a { color: var(--green); text-underline-offset: .2em; }
+  code { font: .88em/1.65 Consolas, monospace; overflow-wrap: anywhere; }
+  .wrap { width: min(1130px, calc(100% - 36px)); margin: auto; padding-bottom: 26px; }
+  header { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 15px 0; font-size: .81rem; color: var(--muted); }
+  header strong { color: var(--green); font-size: .95rem; }
+  .hero { padding: 25px 30px; border-radius: 17px; color: #f3fbf4; background: radial-gradient(ellipse at 100% 0, #2b5a47, transparent 70%), #193330; }
+  .hero small { color: #b7e5c9; font-weight: 700; letter-spacing: .09em; }
+  h1 { font-size: clamp(1.8rem, 4.6vw, 3rem); line-height: 1.2; margin: 5px 0 10px; letter-spacing: -.035em; }
+  .hero p { max-width: 42em; font-size: .9rem; color: #d8eadb; }
+  .workspace { display: grid; grid-template-columns: 192px minmax(0, 1fr); gap: 17px; margin-top: 19px; align-items: start; }
+  .route, article { background: var(--map-panel); border: 1px solid var(--line); border-radius: 12px; }
+  .route { padding: 12px; }
+  .route h2 { font-size: .9rem; margin: 0 5px 7px; }
+  .route ol { list-style: none; padding: 0; display: grid; gap: 5px; }
+  .chapter { display: flex; width: 100%; gap: 9px; text-align: left; padding: 8px; border: 1px solid transparent; border-radius: 7px; background: transparent; font-size: .84rem; }
+  .chapter:hover { background: var(--map-soft); }
+  .chapter[aria-current=page] { background: var(--mint); border-color: var(--map-line); }
+  .chapter strong { font-size: .77rem; color: var(--green); }
+  article { padding: clamp(15px, 3vw, 27px); min-width: 0; scroll-margin-top: 10px; }
+  .meta, .controls, .pager, .choices, .branches { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+  .meta { justify-content: space-between; color: var(--muted); font-size: .76rem; }
+  .phase { padding: 2px 7px; border-radius: 5px; background: var(--map-soft); color: var(--map-brand); }
+  h2 { font-size: clamp(1.3rem, 3vw, 1.95rem); line-height: 1.35; letter-spacing: -.02em; margin: 8px 0 9px; }
+  .purpose { color: var(--muted); font-size: .89rem; }
+  .map { margin: 15px 0; padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--map-soft); }
+  .map h3 { font-size: .8rem; margin-bottom: 9px; color: var(--map-sub); }
+  .app-scope { padding: 12px; border: 1px dashed var(--map-line); border-radius: 8px; background: var(--map-panel); }
+  .scope-label { font-size: .81rem; margin-bottom: 9px; color: var(--map-ink); }
+  .scope-label strong { font-weight: 700; }
+  .members { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  .node { position: relative; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--map-panel); transition: background .15s; }
+  .node.active { background: var(--mint); border-color: var(--map-brand); box-shadow: inset 0 0 0 1px var(--map-brand); }
+  .node strong, .node span { display: block; }
+  .node strong { font-size: .87rem; line-height: 1.45; }
+  .node span { font-size: .76rem; color: var(--muted); margin-top: 3px; }
+  .node .here { font-size: .7rem; color: var(--map-brand); font-weight: 700; }
+  .track { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--count),minmax(0,1fr)); gap: 14px; }
+  .track .node:not(:last-child)::after { content: '›'; position: absolute; top: 50%; right: -12px; transform: translateY(-50%); color: var(--green); font-weight: 700; }
+  .map-note { margin-top: 8px; color: var(--muted); font-size: .77rem; }
+  .entity { margin-top: 13px; padding: 10px; border: 1px dashed var(--map-line); border-radius: 7px; background: var(--map-panel); }
+  .entity.active { background: var(--mint); border-color: var(--map-brand); }
+  .entity strong { display: block; font-size: .87rem; }
+  .entity p { font-size: .8rem; color: var(--muted); margin-top: 3px; }
+  .entity code { display: block; margin-top: 3px; color: var(--map-ink); }
+  .example-table { width: 100%; margin-top: 7px; border-collapse: collapse; font-size: .78rem; text-align: left; }
+  .example-table th, .example-table td { padding: 4px 7px; border-bottom: 1px solid var(--line); }
+  .mapper-controls { margin-top: 11px; }
+  .mapper-controls p { color: var(--muted); font-size: .77rem; margin-bottom: 5px; }
+  .bean-list { margin-top: 10px; display: grid; gap: 5px; font-size: .78rem; }
+  .bean-row { padding: 5px 7px; background: var(--map-soft); border-radius: 5px; overflow-wrap: anywhere; }
+  .branch-note { color: var(--map-warn); font-size: .78rem; }
+  .snapshot { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; font-size: .77rem; }
+  .snapshot div { display: flex; gap: 6px; padding: 4px 7px; background: var(--map-blue-bg); border-radius: 5px; }
+  .snapshot dt { color: var(--map-blue); }
+  .snapshot dd { font-weight: 700; }
+  .explain { border-left: 3px solid var(--green); padding: 9px 12px; border-radius: 6px; background: var(--map-soft); }
+  .explain h3 { font-size: 1.04rem; margin-bottom: 4px; }
+  .explain p { font-size: .91rem; }
+  .controls { margin: 13px 0 9px; justify-content: space-between; }
+  .move, .option { border: 1px solid var(--line); border-radius: 7px; background: var(--map-panel); padding: 7px 11px; font-size: .82rem; font-weight: 650; }
+  .move.primary { background: var(--green); color: white; border-color: var(--green); }
+  .option[aria-pressed=true] { border-color: var(--map-line); background: var(--mint); }
+  details { margin-top: 11px; color: var(--muted); font-size: .8rem; }
+  summary { cursor: pointer; color: var(--map-brand); font-weight: 650; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--map-ink); background: var(--map-soft); border-radius: 7px; padding: 11px; margin: 8px 0; }
+  .quiz { margin-top: 16px; padding: 13px; border: 1px solid var(--map-warn-bg); border-radius: 8px; background: var(--map-warn-bg); }
+  .quiz h3 { font-size: .95rem; margin-bottom: 4px; }
+  .quiz p { font-size: .85rem; }
+  .choices { margin-top: 8px; align-items: stretch; }
+  .choices button { flex: 1 1 200px; text-align: left; }
+  .feedback { margin-top: 7px; color: var(--map-warn); }
+  .next-chapter { margin-top: 10px; }
+  .sources { padding-top: 8px; border-top: 1px solid var(--line); }
+  .sources p { margin-top: 5px; overflow-wrap: anywhere; }
+  footer { color: var(--muted); font-size: .75rem; margin-top: 14px; }
+  footer a { color: var(--map-brand); font-size: .875rem; font-weight: 650; }
+  @media (max-width: 760px) {
+    .workspace { grid-template-columns: minmax(0,1fr); gap: 11px; }
+    .route ol { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .chapter { gap: 5px; padding: 6px 5px; font-size: .76rem; }
+    .route { padding: 9px; }
+    .hero { padding: 20px; }
+    .track { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 14px; }
+    .track .node:nth-child(2n)::after { display: none; }
+    .node::before { content: attr(data-order); font-size: .7rem; color: var(--green); display: block; }
+  }
+  @media (max-width: 420px) {
+    .wrap { width: calc(100% - 24px); }
+    .hero { padding: 17px; }
+    .members { grid-template-columns: minmax(0,1fr); }
+    .node { padding: 8px; }
+    .meta { gap: 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<style>
+.desk-homebar { position:relative; box-sizing:border-box; height:38px; margin:0;
+  display:flex; align-items:center; padding:0 clamp(12px,3vw,40px);
+  background:var(--map-panel); color:var(--map-brand); border-bottom:1px solid var(--map-line);
+  font: 600 13px/1.2 "Microsoft YaHei",system-ui,sans-serif; }
+.desk-homebar a { display:inline-flex; align-items:center; min-height:36px;
+  padding:0 4px; color:inherit; text-decoration:none; }
+.desk-homebar a:hover { text-decoration:underline; text-underline-offset:3px; }
+.desk-homebar a:focus-visible { outline:2px solid var(--map-focus); outline-offset:-2px; }
+@media (prefers-color-scheme: dark) {
+  .desk-homebar { background:var(--map-panel); color:var(--map-brand); border-color:var(--map-line); }
+  .desk-homebar a:focus-visible { outline-color:var(--map-focus); }
+}
+@media print { .desk-homebar { display:none; } }
+</style>
+<script src="../desk-progress.js"></script>
+<style id="learning-map-theme">
+/* Shared visual conventions from the project learning map. */
+:root {
+  color-scheme: light dark;
+  --map-bg: #f6f7f8; --map-panel: #fff; --map-ink: #182e35; --map-sub: #50636a;
+  --map-line: #d8e1e3; --map-soft: #edf2f3; --map-active: #e1efec;
+  --map-brand: #116b69; --map-on-brand: #fff; --map-focus: #197a90;
+  --map-warn: #855113; --map-warn-bg: #fff3df;
+  --map-violet: #573f85; --map-violet-bg: #efecf7; --map-blue: #284c87; --map-blue-bg: #e9effb;
+  font: 16px/1.7 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: var(--map-bg); color: var(--map-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --map-bg: #101a1e; --map-panel: #17262b; --map-ink: #e4edef; --map-sub: #a5b8bf;
+    --map-line: #364b53; --map-soft: #20333a; --map-active: #26423f;
+    --map-brand: #9cd9d0; --map-on-brand: #102d2b; --map-focus: #a4dce7;
+    --map-warn: #f2c78b; --map-warn-bg: #3c3021;
+    --map-violet: #d6c6fd; --map-violet-bg: #342d45; --map-blue: #b6d5ff; --map-blue-bg: #22344b;
+  }
+}
+body { background: var(--map-bg); color: var(--map-ink); }
+.wrap { width: 100%; max-width: 1640px; margin: auto; padding: 32px 30px 22px; }
+.map-heading { display: block; padding: 0; color: inherit; }
+.map-heading-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
+.map-context { color: var(--map-sub); font-size: .82rem; }
+.map-brand { display: flex; align-items: center; gap: 14px; }
+.map-mark {
+  display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 13px 13px 13px 3px;
+  background: var(--map-brand); color: var(--map-on-brand); font-size: 1rem; font-weight: 650;
+}
+.map-kicker { color: var(--map-brand); font-size: .76rem; font-weight: 600; letter-spacing: .13em; }
+.map-heading h1 { margin: 0; font-size: 1.65rem; line-height: 1.3; font-weight: 650; letter-spacing: -.02em; }
+.map-intro { margin: 16px 0 0; color: var(--map-sub); font-size: .9rem; }
+.map-layout { display: grid; grid-template-columns: 174px minmax(0,1fr); gap: 26px; align-items: start; margin-top: 26px; }
+.map-layout > * { min-width: 0; }
+.map-side { position: sticky; top: 12px; align-self: start; }
+.map-side :is(.route,.view-nav,.syllabus) { display: grid; grid-template-columns: 1fr; gap: 7px; background: transparent; border: 0; padding: 0; margin: 0; box-shadow: none; }
+.map-side .syllabus { border-top: 1px solid var(--map-line); margin-top: 14px; padding-top: 12px; }
+.map-side :is(h2,.map-nav-label) { display: block; font-size: .8rem; font-weight: 500; color: var(--map-sub); margin: 0 10px 5px; }
+.map-side ol { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.map-side :is(.chapter,.lesson-pick,.view-nav a,.route button,.map-shortcuts a) {
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none; text-align: left;
+  padding: 10px 12px; min-height: 44px; color: var(--map-ink); text-decoration: none; font-size: .93rem; font-weight: 500;
+}
+.map-side :is(.view-nav a,.map-shortcuts a) { display: flex; align-items: center; }
+.map-side :is(button,a):hover { background: var(--map-soft); }
+.map-side .map-menu :is(button[aria-pressed=true],button[aria-current=page],a[aria-current=page]) { background: var(--map-active); color: var(--map-brand); font-weight: 600; }
+.map-side .map-shortcuts { display: grid; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--map-line); }
+.map-menu-toggle { display: none; }
+.map-main > :first-child { margin-top: 0; }
+.map-layout :is(article,.overview,.concept-section,.reference,.panel) {
+  border: 1px solid var(--map-line); border-radius: 14px; background: var(--map-panel); padding: 24px; box-shadow: none;
+}
+.map-layout :is(.overview h2,.coverage h2,.lesson h2,#lesson-title,#question) { font-size: 1.35rem; font-weight: 600; line-height: 1.45; }
+.map-layout .queue { padding: 16px; }
+.map-layout .recap-entry { margin: 0 0 14px; }
+.map-layout .recap-entry a { padding: 14px 18px; border-color: var(--map-line); border-radius: 10px; }
+.map-layout #lab { display: block; margin-top: 0; }
+.map-layout [hidden] { display: none !important; }
+.map-layout :is(.primary,.move.primary,.control.primary) { background: var(--map-brand); border-color: var(--map-brand); color: var(--map-on-brand); }
+.map-layout :is(.move,.control,.choice,.option,.chart-switch a,.mixed-link,.concept-pick,.search) { border-radius: 9px; }
+.map-layout :is(.move,.control,.choice,.option,.concept-pick) { min-height: 40px; }
+.map-layout :is(button,a,input,select,summary):focus-visible, .map-menu-toggle:focus-visible { outline: 3px solid var(--map-focus); outline-offset: 3px; }
+.map-layout :is(.map,.request-map,.tour-map,.current,.tour-frame,.prompt,.answer,.explain,.follow) { border-radius: 9px; }
+.map-layout :is(.current,.tour-frame,.prompt,.explain,.follow) { border-left: 3px solid var(--map-brand); }
+.map-layout :is(.node.active,.flow button[aria-current=step]) { box-shadow: none; border-color: var(--map-brand); }
+.map-layout :is(.lesson,.overview,.reader,article) p { line-height: 1.7; }
+.map-layout .chart-track { height: 6px; }
+.map-layout #queue-title:focus { outline: none; }
+@media(max-width:1000px) {
+  .wrap { padding: 25px 22px 20px; }
+  .map-layout { grid-template-columns: 155px minmax(0,1fr); gap: 20px; }
+  .map-layout :is(article,.overview,.concept-section,.reference,.panel) { padding: 18px; }
+}
+@media(max-width:850px) {
+  .map-layout { display: block; margin-top: 20px; }
+  .map-side { position: static; margin-bottom: 16px; }
+  .map-menu-toggle {
+    display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 42px;
+    padding: 8px 12px; color: var(--map-ink); background: var(--map-panel); border: 1px solid var(--map-line); border-radius: 9px; font: inherit;
+  }
+  .map-menu-toggle::after { content: "▾"; }
+  .map-menu-toggle[aria-expanded=true]::after { content: "▴"; }
+  .map-menu-toggle[aria-expanded=false] + .map-menu { display: none; }
+  .map-menu { margin-top: 8px; padding: 10px; background: var(--map-panel); border: 1px solid var(--map-line); border-radius: 12px; }
+  .map-side ol, .map-side .view-nav, .map-side .route:has([data-tier]) { grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); }
+  .map-side .map-nav-label { grid-column: 1/-1; }
+  .map-menu .map-shortcuts { display: flex; flex-wrap: wrap; }
+}
+@media(max-width:520px) {
+  .wrap { padding: 20px 14px 16px; }
+  .map-heading h1 { font-size: 1.38rem; }
+  .map-layout :is(article,.overview,.concept-section,.reference,.panel) { padding: 15px; }
+  .map-layout .recap-entry a { gap: 4px 8px; }
+}
+@media print {
+  .map-side { display: none; }
+  .map-layout { display: block; }
+}
+</style>
+</head>
+<body>
+<div class="desk-homebar"><a href="../index.html#catalog">← 返回书桌</a></div>
+<div class="wrap">
+  <header class="map-heading" aria-labelledby="page-title">
+    <div class="map-heading-line">
+    <div class="map-brand"><span class="map-mark" aria-hidden="true">课</span>
+      <div><div class="map-kicker">学懂基础 / SPRING</div><h1 id="page-title">Spring 从请求到容器</h1></div>
+    </div><span class="map-context">从你的 Java 项目出发</span></div>
+    <p class="map-intro">跟着视频的分层思路，把类放对位置，再看对象如何由容器管理、注入并完成一次调用。</p>
+  </header>
+  <div class="map-layout">
+    <aside class="map-side" aria-label="学习顺序">
+      <button class="map-menu-toggle" type="button" aria-expanded="false" aria-controls="map-menu">学习顺序</button>
+      <div class="map-menu" id="map-menu"><nav class="route" aria-label="Spring 学习顺序">
+      <h2>学习顺序</h2><ol id="chapters"></ol>
+    </nav></div>
+    </aside>
+    <main class="map-main">
+    <article aria-labelledby="lesson-title">
+      <div class="meta"><span id="lesson-number"></span><span class="phase" id="phase"></span></div>
+      <h2 id="lesson-title"></h2><p class="purpose" id="purpose"></p>
+      <div class="mapper-controls" id="mapper-controls" hidden>
+        <p>对照数据访问写法</p>
+        <div class="branches" role="group" aria-label="数据访问写法">
+          <button class="option" id="mode-dao" type="button" data-mode="dao" aria-pressed="false">手写 DAO</button>
+          <button class="option" id="mode-mybatis" type="button" data-mode="mybatis" aria-pressed="false">MyBatis</button>
+          <button class="option" id="mode-plus" type="button" data-mode="plus" aria-pressed="true">MyBatis-Plus · 你的项目</button>
+        </div>
+      </div>
+      <div class="branches" id="branches" aria-label="事务运行结果" hidden>
+        <button class="option" id="success" type="button" aria-pressed="true">订单保存成功</button>
+        <button class="option" id="failure" type="button" aria-pressed="false">保存时抛出异常</button>
+      </div>
+      <section class="map" aria-label="当前步骤的关系图"><div id="diagram"></div></section>
+      <section class="explain" aria-labelledby="step-title">
+        <h3 id="step-title"></h3><p id="explanation"></p>
+      </section>
+      <div class="controls">
+        <span class="meta" id="step-number" role="status"></span>
+        <div class="pager"><button class="move" type="button" id="previous" aria-keyshortcuts="ArrowLeft">← 上一步</button><button class="move primary" type="button" id="next" aria-keyshortcuts="ArrowRight">下一步 →</button></div>
+      </div>
+      <details id="code-details"><summary>对照这一步的代码</summary><pre><code id="code"></code></pre><p id="code-kind"></p></details>
+      <aside class="explain" id="transaction-pitfalls" aria-labelledby="transaction-pitfalls-title" hidden>
+        <h3 id="transaction-pitfalls-title">事务常见陷阱</h3>
+        <ul>
+          <li><strong>同类自调用绕过代理。</strong> 默认代理模式下，<code>this.method()</code> 直接调用目标对象，内层方法的 <code>@Transactional</code> 配置不会被应用。如果外层已经开启事务，内层的数据库操作仍可参与外层事务。需要单独应用内层配置时，可让另一个 Bean 通过代理调用该方法。</li>
+          <li><strong>受检异常需要显式配置回滚规则。</strong> 异常从事务方法抛出时，Spring 默认对 <code>RuntimeException</code> 和 <code>Error</code> 回滚。若要在抛出 <code>IOException</code> 等受检异常时回滚，可按异常类型配置，例如 <code>@Transactional(rollbackFor = IOException.class)</code>。</li>
+        </ul>
+      </aside>
+      <section class="quiz" id="quiz" aria-labelledby="quiz-title" hidden>
+        <h3 id="quiz-title">停一下，自己判断</h3><p id="quiz-question"></p>
+        <div class="choices" id="choices"></div><p class="feedback" id="feedback" role="status"></p>
+        <button class="move primary next-chapter" id="next-chapter" type="button">继续下一节 →</button>
+      </section>
+      <details class="sources"><summary>本节对应的项目与资料</summary><div id="sources"></div></details>
+    </article>
+  </main>
+  </div>
+  <footer>
+    <a href="spring-redis.html">下一步：进入 Spring × Redis 请求实验室 →</a>
+    <p>按所附视频的分层、容器与注入主线组织。具体机制结合 Spring、MyBatis 官方文档和雅鉴源码核对。数据与简化代码均为教学示例。</p>
+  </footer>
+</div>
+<script>
+'use strict';
+const docs = {
+  ioc:['Spring · 容器与 Bean','https://docs.spring.io/spring-framework/reference/core/beans/introduction.html'],
+  mvc:['Spring · 请求分发','https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html'],
+  boot:['Spring Boot · 自动配置','https://docs.spring.io/spring-boot/3.5/reference/using/auto-configuration.html'],
+  app:['Spring Boot · 启动注解','https://docs.spring.io/spring-boot/3.5/reference/using/using-the-springbootapplication-annotation.html'],
+  tx:['Spring · 事务注解','https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html'],
+  video:['所附 Spring Boot 视频','https://www.bilibili.com/video/BV1caeBz1EoF/'],
+  mapper:['MyBatis-Spring · Mapper 注册与注入','https://mybatis.org/spring/mappers.html'],
+  mapping:['MyBatis · SQL 与结果映射','https://mybatis.org/mybatis-3/sqlmap-xml.html'],
+  plus:['MyBatis-Plus · 持久层接口','https://baomidou.com/guides/data-interface/']
+};
+const ya = '雅鉴生活志/src/main/java/com/hmdp/';
+const step = (title,text,active,code,kind='教学简化代码') => ({title,text,active,code,kind});
+const mapperModes = {
+  dao:{
+    name:'ShopDao',
+    subtitle:'手写 SQL 执行和结果组装',
+    steps:[
+      step('DAO 负责数据访问','传统手写 DAO 时，Service 把查询商铺的工作交给 DAO。DAO 负责执行 SQL，再把查询结果组装成 Shop 对象。',[1],
+        'public interface ShopDao {\n    Shop findById(Long id);\n}\n\n// 对应实现类用 JDBC 等方式执行 SQL\n// 再把返回的行组装成 Shop'),
+      step('查询方法返回 Entity 对象','findById 负责查数据，Shop 负责承载查到的数据。查询一行得到一个 Shop，查询多行可以得到 List<Shop>。',[1,3],
+        'Shop shop = shopDao.findById(1L);\nString name = shop.getName();'),
+      step('实际执行代码由 DAO 实现类提供','调用方依赖接口，DAO 实现类承担连接数据访问工具、执行查询与映射结果等工作。Entity 仍保留 id、name 等字段。',[0,1,3],
+        'public class JdbcShopDao implements ShopDao {\n    public Shop findById(Long id) {\n        // 执行 SELECT，再将一行数据映射成 Shop\n    }\n}','职责示意，省略 JDBC 细节与返回实现')
+    ]
+  },
+  mybatis:{
+    name:'ShopMapper',
+    subtitle:'方法对应 SQL，返回 Shop',
+    steps:[
+      step('Mapper 承担数据访问职责','MyBatis 中可以声明 Mapper 接口，用 XML 或注解关联 SQL。Service 调用接口方法，MyBatis 代理执行对应 SQL，并处理参数与结果映射。',[1],
+        'public interface ShopMapper {\n    Shop selectById(Long id);\n}\n\n// XML 或 @Select 关联查询 SQL','MyBatis 教学写法'),
+      step('resultType 指定结果装进哪种对象','例如查询 id、name，用 resultType 指向 Shop。MyBatis 把结果列映射到对象属性，返回给调用方。',[1,3],
+        '<select id="selectById" resultType="com.hmdp.entity.Shop">\n    SELECT id, name FROM tb_shop WHERE id = #{id}\n</select>','XML 教学节选，假设 namespace 已绑定 ShopMapper'),
+      step('接口的执行能力由 Mapper 代理提供','MyBatis-Spring 注册 Mapper 时会创建对应代理，Service 使用这个代理调用 SQL。Shop 类继续承载查询参数或结果数据。',[0,1,3],
+        'Shop shop = shopMapper.selectById(1L);\n// shop.getId()、shop.getName() 访问查询结果','MyBatis 教学调用')
+    ]
+  },
+  plus:{
+    name:'ShopMapper',
+    subtitle:'BaseMapper<Shop> 提供通用 CRUD',
+    steps:[
+      step('你的 ShopMapper 继承 BaseMapper<Shop>','雅鉴用的是 MyBatis-Plus。BaseMapper 提供 selectById、insert 等通用方法，泛型 Shop 表示这些方法操作的实体类型。',[1],
+        'public interface ShopMapper extends BaseMapper<Shop> {\n}','雅鉴 ShopMapper 真实代码节选'),
+      step('Shop 仍然是单独的数据类','Shop 类用 @TableName("tb_shop") 关联表，里面保存 id、name 等字段。Mapper 查询得到的结果可以装进 Shop 对象。',[1,3],
+        '@TableName("tb_shop")\npublic class Shop {\n    private Long id;\n    private String name;\n    // 其他字段和访问方法\n}','根据真实 Shop 类简化，省略 Lombok 和其他字段'),
+      step('getById 来自 ServiceImpl 的通用能力','你的 ShopServiceImpl 继承 ServiceImpl<ShopMapper, Shop>，所以能使用 getById。需要回源时，基类通过 Mapper 的通用查询能力取得 Shop。',[0,1,3],
+        '@Service\npublic class ShopServiceImpl\n    extends ServiceImpl<ShopMapper, Shop>\n    implements IShopService {\n    // 可使用继承的 getById(id)\n}','雅鉴真实继承关系，省略方法体')
+    ]
+  }
+};
+const lessons = [
+  {
+    name:'框架怎么摆',title:'先把 Spring Boot、Spring 和 MVC 放在一起',
+    phase:'整体位置',purpose:'沿视频的入门思路，先看这些框架在一套 Java 应用里分别负责什么。',
+    diagram:'architecture',
+    nodes:[['Spring 容器','管理对象并装配依赖'],['Spring MVC','把请求交给接口方法'],['业务代码','处理商铺、用户和订单']],
+    steps:[
+      step('Spring Boot 帮你把应用启动起来','Spring Boot 根据依赖、配置和已有组件，装配应用需要的基础设施。这个应用里有容器管理的对象、有接收 HTTP 的 MVC，也有你写的业务。',[0,1,2],
+        '@SpringBootApplication\npublic class HmDianPingApplication {\n    public static void main(String[] args) {\n        SpringApplication.run(HmDianPingApplication.class, args);\n    }\n}','真实启动结构节选，其他注解在后文展开'),
+      step('接下来只跟着“查一家商铺”走','同一条业务中，MVC 找到接口方法，Controller 调用 Service，Service 使用数据访问组件查商铺。容器负责把这些需要配合的对象准备好。',[0,1,2],
+        'GET /shop/1\n  → ShopController\n  → ShopServiceImpl\n  → 需要查库时使用 ShopMapper','项目职责示意')
+    ],
+    quiz:['GET /shop/1 已到达应用。谁找到接口方法，谁决定怎样查商铺？',
+      ['Spring 容器按 URL 查找 Bean，Controller 决定查缓存还是查库','Spring MVC 匹配接口，Controller 把查询交给商铺 Service','Spring Boot 在启动时为这个 URL 选定要执行的 SQL'],
+      1,['容器负责装配 Bean。URL 映射由 Spring MVC 处理，商铺查询策略在 Service 中。','MVC 按路径和请求方法找到 Controller。Controller 调用 Service，后者组织缓存与数据库查询。','启动时可以准备好组件和路由。是否查库还取决于这次请求读到的缓存状态。']],
+    sources:[ya+'HmDianPingApplication.java',docs.video,docs.app,docs.boot]
+  },
+  {
+    name:'代码怎么分层',title:'Controller、Service、DAO 和 Entity 各放什么？',
+    phase:'先分职责',purpose:'先沿视频讲的传统分工认识各类代码，再进入 MyBatis 的 Mapper 写法。',
+    diagram:'layers',
+    nodes:[['Controller','接收查询商铺的请求'],['Service','组织业务判断'],['DAO','执行数据库访问'],['MySQL','保存商铺记录']],
+    steps:[
+      step('先分清接请求和做业务','Controller 负责接收 HTTP 参数和返回响应，Service 组织查询、校验等业务步骤。例如商铺查询是否走缓存，就是 Service 一侧要安排的事。',[0,1],
+        '@GetMapping("/{id}")\npublic Result queryShopById(@PathVariable("id") Long id) {\n    return shopService.queryById(id);\n}','ShopController 真实方法节选，类路径映射为 /shop'),
+      step('DAO 是数据访问职责','DAO 负责跟数据库交互，可以提供 findById 等方法。Service 通过它取得业务需要的数据。下一节看 MyBatis 怎样用 Mapper 承担这部分工作。',[2,3],
+        'public interface ShopDao {\n    Shop findById(Long id);\n}','传统 DAO 教学写法，方便与 Mapper 对照'),
+      step('Entity 是装数据的对象','Shop 表示一条商铺数据，属性有 id、name 等。DAO 或 Mapper 可以接收或返回这样的对象，Service 和 Controller 也可以使用它。',[4],
+        'public class Shop {\n    private Long id;\n    private String name;\n    // 其他字段和访问方法\n}','Entity 教学简化代码')
+    ],
+    quiz:['网页和另一条业务入口都能提交预约。“只能订未来 30 天”这条规则放在哪里，两边都能用到？',
+      ['放在两个入口共同调用的预约 Service 中','放在网页 Controller 的参数校验中','放在 Mapper 的日期查询条件中'],
+      0,['两个入口都经过预约 Service，因而能执行同一条业务判断。','Controller 校验能挡住从这个接口进入的请求。另一条入口也需要经过同一项业务校验。','查询条件负责筛选数据。提交预约时仍需要判断日期并向调用方说明结果。']],
+    sources:[ya+'controller/ShopController.java',ya+'entity/Shop.java',docs.video,docs.mapping]
+  },
+  {
+    name:'DAO 换成 Mapper',title:'用了 MyBatis 后，Mapper 和 Entity 怎么配合？',
+    phase:'数据访问写法',purpose:'上方切换三种写法，观察方法由谁执行、数据由什么对象承载。默认显示你的雅鉴写法。',
+    diagram:'mapper',nodes:[],
+    steps:mapperModes.plus.steps,
+    quiz:['ShopMapper 继承 BaseMapper<Shop> 后，selectById(1L) 查到一行时，商铺字段放在哪里？',
+      ['放在每次请求新建的 ShopMapper 实现对象里','放在注入到 Controller 的 ShopServiceImpl 对象里','放在这次查询返回的 Shop 实体里'],
+      2,['Mapper 代理负责执行映射方法。查询得到的 id、name 等字段会装进结果对象。','Service 是复用的业务组件，多次查询可以返回不同商铺的实体。','泛型 Shop 指定通用方法对应的实体类型。Mapper 执行查询，返回的 Shop 承载这一行的字段。']],
+    sources:[ya+'mapper/ShopMapper.java',ya+'entity/Shop.java',ya+'service/impl/ShopServiceImpl.java',docs.mapper,docs.mapping,docs.plus]
+  },
+  {
+    name:'容器怎么管对象',title:'视频里的“存对象的 Map”，怎么对应到项目？',
+    phase:'IoC · 对象管理',purpose:'把 Map 当作容器的入门类比，观察项目中的组件怎样交给 Spring 管理。',
+    diagram:'container',
+    nodes:[['Controller Bean','ShopController 对象'],['Service Bean','ShopServiceImpl 对象'],['Mapper Bean','实现 ShopMapper 的代理对象']],
+    steps:[
+      step('注解让扫描器识别组件','视频用 @Component 举例。你的 Controller 使用 @RestController，Service 使用 @Service，它们也可以通过 Spring 组件扫描被发现并注册。',[0,1],
+        '@RestController\n@RequestMapping("/shop")\npublic class ShopController { /* 接口方法 */ }\n\n@Service\npublic class ShopServiceImpl { /* 业务方法 */ }','根据实际类注解简化，省略继承和成员'),
+      step('Mapper 通过自己的扫描方式注册','雅鉴启动类上的 @MapperScan 指定扫描 com.hmdp.mapper。MyBatis-Spring 为这些接口注册 Mapper 代理，交给 Spring 管理，其他组件就能注入它。',[2],
+        '@MapperScan("com.hmdp.mapper")\n@SpringBootApplication\npublic class HmDianPingApplication { /* main */ }','真实启动类注解节选'),
+      step('被容器管理的对象叫 Bean','图里的三个组件对象都由容器管理。查询时创建或映射出来的 Shop 对象负责装一条商铺数据。IoC 描述由容器负责管理、装配组件对象的方式。',[0,1,2],
+        '容器管理的组件\n  shopController → Controller 对象\n  shopServiceImpl → Service 对象\n  shopMapper → Mapper 代理\n\n查询得到的数据\n  Shop(id=1, name="演示商铺")','Map 风格的教学类比，数据值为演示值')
+    ],
+    quiz:['项目里只有 ShopMapper 接口，容器注入给 Service 的是什么？',
+      ['ServiceImpl 基类为每个商铺实体创建的 Mapper','MyBatis-Spring 根据 Mapper 扫描注册的代理对象','调用第一次查询时从数据库反射生成的接口实现'],
+      1,['ServiceImpl 可以使用通用 Mapper，但容器里可注入的 Mapper 来自 Mapper 扫描注册。','@MapperScan 找到接口，MyBatis-Spring 注册相应的代理。调用代理方法时才执行映射操作。','Mapper 的注册源于应用配置和接口扫描，查询结果是在执行方法后才取得的。']],
+    sources:[ya+'HmDianPingApplication.java',ya+'controller/ShopController.java',docs.ioc,docs.mapper]
+  },
+  {
+    name:'依赖怎么注入',title:'Controller 怎么拿到 Service，Service 怎么拿到 Mapper？',
+    phase:'DI · 依赖装配',purpose:'把容器中的对象接起来。注入完成后，就可以调用它们的方法。',
+    nodes:[['Controller','需要 IShopService'],['Service','需要 ShopMapper'],['Mapper 代理','提供数据访问方法']],
+    steps:[
+      step('Controller 声明自己需要 Service','视频用 @Autowired 展示注入。雅鉴的 ShopController 使用 @Resource，在成员变量上声明需要 IShopService，由容器提供对应服务对象。',[0,1],
+        '@Resource\npublic IShopService shopService;','ShopController 真实成员变量节选'),
+      step('Service 所需的 Mapper 也由框架装配','普通 Service 可以显式声明 Mapper 依赖。雅鉴使用 MyBatis-Plus 的 ServiceImpl 基类，其通用能力使用相应 Mapper，ShopServiceImpl 的类型参数指定了 ShopMapper 和 Shop。',[1,2],
+        'public class ShopServiceImpl\n    extends ServiceImpl<ShopMapper, Shop>\n    implements IShopService {\n    // 继承的查询能力使用相应 Mapper\n}','真实继承关系与教学说明'),
+      step('注入得到对象，调用执行方法','当 shopService 已被注入，Controller 里的 shopService.queryById(id) 就是一次普通 Java 方法调用。DI 把对象之间的依赖接好，业务由方法里的代码继续执行。',[0,1,2],
+        'return shopService.queryById(id);\n\n// 构造器注入也可以表达“我需要什么”\npublic DemoController(IShopService shopService) {\n    this.shopService = shopService;\n}','第一行来自真实 Controller，构造器为另一种教学写法')
+    ],
+    quiz:['在默认单例配置下，两个请求同时查不同商铺，它们会共享什么？',
+      ['同一个 Controller 和 Service；两次调用各自传入商铺 ID','同一份请求参数；每次请求单独创建一个 Service','两个 Controller 实例；每个实例保存一个商铺 ID'],
+      0,['两个请求会调用已装配好的组件。商铺 ID 作为各自这次方法调用的参数传递。','请求参数属于各自的请求；默认单例 Service 会被重复使用。','默认配置下 Controller 也是单例。把请求专属的 ID 存入它的可变字段会让并发请求互相影响。']],
+    sources:[ya+'controller/ShopController.java',ya+'service/impl/ShopServiceImpl.java',docs.ioc,docs.mapper]
+  },
+  {
+    name:'串起一次调用',title:'现在跟着 GET /shop/1 把整条线走完',
+    phase:'运行时调用',purpose:'本次观察需要回源且获得重建锁的一次查询。数据库中的商铺确实存在。',
+    diagram:'request',
+    nodes:[['MVC → Controller','匹配 GET /shop/1'],['Service / CacheClient','判断缓存并安排回源'],['Mapper → MySQL','执行本次查询'],['HTTP 响应','返回商铺信息的 JSON']],
+    steps:[
+      step('MVC 把请求交给 Controller','路径 /shop 和方法上的 /{id} 组合匹配 /shop/1，路径参数 1 被传入 Java 方法。Controller 使用之前注入的服务对象。',[0],
+        '@RequestMapping("/shop")\npublic class ShopController {\n    @GetMapping("/{id}")\n    public Result queryShopById(@PathVariable("id") Long id) {\n        return shopService.queryById(id);\n    }\n}','真实映射与方法节选，省略类上的其他注解'),
+      step('Service 组织查询过程','queryById 把查询交给 CacheClient，传入 this::getById 作为回源方法。缓存有效时可以直接返回，本次教学前提是需要继续查库。',[1],
+        'Shop shop = cacheClient.queryWithLogicalExpire(\n    CACHE_SHOP_KEY, id, Shop.class,\n    this::getById, 20L, TimeUnit.SECONDS);','ShopServiceImpl.queryById 真实代码节选'),
+      step('Mapper 查数据，Entity 装结果','需要回源时 getById 通过 MyBatis-Plus 的 Mapper 能力查询数据库，将结果映射成 Shop。图里用演示行说明字段如何对应。',[2,4],
+        'getById(1L)\n  → 基类使用 ShopMapper 的查询能力\n  → MySQL 查询 tb_shop\n  → 返回 Shop 对象','职责摘要，图中数据值为教学示例'),
+      step('结果经过业务和接口返回给浏览器','Service 返回查询结果，Controller 返回 Result。MVC 的消息转换机制把这个 REST 接口的返回对象写成 JSON，交给 Web 服务器发回浏览器。',[3],
+        'Service 返回商铺结果\n  → Controller 返回 Result\n  → MVC 消息转换\n  → HTTP JSON 响应','返回流程示意')
+    ],
+    quiz:['再次访问 GET /shop/1，Redis 中的商铺缓存仍然有效。这次请求会走到哪里？',
+      ['Controller → Service → Mapper → MySQL，再核对缓存','由 Spring MVC 直接从 Redis 返回，跳过 Controller','Controller → Service → CacheClient，读到有效值后返回'],
+      2,['本例在缓存缺失等需要回源的情况下才执行数据库查询。有效缓存已经能提供结果。','本项目由 Service 调用 CacheClient。路由仍然先把请求交给 Controller。','Controller 和 Service 仍然参与调用；CacheClient 读到有效缓存，这次就用不到查询 MySQL 的回调。']],
+    sources:[ya+'controller/ShopController.java',ya+'service/impl/ShopServiceImpl.java',ya+'utils/CacheClient.java',docs.mvc,docs.plus]
+  },
+  {
+    name:'加练·事务',title:'学完主线，再看 @Transactional 怎样生效',
+    phase:'调用经过代理',purpose:'借用雅鉴的订单 Service，看 Spring 在业务方法调用前后做什么。',
+    diagram:'transaction',
+    nodes:[['消费者','调用注入的订单 Service'],['事务代理','为方法调用管理数据库事务'],['订单方法','扣库存并保存订单'],['事务结束','根据执行结果提交或回滚']],
+    steps:[
+      step('调用先经过 Spring 代理','雅鉴消费者调用另一个 Bean 的事务方法。默认代理模式下，Spring 可以在这个调用入口加入事务处理逻辑。这是 AOP 在这里的一个用途。',[0,1],
+        '// OrderConsumer 中调用注入的 orders\norders.createVoucherOrder(order);','真实消费者调用节选'),
+      step('数据库变更先留在这笔事务里','订单方法在同一个 MySQL 事务里条件扣减库存，再插入订单。教学例子从 1 份库存、0 条订单开始，这一步观察事务内的待提交变化。',[2],
+        '@Transactional\npublic void createVoucherOrder(VoucherOrder order) {\n    // 条件扣库存，要求 stock > 0\n    // 保存订单，失败时抛出异常\n}','根据实际方法简化，省略校验与去重'),
+      step('正常提交，异常按规则回滚','正常返回时提交库存与订单。若保存时抛出运行时异常并离开方法，当前规则下事务回滚，数据库扣减也撤回。你可以切换上面的结果，对比最终状态。',[3],
+        '正常返回 → COMMIT\n运行时异常向外抛出 → ROLLBACK','基于当前方法的事务规则示意')
+    ],
+    quiz:['Redis 已预扣一份库存。消费端扣减 MySQL 库存后，插入订单抛出运行时异常并触发回滚。此时哪组结果正确？',
+      ['MySQL 库存和 Redis 库存都自动恢复','MySQL 扣减回滚，订单未写入，Redis 仍保留预扣','MySQL 扣减已生效，只有失败的插入语句被撤销'],
+      1,['Redis 预扣发生在更早的阶段。数据库事务回滚后，Redis 的状态仍需单独核对。','MySQL 扣库存和写订单在同一笔事务中；此前 Redis 脚本执行的预扣有独立边界。','这里的异常使整笔 MySQL 事务回滚，之前在同一事务中的库存扣减也一起撤回。']],
+    sources:[ya+'messaging/OrderConsumer.java',ya+'service/impl/VoucherOrderServiceImpl.java',docs.tx]
+  }
+];
+const get = id => document.getElementById(id);
+const state = {lesson:0, step:0, answer:null, failure:false, mode:'plus'};
+function element(tag,text,className) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+function button(text,action,className='move') {
+  const item = element('button',text,className);
+  item.type = 'button';
+  item.addEventListener('click',action);
+  return item;
+}
+function selectLesson(index) {
+  Object.assign(state,{lesson:index,step:0,answer:null,failure:false});
+  get('code-details').open = false;
+  render();
+}
+function selectStep(index) {
+  state.step = index;
+  get('code-details').open = false;
+  render();
+}
+function renderNodes(nodes,active,container) {
+  container.replaceChildren(...nodes.map(([name,job],index)=>{
+    const item = element(container.tagName==='OL'?'li':'div',undefined,active.includes(index)?'node active':'node');
+    if (container.tagName==='OL') item.dataset.order = index+1;
+    item.append(element('strong',name),element('span',job));
+    if (active.includes(index)) item.append(element('span','本步关注','here'));
+    return item;
+  }));
+}
+function currentSteps(lesson) {
+  return lesson.diagram==='mapper' ? mapperModes[state.mode].steps : lesson.steps;
+}
+function entityDiagram(active,showRow) {
+  const entity=element('div',undefined,active?'entity active':'entity');
+  entity.append(element('strong','Entity · Shop'),element('p','承载商铺数据，可以作为参数或结果在各层传递。'));
+  if (active) entity.append(element('p','本步关注'));
+  if (showRow) {
+    const table=element('table',undefined,'example-table');
+    table.setAttribute('aria-label','数据库行与 Shop 属性映射的教学示例');
+    table.append(element('caption','MySQL 行 → Shop 属性 · 演示数据'));
+    const head=element('thead');
+    const labels=element('tr');
+    labels.append(element('th','id'),element('th','name'));
+    head.append(labels);
+    const body=element('tbody');
+    const row=element('tr');
+    row.append(element('td','1'),element('td','演示商铺'));
+    body.append(row);
+    table.append(head,body);
+    entity.append(table,element('code','Shop { id = 1, name = "演示商铺" }'));
+  } else {
+    entity.append(element('code','Shop { id, name, typeId, ... }'));
+  }
+  return entity;
+}
+function renderDiagram(lesson,current) {
+  const diagram = get('diagram');
+  diagram.replaceChildren();
+  if (lesson.diagram==='architecture' || lesson.diagram==='container') {
+    const scope = element('div',undefined,'app-scope');
+    const container=lesson.diagram==='container';
+    scope.append(element('p',container?'Spring 容器 · 管理组件对象':'Spring Boot 应用 · 正在运行的 Java 程序','scope-label'));
+    const members = element('div',undefined,'members');
+    renderNodes(lesson.nodes,current.active,members);
+    scope.append(members);
+    diagram.append(scope);
+    if (container) {
+      const beans=element('div',undefined,'bean-list');
+      ['shopController → Controller 对象','shopServiceImpl → Service 对象','shopMapper → Mapper 代理'].forEach(label=>beans.append(element('div',label,'bean-row')));
+      diagram.append(beans,element('p','这里借用视频的 Map 画法表示“找到并使用组件对象”。','map-note'));
+    }
+    return;
+  }
+  let nodes = lesson.nodes;
+  if (lesson.diagram==='mapper') {
+    const mode=mapperModes[state.mode];
+    nodes=[['Service','调用数据访问方法'],[mode.name,mode.subtitle],['MySQL','执行对应查询']];
+  }
+  const track = element('ol',undefined,'track');
+  track.style.setProperty('--count',nodes.length);
+  renderNodes(nodes,current.active,track);
+  diagram.append(track);
+  if (lesson.diagram==='layers' || lesson.diagram==='request') {
+    diagram.append(entityDiagram(current.active.includes(4),lesson.diagram==='request'));
+  }
+  if (lesson.diagram==='mapper') diagram.append(entityDiagram(current.active.includes(3),true));
+  if (lesson.diagram==='transaction') {
+    const values = state.step===0 ? ['1','0 条','未进入']
+      : state.step===1 ? ['0（事务内）','等待写入','执行中']
+      : state.failure ? ['1','0 条','已回滚'] : ['0','1 条','已提交'];
+    const snapshot = element('dl',undefined,'snapshot');
+    ['MySQL 库存','订单记录','事务状态'].forEach((name,index)=>{
+      const item=element('div');
+      item.append(element('dt',name),element('dd',values[index]));
+      snapshot.append(item);
+    });
+    diagram.append(snapshot,element('p','状态数值用于演示一笔订单的 MySQL 事务。','map-note'));
+  }
+}
+function renderQuiz(lesson) {
+  const [question,options,answer,explanations] = lesson.quiz;
+  get('quiz-question').textContent = question;
+  const focused = document.activeElement?.id;
+  get('choices').replaceChildren(...options.map((text,index)=>{
+    const option = button(text,()=>{
+      state.answer=index;
+      renderQuiz(lesson);
+    },'option');
+    option.id='choice-'+index;
+    option.setAttribute('aria-pressed',String(state.answer===index));
+    return option;
+  }));
+  get('feedback').textContent = state.answer===null ? '' : (state.answer===answer?'判断正确。':'再对照一下。')+explanations[state.answer];
+  if (focused?.startsWith('choice-')) get(focused)?.focus({preventScroll:true});
+}
+function render() {
+  const focused = document.activeElement?.id;
+  const lesson = lessons[state.lesson];
+  const steps = currentSteps(lesson);
+  const current = steps[state.step];
+  get('chapters').replaceChildren(...lessons.map((item,index)=>{
+    const control=button(undefined,()=>selectLesson(index),'chapter');
+    control.id='chapter-'+index;
+    if (state.lesson===index) control.setAttribute('aria-current','page');
+    control.append(element('strong',String(index+1).padStart(2,'0')),element('span',item.name));
+    const li=element('li');
+    li.append(control);
+    return li;
+  }));
+  get('lesson-number').textContent='第 '+(state.lesson+1)+' / '+lessons.length+' 节';
+  get('phase').textContent=lesson.phase;
+  get('lesson-title').textContent=lesson.title;
+  get('purpose').textContent=lesson.purpose;
+  get('step-title').textContent=current.title;
+  get('explanation').textContent=current.text;
+  get('step-number').textContent='第 '+(state.step+1)+' / '+steps.length+' 步';
+  get('code').textContent=current.code;
+  get('code-kind').textContent=current.kind;
+  get('previous').disabled=state.step===0;
+  get('next').disabled=state.step===steps.length-1;
+  get('mapper-controls').hidden=lesson.diagram!=='mapper';
+  document.querySelectorAll('[data-mode]').forEach(control=>{
+    control.setAttribute('aria-pressed',String(control.dataset.mode===state.mode));
+  });
+  get('branches').hidden=lesson.diagram!=='transaction';
+  get('transaction-pitfalls').hidden=get('branches').hidden;
+  get('success').setAttribute('aria-pressed',String(!state.failure));
+  get('failure').setAttribute('aria-pressed',String(state.failure));
+  renderDiagram(lesson,current);
+  get('quiz').hidden=state.step!==steps.length-1;
+  renderQuiz(lesson);
+  const isLast=state.lesson===lessons.length-1;
+  get('next-chapter').textContent=isLast?'回到第一节 ↺':'继续下一节 →';
+  get('sources').replaceChildren(...lesson.sources.map(source=>{
+    if (typeof source==='string') return element('p',source);
+    const link=element('a',source[0]);
+    link.href=source[1];
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    const p=element('p');
+    p.append(link);
+    return p;
+  }));
+  if (focused?.startsWith('chapter-')) get(focused)?.focus({preventScroll:true});
+  window.DeskProgress?.remember(
+    {lesson:state.lesson, step:state.step, mode:state.mode, failure:state.failure},
+    lesson.name+' · 第 '+(state.step+1)+' 步 · '+current.title
+  );
+}
+get('previous').addEventListener('click',()=>selectStep(state.step-1));
+get('next').addEventListener('click',()=>selectStep(state.step+1));
+window.DeskProgress?.bindArrowNavigation(direction => get(direction < 0 ? 'previous' : 'next'));
+get('next-chapter').addEventListener('click',()=>selectLesson((state.lesson+1)%lessons.length));
+get('success').addEventListener('click',()=>{state.failure=false;render();});
+get('failure').addEventListener('click',()=>{state.failure=true;render();});
+document.querySelectorAll('[data-mode]').forEach(control=>{
+  control.addEventListener('click',()=>{
+    state.mode=control.dataset.mode;
+    state.answer=null;
+    render();
+  });
+});
+if (window.DeskProgress) {
+  const {initial:saved,index} = window.DeskProgress;
+  state.lesson = index(saved.lesson,lessons);
+  if (Object.hasOwn(mapperModes,saved.mode)) state.mode = saved.mode;
+  state.failure = saved.failure === true;
+  state.step = index(saved.step,currentSteps(lessons[state.lesson]));
+}
+render();
+if (new URLSearchParams(location.search).get('resume') === '1') {
+  requestAnimationFrame(() => get('step-title').scrollIntoView({block:'center'}));
+}
+</script>
+<script>
+const menuToggle = document.querySelector('.map-menu-toggle');
+const mapMenu = document.getElementById('map-menu');
+menuToggle.addEventListener('click', () => {
+  menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') !== 'true'));
+});
+mapMenu.addEventListener('click', event => {
+  if (!event.target.closest('a,button') || !menuToggle.offsetWidth) return;
+  menuToggle.setAttribute('aria-expanded', 'false');
+  if (mapMenu.contains(document.activeElement) || document.activeElement === document.body) menuToggle.focus({preventScroll:true});
+});
+</script>
+</body>
+</html>

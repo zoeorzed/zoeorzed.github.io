@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="zh-CN" data-desk-page="interview-map">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Java 面试考点地图 · 项目优先</title>
+<style>
+  :root{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:var(--map-ink);background:var(--map-bg);--ink:var(--map-ink);--muted:var(--map-sub);--line:var(--map-line);--green:var(--map-brand);--mint:var(--map-active);--paper:var(--map-panel);--navy:#182e31}
+  *{box-sizing:border-box} body{margin:0} h1,h2,h3,p,ul,ol,dl,dd{margin:0} a{color:var(--green);text-underline-offset:.2em} button,input{font:inherit;color:inherit} button{cursor:pointer} [hidden]{display:none!important}
+  :focus-visible{outline:3px solid var(--map-focus);outline-offset:3px}
+  .wrap{width:min(1190px,calc(100% - 36px));margin:0 auto;padding-bottom:28px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;color:var(--muted);font-size:.82rem}
+  header strong{color:var(--ink);font-size:.95rem}
+  .hero{padding:clamp(20px,4vw,42px);border-radius:18px;background:radial-gradient(ellipse at 95% 0%,#265747,transparent 70%),var(--navy);color:var(--map-panel)}
+  .eyebrow{color:#b2ead3;font-size:.76rem;font-weight:750;letter-spacing:.09em}
+  h1{font-size:clamp(1.8rem,5vw,3.45rem);line-height:1.15;margin:7px 0 10px;letter-spacing:-.045em}
+  .hero p:last-child{color:#d2e9de;max-width:48ch;font-size:.93rem}
+  .route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 19px}
+  .route button,.pill,.control{border:1px solid var(--line);border-radius:8px;background:var(--map-panel)}
+  .route button{padding:10px 12px;text-align:left;min-width:0}
+  .route button[aria-pressed=true],.pill[aria-pressed=true]{background:var(--mint);border-color:var(--map-line);color:var(--map-brand)}
+  .route strong,.route span{display:block}.route span{font-size:.76rem;color:var(--muted)}
+  .workspace{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);align-items:start;gap:15px}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;min-width:0}
+  .queue{padding:14px}.queue h2{font-size:1rem}
+  .search{display:block;width:100%;padding:8px 9px;border:1px solid var(--map-line);border-radius:7px;margin:8px 0;color:var(--ink);background:var(--map-panel)}
+  .tags,.flags,.links,.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .pill{font-size:.76rem;padding:4px 8px}
+  .filter-group{min-width:0;margin:12px 0 0;padding:0;border:0}
+  .filter-group legend{font-size:.86rem;font-weight:700;margin-bottom:5px;padding:0}
+  .pill:disabled{color:var(--map-sub);background:var(--map-soft);cursor:default}
+  .topic-count{margin-left:.35em;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .progress{color:var(--muted);font-size:.78rem;margin:9px 0 4px}
+  .items{list-style:none;padding:1px 3px 3px 2px;max-height:570px;overflow:auto;scrollbar-width:thin}
+  .item{display:grid;grid-template-columns:2rem 1fr;align-items:start;gap:5px;text-align:left;width:100%;min-width:0;padding:8px;border:1px solid transparent;border-radius:8px;background:var(--map-panel)}
+  .item:hover{background:var(--map-soft)}.item[aria-current=true]{background:var(--mint);border-color:var(--map-line)}
+  .item strong{font-size:.86rem;display:block;line-height:1.5}.item small{display:block;color:var(--muted);font-size:.71rem;margin-top:2px}
+  .index{color:var(--green);font-size:.77rem;font-weight:750;font-variant-numeric:tabular-nums}
+  .reader{padding:clamp(14px,3vw,27px);scroll-margin-top:12px}
+  .flag{font-size:.75rem;border-radius:5px;padding:2px 7px;background:var(--mint);color:var(--map-brand);font-weight:700}
+  .flag.topic{background:var(--map-soft);color:var(--map-sub)}.flag.later{background:var(--map-warn-bg);color:var(--map-warn)}
+  .reader h2{font-size:clamp(1.25rem,3vw,1.95rem);line-height:1.35;margin:8px 0 10px;letter-spacing:-.025em}
+  .flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:9px 0 14px}
+  .flow li{position:relative;background:var(--map-soft);border:1px solid var(--line);border-radius:7px;padding:8px;text-align:center;font-size:.78rem;overflow-wrap:anywhere}
+  .flow li:not(:last-child)::after{content:"›";position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--green);font-weight:800}
+  .prompt{border-left:3px solid var(--map-brand);padding:7px 10px;background:var(--map-soft);border-radius:5px;font-size:.91rem}
+  .hints,.sources{margin-top:10px}.hints summary,.sources summary{cursor:pointer;color:var(--green);font-weight:650;width:fit-content}
+  .answer pre{padding:12px;background:var(--map-soft);border-radius:7px;overflow:auto;font-size:.86rem}
+  .controls{margin:13px 0}.control{padding:7px 11px;font-size:.84rem;font-weight:650}
+  .control.primary{background:var(--green);color:var(--map-panel);border-color:var(--green)}
+  .control[aria-pressed=true]{background:var(--mint);border-color:var(--map-line)}
+  .control:disabled{cursor:default;opacity:.42}
+  .answer{padding:11px 13px;background:var(--map-soft);border:1px solid var(--line);border-radius:8px}
+  .answer h3{font-size:.87rem;color:var(--map-brand);margin-bottom:3px}
+  .answer p{font-size:.89rem;overflow-wrap:anywhere}.answer h3:not(:first-child){margin-top:10px}
+  .answer-lead{font-weight:650}
+  .answer-points{margin:5px 0 0;padding-inline-start:1.35em;font-size:.89rem;overflow-wrap:anywhere}
+  .answer-points li+li{margin-top:3px}
+  .answer-points li::marker,.answer-points strong{color:var(--map-brand)}
+  .follow{margin:12px 0;padding:10px 12px;border-left:3px solid var(--map-line);border-radius:5px;background:var(--map-soft)}
+  .follow details{margin-top:8px}
+  .follow summary{cursor:pointer;width:fit-content;font-size:.84rem;font-weight:700;color:var(--green)}
+  .follow details[open] p{margin-top:6px}
+  .position{color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
+  .sources{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:.78rem;color:var(--muted)}
+  .sources p{overflow-wrap:anywhere}.sources a{margin-right:5px}.links{margin-top:5px}
+  footer{margin-top:18px;color:var(--muted);font-size:.78rem}
+  .recap-entry{margin:14px 0}
+  .recap-entry a{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;padding:11px 14px;border:1px solid var(--map-line);border-radius:10px;background:var(--mint);text-decoration:none}
+  .recap-entry a:hover{text-decoration:underline}
+  .recap-entry span:nth-of-type(1){font-size:.84rem;color:var(--muted)}
+  @media(max-width:550px){.recap-entry a{grid-template-columns:1fr auto}.recap-entry span:nth-of-type(1){grid-row:2}.recap-entry span:last-child{grid-column:2;grid-row:1}}
+  .coverage{margin:16px 0;padding:clamp(15px,3vw,28px);scroll-margin-top:12px}
+  .coverage-head,.chart-options,.chart-switch,.chart-foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .coverage-head,.chart-options,.chart-foot{justify-content:space-between}
+  .coverage h2{font-size:1.35rem}.coverage-head>a,.chart-scale,.chart-foot p{color:var(--muted);font-size:.8rem}
+  .chart-options{margin:12px 0}.chart-switch a,.mixed-link{padding:5px 11px;border-radius:7px;border:1px solid var(--line);text-decoration:none;font-size:.85rem}
+  .chart-switch a[aria-current=true]{background:var(--mint);border-color:var(--map-line);font-weight:700}
+  .chart-grid{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+  .chart-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:5px 10px;color:var(--ink);padding:8px 6px;border-radius:5px;text-decoration:none}
+  .chart-entry:hover,.chart-entry[aria-current=true]{background:var(--map-soft)}.chart-entry strong{font-size:.94rem}
+  .chart-entry b{color:var(--green);font-variant-numeric:tabular-nums}.chart-track{grid-column:1/-1;background:var(--map-soft);height:6px;border-radius:8px;overflow:hidden}
+  .chart-bar{display:block;height:100%;background:var(--map-brand)}.chart-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .mixed-link{white-space:nowrap;font-weight:650}.deck-tools{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;margin:5px 0}
+  @media(max-width:650px){.chart-grid{grid-template-columns:1fr}.chart-entry{padding:6px 3px}.chart-options{align-items:flex-start}.chart-switch a{padding:5px 8px}}
+  @media(max-width:730px){.workspace{grid-template-columns:1fr}.items{max-height:205px}.route button{padding:8px}.route span{font-size:.7rem}.wrap{width:calc(100% - 26px)}}
+  @media(max-width:550px){.route{grid-template-columns:1fr 1fr;gap:6px}}
+</style>
+<style>
+.desk-homebar { position:relative; box-sizing:border-box; height:38px; margin:0;
+  display:flex; align-items:center; padding:0 clamp(12px,3vw,40px);
+  background:var(--map-panel); color:var(--map-brand); border-bottom:1px solid var(--map-line);
+  font: 600 13px/1.2 "Microsoft YaHei",system-ui,sans-serif; }
+.desk-homebar a { display:inline-flex; align-items:center; min-height:36px;
+  padding:0 4px; color:inherit; text-decoration:none; }
+.desk-homebar a:hover { text-decoration:underline; text-underline-offset:3px; }
+.desk-homebar a:focus-visible { outline:2px solid var(--map-focus); outline-offset:-2px; }
+@media print { .desk-homebar { display:none; } }
+</style>
+<script src="../desk-progress.js"></script>
+<style id="learning-map-theme">
+/* Shared visual conventions from the project learning map. */
+:root {
+  color-scheme: light dark;
+  --map-bg: #f6f7f8; --map-panel: #fff; --map-ink: #182e35; --map-sub: #50636a;
+  --map-line: #d8e1e3; --map-soft: #edf2f3; --map-active: #e1efec;
+  --map-brand: #116b69; --map-on-brand: #fff; --map-focus: #197a90;
+  --map-warn: #855113; --map-warn-bg: #fff3df;
+  --map-violet: #573f85; --map-violet-bg: #efecf7; --map-blue: #284c87; --map-blue-bg: #e9effb;
+  font: 16px/1.7 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: var(--map-bg); color: var(--map-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --map-bg: #101a1e; --map-panel: #17262b; --map-ink: #e4edef; --map-sub: #a5b8bf;
+    --map-line: #364b53; --map-soft: #20333a; --map-active: #26423f;
+    --map-brand: #9cd9d0; --map-on-brand: #102d2b; --map-focus: #a4dce7;
+    --map-warn: #f2c78b; --map-warn-bg: #3c3021;
+    --map-violet: #d6c6fd; --map-violet-bg: #342d45; --map-blue: #b6d5ff; --map-blue-bg: #22344b;
+  }
+  .desk-homebar { background: var(--map-panel); border-bottom-color: var(--map-line); color: var(--map-brand); }
+  .desk-homebar a:focus-visible { outline-color: var(--map-focus); }
+}
+body { background: var(--map-bg); color: var(--map-ink); }
+.wrap { width: 100%; max-width: 1640px; margin: auto; padding: 32px 30px 22px; }
+.map-heading { display: block; padding: 0; color: inherit; }
+.map-heading-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
+.map-context { color: var(--map-sub); font-size: .82rem; }
+.map-brand { display: flex; align-items: center; gap: 14px; }
+.map-mark {
+  display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 13px 13px 13px 3px;
+  background: var(--map-brand); color: var(--map-on-brand); font-size: 1rem; font-weight: 650;
+}
+.map-kicker { color: var(--map-brand); font-size: .76rem; font-weight: 600; letter-spacing: .13em; }
+.map-heading h1 { margin: 0; font-size: 1.65rem; line-height: 1.3; font-weight: 650; letter-spacing: -.02em; }
+.map-intro { margin: 16px 0 0; color: var(--map-sub); font-size: .9rem; }
+.map-layout { display: grid; grid-template-columns: 174px minmax(0,1fr); gap: 26px; align-items: start; margin-top: 26px; }
+.map-layout > * { min-width: 0; }
+.map-side { position: sticky; top: 12px; align-self: start; }
+.map-side :is(.route,.view-nav,.syllabus) { display: grid; grid-template-columns: 1fr; gap: 7px; background: transparent; border: 0; padding: 0; margin: 0; box-shadow: none; }
+.map-side .syllabus { border-top: 1px solid var(--map-line); margin-top: 14px; padding-top: 12px; }
+.map-side :is(h2,.map-nav-label) { display: block; font-size: .8rem; font-weight: 500; color: var(--map-sub); margin: 0 10px 5px; }
+.map-side ol { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.map-side :is(.chapter,.lesson-pick,.view-nav a,.route button,.map-shortcuts a) {
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none; text-align: left;
+  padding: 10px 12px; min-height: 44px; color: var(--map-ink); text-decoration: none; font-size: .93rem; font-weight: 500;
+}
+.map-side :is(.view-nav a,.map-shortcuts a) { display: flex; align-items: center; }
+.map-side :is(button,a):hover { background: var(--map-soft); }
+.map-side .map-menu :is(button[aria-pressed=true],button[aria-current=page],a[aria-current=page]) { background: var(--map-active); color: var(--map-brand); font-weight: 600; }
+.map-side .map-shortcuts { display: grid; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--map-line); }
+.map-menu-toggle { display: none; }
+.map-main > :first-child { margin-top: 0; }
+.map-layout :is(article,.overview,.concept-section,.reference,.panel) {
+  border: 1px solid var(--map-line); border-radius: 14px; background: var(--map-panel); padding: 24px; box-shadow: none;
+}
+.map-layout :is(.overview h2,.coverage h2,.lesson h2,#lesson-title,#question) { font-size: 1.35rem; font-weight: 600; line-height: 1.45; }
+.map-layout .queue { padding: 16px; }
+.map-layout .recap-entry { margin: 0 0 14px; }
+.map-layout .recap-entry a { padding: 14px 18px; border-color: var(--map-line); border-radius: 10px; }
+.map-layout #lab { display: block; margin-top: 0; }
+.map-layout [hidden] { display: none !important; }
+.map-layout :is(.primary,.move.primary,.control.primary) { background: var(--map-brand); border-color: var(--map-brand); color: var(--map-on-brand); }
+.map-layout :is(.move,.control,.choice,.option,.chart-switch a,.mixed-link,.concept-pick,.search) { border-radius: 9px; }
+.map-layout :is(.move,.control,.choice,.option,.concept-pick) { min-height: 40px; }
+.map-layout :is(button,a,input,select,summary):focus-visible, .map-menu-toggle:focus-visible { outline: 3px solid var(--map-focus); outline-offset: 3px; }
+.map-layout :is(.map,.request-map,.tour-map,.current,.tour-frame,.prompt,.answer,.explain,.follow) { border-radius: 9px; }
+.map-layout :is(.current,.tour-frame,.prompt,.explain,.follow) { border-left: 3px solid var(--map-brand); }
+.map-layout :is(.node.active,.flow button[aria-current=step]) { box-shadow: none; border-color: var(--map-brand); }
+.map-layout :is(.lesson,.overview,.reader,article) p { line-height: 1.7; }
+.map-layout .chart-track { height: 6px; }
+.map-layout #queue-title:focus { outline: none; }
+@media(max-width:1000px) {
+  .wrap { padding: 25px 22px 20px; }
+  .map-layout { grid-template-columns: 155px minmax(0,1fr); gap: 20px; }
+  .map-layout :is(article,.overview,.concept-section,.reference,.panel) { padding: 18px; }
+}
+@media(max-width:850px) {
+  .map-layout { display: block; margin-top: 20px; }
+  .map-side { position: static; margin-bottom: 16px; }
+  .map-menu-toggle {
+    display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 42px;
+    padding: 8px 12px; color: var(--map-ink); background: var(--map-panel); border: 1px solid var(--map-line); border-radius: 9px; font: inherit;
+  }
+  .map-menu-toggle::after { content: "▾"; }
+  .map-menu-toggle[aria-expanded=true]::after { content: "▴"; }
+  .map-menu-toggle[aria-expanded=false] + .map-menu { display: none; }
+  .map-menu { margin-top: 8px; padding: 10px; background: var(--map-panel); border: 1px solid var(--map-line); border-radius: 12px; }
+  .map-side ol, .map-side .view-nav, .map-side .route:has([data-tier]) { grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); }
+  .map-side .map-nav-label { grid-column: 1/-1; }
+  .map-menu .map-shortcuts { display: flex; flex-wrap: wrap; }
+}
+@media(max-width:520px) {
+  .wrap { padding: 20px 14px 16px; }
+  .map-heading h1 { font-size: 1.38rem; }
+  .map-layout :is(article,.overview,.concept-section,.reference,.panel) { padding: 15px; }
+  .map-layout .recap-entry a { gap: 4px 8px; }
+}
+@media print {
+  .map-side { display: none; }
+  .map-layout { display: block; }
+}
+</style>
+</head>
+<body>
+<div class="desk-homebar"><a href="../index.html#catalog">← 返回书桌</a></div>
+<div class="wrap">
+  <header class="map-heading" aria-labelledby="page-title">
+    <div class="map-heading-line">
+    <div class="map-brand"><span class="map-mark" aria-hidden="true">题</span>
+      <div><div class="map-kicker">准备面试 / JAVA</div><h1 id="page-title">Java 面试考点地图</h1></div>
+    </div><span class="map-context">2027 届 · 项目口述练习</span></div>
+    <p class="map-intro">从面经考点分布选一组题，或按项目练习。先说出自己的答案，再展开参考回答。</p>
+  </header>
+  <div class="map-layout">
+    <aside class="map-side" aria-label="复习导航">
+      <button class="map-menu-toggle" type="button" aria-expanded="false" aria-controls="map-menu">复习导航</button>
+      <div class="map-menu" id="map-menu"><nav class="map-shortcuts" aria-label="面试学习入口"><a href="#coverage">考点分布</a><a href="#all-questions">常规题库</a></nav><nav class="route" aria-label="复习优先级"><span class="map-nav-label">复习优先级</span>
+      <button type="button" data-tier="-1" aria-pressed="true"><strong>全部优先级</strong><span>浏览所有题目</span></button>
+      <button type="button" data-tier="0" aria-pressed="false"><strong>01 · 项目优先</strong><span>从实际代码出发</span></button>
+      <button type="button" data-tier="1" aria-pressed="false"><strong>02 · 通用高频</strong><span>基础、网络与手写题</span></button>
+      <button type="button" data-tier="2" aria-pressed="false"><strong>03 · 按岗位补</strong><span>系统设计与排查</span></button>
+    </nav></div>
+    </aside>
+  <main class="map-main">
+    <nav class="recap-entry" aria-label="独立面试题模块">
+      <a href="interview-recap.html"><strong>真实面试复盘</strong><span>两场面试 · 按知识点对照现场回答与参考答法</span><span aria-hidden="true">→</span></a>
+    </nav>
+    <section class="panel coverage" id="coverage" aria-labelledby="coverage-title">
+      <div class="coverage-head"><h2 id="coverage-title" tabindex="-1">面经考点分布</h2><a id="coverage-source" href="https://www.xiaohongshu.com/discovery/item/6af11808000000003601333d?source=webshare&amp;xhsshare=pc_web&amp;xsec_token=ABrUAKZsVaM2YoSKpNsnFh6Pp1xwmO23XBoVYM-NOFB48=&amp;xsec_source=pc_share" target="_blank" rel="noopener noreferrer">小熊饼干_ · 查看统计原帖 ↗</a></div>
+      <div class="chart-options"><nav class="chart-switch" id="chart-tracks" aria-label="开发方向"></nav><nav class="chart-switch" id="chart-levels" aria-label="统计层级"></nav></div>
+      <p class="chart-scale" id="chart-scale"></p>
+      <ol class="chart-grid" id="chart-list"></ol>
+      <div class="chart-foot"><p>原帖统计近半年 5 家公司的 1,200 条题目与追问，其中 858 条已归类。各类覆盖率独立展示。混合练习按六个大类的相对权重分题。</p><a id="mixed-link" class="mixed-link"></a></div>
+    </section>
+    
+    <div class="workspace" id="all-questions">
+      <section class="panel queue" aria-labelledby="queue-title">
+        <h2 id="queue-title" tabindex="-1">练习题目</h2>
+        <div class="deck-tools" id="deck-tools" hidden><a id="back-chart">返回考点分布</a><a href="#all-questions">查看常规题库</a></div>
+        <input class="search" type="search" id="query" aria-label="跨优先级搜索考点" placeholder="跨区搜索，例如 GC、事务">
+        <fieldset class="filter-group"><legend>按知识点</legend><div class="tags" id="categories"></div></fieldset>
+        <fieldset class="filter-group" id="projects"><legend>按项目</legend><div class="tags">
+          <button class="pill" type="button" data-project="" aria-pressed="true">全部项目</button>
+          <button class="pill" type="button" data-project="NexusOps" aria-pressed="false">NexusOps</button>
+          <button class="pill" type="button" data-project="雅鉴生活志" aria-pressed="false">雅鉴生活志</button>
+        </div></fieldset>
+        <p class="progress" id="progress" role="status"></p>
+        <ol class="items" id="questions"></ol>
+      </section>
+      <article class="panel reader" id="reader" aria-labelledby="question">
+        <div class="flags" id="flags"></div>
+        <h2 id="question" tabindex="-1"></h2>
+        <p class="prompt" id="prompt"></p>
+        <details class="hints" id="hints"><summary>需要一点提示</summary>
+          <ol class="flow" id="flow" aria-label="解题思路"></ol>
+        </details>
+        <div class="controls">
+          <button class="control primary" type="button" id="show-follow" aria-expanded="false" aria-controls="follow-panel">看面试官追问</button>
+          <button class="control" type="button" id="reveal" aria-expanded="false" aria-controls="answer">展开主问题参考答案</button>
+          <button class="control" type="button" id="mark" aria-pressed="false">标记已练</button>
+          <button class="control" type="button" id="prev" aria-keyshortcuts="ArrowLeft">← 上一题</button>
+          <button class="control" type="button" id="next" aria-keyshortcuts="ArrowRight">下一题 →</button>
+          <span class="position" id="position"></span>
+        </div>
+        <section class="follow" id="follow-panel" aria-label="面试官追问" hidden>
+            <h3>面试官接着问</h3><p id="follow"></p>
+            <details id="follow-details">
+              <summary>查看追问参考答案</summary>
+              <p id="followAnswer"></p>
+            </details>
+            <div class="controls" id="follow-nav" hidden>
+              <button type="button" class="control" id="follow-prev">上一条追问</button>
+              <button type="button" class="control" id="follow-next">下一条追问</button>
+              <span class="position" id="follow-position" role="status"></span>
+            </div>
+        </section>
+        <section class="answer" id="answer" aria-label="主问题参考答案" hidden>
+          <h3>30 秒参考回答</h3><div id="response"></div>
+          <pre id="sample" hidden><code></code></pre>
+          <h3>答完自查</h3><p id="scope"></p>
+        </section>
+        <details class="sources" id="sources"><summary>代码位置与题目来源</summary>
+          <p id="code"></p><div class="links" id="links"></div>
+        </details>
+      </article>
+      <div class="panel reader" id="empty" hidden><p>当前条件下没有匹配的题目。</p>
+        <button type="button" class="control" id="reset-filters">清除筛选，查看全部题目</button>
+      </div>
+    </div>
+  </main>
+  </div>
+  <footer>按简历、项目代码、面试鸭题库和公开面经整理。优先级是这份复习路线的安排，练习记录保存在当前浏览器。</footer>
+</div>
+<script src="interview-coverage.js"></script>
+<script>
+'use strict';
+const duck = 'https://www.mianshiya.com/';
+const bank = {
+  concurrent:'1789249312885223425', jvm:'1789931432793948162', spring:'1790683494127804418',
+  redis:'1791375592078610434', mysql:'1791003439968264194', mq:'1801255316257841153',
+  agent:'2052284728362414082', java:'1787463103423897602', collections:'1788408712975282177'
+};
+const source = (kind,id) => ['面试鸭 · '+(id?'对应题目':'相关题库'), duck+'bank/'+bank[kind]+(id?'/question/'+id:'')];
+const doc = (name,url) => [name,url];
+const jdk = doc('JDK · ThreadPoolExecutor','https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html');
+const g1 = doc('Oracle · G1 手册','https://docs.oracle.com/en/java/javase/17/gctuning/garbage-first-g1-garbage-collector1.html');
+const gcInterview = doc('牛客 · 携程校招面经','https://www.nowcoder.com/feed/main/detail/03bf8d3a877a4bbb98b1e8704a670224');
+const springTx = doc('Spring · 事务注解','https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html');
+const q = (id,tier,project,categories,topic,title,flow,prompt,response,followups,scope,code,links,sample='') =>
+  ({id,tier,project,categories,topic,title,flow,prompt,response,followups,scope,code,links,sample});
+const nexus = 'NexusOps';
+const ya = '雅鉴生活志';
+const rows = [
+  q('pool',0,nexus,['Java 并发'],'Java 并发','一个子任务被线程池拒绝，整个请求会失败吗？',['复合请求拆分','有界线程池','合并成功结果'],
+    '一条复合请求拆成两个独立分支。第一个已经完成，第二个提交时线程池和队列都满了。用户最后能拿到什么？',
+    {
+      lead: '分支 1 正常返回结果，分支 2 因线程池饱和而降级，用户仍能拿到分支 1 的答复。',
+      points: [
+        ['正常接收顺序', '线程数未到核心值先启用核心线程，否则先入队，队列满后再尝试扩到最大线程数。'],
+        ['拒绝与部分成功', '分支 2 提交时工作线程和队列都到上限，AbortPolicy 抛出拒绝异常。编排器捕获后给这个分支忙碌提示，照常保留分支 1 的结果。']
+      ]
+    },
+    [
+      ['持续过载时，换成无界队列会看到什么？', '任务通常会一直入队，线程数停在核心线程数。到达速率持续超过处理速率，等待时间和内存占用会一直增长，最终可能 OOM。'],
+      ['换成 CallerRunsPolicy，会拖慢谁？', '饱和时改由提交者执行任务。如果提交者是 Tomcat 请求线程，它会被慢模型调用占住。持续过载会拖满 Tomcat 工作线程，连原本正常的 HTTP 请求也会排队，造成全局级联阻塞。']
+    ],
+    '先能画出接收、入队、扩容、拒绝四步，再说明参数怎么用压测、排队时间和下游容量验证。区分代码配置和实测容量。',
+    'AgentExecutionConfig.newExecutor · AgentOrchestrator.executeWithinDeadline',
+    [source('concurrent','1780933294892806145'),jdk,gcInterview]),
+  q('deadline',0,nexus,['Java 并发'],'Java 并发','两个并行任务共用 30 秒，未完成的第一个还能等多久？',['统一计时','提交并行任务','只等待剩余时间'],
+    '并行阶段已过 25 秒，第一个任务还没完成，第二个已经成功。未完成的第一个还能等多久，第二个结果怎么取？',
+    {
+      lead: '第二个任务已经完成，可以立即取结果，第一个最多再等约 5 秒。',
+      points: [
+        ['统一截止点', '并行阶段开始用 System.nanoTime() 记单调时间，加 30 秒得到共同截止点。墙钟跳变不影响这段计时，排队也消耗预算。'],
+        ['剩余等待', '每次取结果用 deadline - System.nanoTime() 计算剩余时间，再传给 get。每个任务都固定 get(30s) 会把总等待拉长。'],
+        ['到期处理', '保留截止前完成的结果，对仍未完成的任务请求取消。']
+      ]
+    },
+    [
+      ['调用 cancel(true) 后，怎样限制底层 HTTP 请求继续占用资源的时间？', 'NexusOps 取消的是线程池提交得到的 Future，cancel(true) 对运行中的任务发出中断请求。HTTP 是否停下取决于客户端，仍要配连接、读取或整次调用超时。CompletableFuture.cancel(true) 只取消结果，不会中断工作线程。']
+    ],
+    '并行预算覆盖领域编排，接口端到端耗时还包括检索和回答校验。',
+    'AgentOrchestrator.executeWithinDeadline · cancel',
+    [source('concurrent','1780933294909583361'),doc('JDK · Future','https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html')]),
+  q('springtx',0,ya,['Spring','MySQL'],'Spring / MySQL','已经扣了库存，保存订单抛异常，库存会怎样？',['Kafka 消费者','Spring 事务代理','扣库存与写订单'],
+    'Kafka 消费者调用订单服务，MySQL 扣减成功，插入订单时抛出未捕获的运行时异常。请沿调用路径判断哪几次写入会回滚。',
+    {
+      lead: 'MySQL 的库存扣减会和订单写入一起回滚，之前的 Redis 预扣仍然保留。',
+      points: [
+        ['事务入口', '消费者调用注入的订单 Service，Spring 事务代理把条件扣减库存和写订单放在同一个 MySQL 事务。'],
+        ['默认规则', '未捕获的 RuntimeException 或 Error 抛出事务方法时默认回滚。checked 异常需要配置 rollbackFor 等规则才会回滚。'],
+        ['Redis 的恢复', '此前 Lua 已提交的 Redis 预扣不随数据库回滚，最终未建单时需要按订单和预扣记录对账或补偿。']
+      ]
+    },
+    [
+      ['如果改成同一个对象内部用 this 调事务方法，还会创建注解要求的新事务吗？', '默认代理模式下，这次自调用绕过代理，内层注解不会触发新的事务处理；外层已经开启的事务仍然存在。'],
+      ['如果方法捕获了异常后正常返回，事务一定会回滚吗？', '如果事务没有被标为 rollback-only，代理看到的是正常返回，事务可能提交。要看异常是否到达事务边界、是否符合回滚规则，以及事务是否已被标记回滚。']
+    ],
+    '同类自调用绕过内层代理，已有外层事务仍然有效。差别在于这次调用不会新增内层注解要求的事务行为。',
+    'OrderConsumer · VoucherOrderServiceImpl.createVoucherOrder',[springTx,source('spring','1780933295362568194')]),
+  q('outbox',0,ya,['Kafka','Redis','MySQL'],'Kafka / Redis','发送订单消息超时，这笔库存该怎么办？',['Redis 留待发事件','Kafka 发布与确认','消费落库'],
+    '用户已拿到受理编号。发布器发消息后迟迟没收到 Kafka 确认，此时能认定订单失败并把库存加回去吗？',
+    {
+      lead: '先保留待发事件和预扣库存。',
+      points: [
+        ['超时的含义', '发送超时只说明发布器没有及时拿到确认，Broker 可能已经收到，消费者也可能已经落库。'],
+        ['重投与判重', '发布器可重投，消费者用订单 ID 判重。'],
+        ['最终状态核对', '判断这笔业务的最终状态，还要按受理编号核对待发记录和订单。']
+      ]
+    },
+    [
+      ['数据库已经提交，但消费确认失败。下一次处理同一笔消息时，你会怎样处理订单和预扣库存？', '重投时按订单 ID 查到已提交的订单，核对用户和券一致就返回，不再扣一次 MySQL 库存。Redis 的库存已经为这笔订单预留了，确认失败仍可能重投。如果这时直接加回去，可能把已成交的库存重新卖出去。先核对订单、消费进度和待投递状态，再决定是否补偿。']
+    ],
+    '能逐个讲清 Redis、Kafka、MySQL 各自确认了什么。遇到失败先判断投递、消费和数据库状态。',
+    'seckill.lua · OrderOutboxPublisher · OrderConsumer · createVoucherOrder',
+    [source('mq','1801964482106564610'),doc('Apache Kafka · 官方文档','https://kafka.apache.org/documentation/')]),
+  q('cache',0,ya,['Redis','MySQL'],'Redis / Redisson','同一家店的缓存，一个请求读到旧值，另一个读不到 key，分别怎么办？',['查询商铺','检查 Redis 值','回源或返回'],
+    '假设商铺仍在营业。分别站在用户的角度说，这两种情况下谁能马上拿到结果，谁可能要等数据库。',
+    {
+      lead: '逻辑过期时先返旧值，用户不用等数据库。无 key 时走互斥同步回源，用户可能要等锁或数据库。',
+      points: [
+        ['命中但已过期', '后台任务竞争店铺锁并尝试重建，当前请求直接返回手头的旧值。'],
+        ['没有缓存键', '拿到锁后先二次查缓存，仍缺失才同步查库。抢不到锁时限时等待，超时提示重试。'],
+        ['数据库也查不到', '短暂缓存空值，减少不存在的商铺反复打到数据库。']
+      ]
+    },
+    [
+      ['逻辑过期时，后台重建任务被拒绝，用户拿到什么？', '请求仍返回旧值，后续请求再尝试提交重建。高峰期应关注旧值持续多久和有多少任务被拒绝。'],
+      ['旧数据能在删缓存后被一个重建任务写回来吗？', '雅鉴让更新和重建使用同一把锁。锁覆盖重建的读库与回填，也覆盖更新的事务提交和删缓存，两边就无法交错覆盖。相关风险只在锁未包住完整提交与删除、锁提前过期或删缓存失败等边界出现。删除失败会留下旧缓存。']
+    ],
+    '区分热点失效与查询不存在的 key。说明过期时间在 JSON 还是 Redis key 上，以及互斥只能约束采用同一把锁的调用。',
+    'CacheClient.queryWithLogicalExpire · ShopServiceImpl.update',
+    [source('redis'),doc('Redis · 数据类型','https://redis.io/docs/latest/develop/data-types/')]),
+  q('login',0,ya,['Spring','Java 并发','Redis'],'Spring / ThreadLocal','同一条工作线程先后处理两个人的请求，怎样避免串号？',['token','Redis Hash 与续期','ThreadLocal 与鉴权'],
+    '用户甲的请求刚结束，线程又接到用户乙访问受保护接口的请求。请从乙带来的 token 讲到业务代码拿到的用户。',
+    {
+      lead: '刷新拦截器用乙的 token 查 Redis Hash，找到用户后放进 UserHolder 并续期，登录拦截器再判断是否放行。',
+      points: [
+        ['受保护请求', '业务代码取当前线程里的用户。乙的 token 无效时，刷新拦截器不会写入身份，后面的登录拦截器应拒绝访问。'],
+        ['串号路径', '如果甲结束时没清理，乙的无效 token 不会覆盖甲的残留值。复用同一工作线程时，登录拦截器就可能把乙当成甲。'],
+        ['清理与泄漏', '刷新拦截器在 afterCompletion 调用 UserHolder 清理方法，内部执行 ThreadLocal.remove()。手动设置上下文时可在 finally 调 remove()，避免身份残留和线程池长期持有用户对象。']
+      ]
+    },
+    [
+      ['换成线程池里的工作线程，还能直接读取原请求的 UserHolder 吗？', '普通 ThreadLocal 的值属于设置它的线程，工作线程有自己的 ThreadLocalMap。异步任务需要显式传入经过验证的业务上下文。'],
+      ['雅鉴的 Kafka 消费者从哪里拿用户 ID？', '它从反序列化的订单消息里取 userId，按这个用户取锁，然后把订单交给 Service。请求线程早已结束。']
+    ],
+    '先能讲清两个拦截器的顺序和清理时机，再讲 ThreadLocalMap 的线程归属和弱引用键。',
+    'MvcConfig · RefreshTokenInterceptor · LoginInterceptor · UserHolder',
+    [doc('面试鸭 · Redis Session',duck+'question/1770998897104138242'),source('concurrent')]),
+  q('seckill',0,ya,['Redis'],'Redis Lua','最后一张券，两个人都读到库存为 1，会发生什么？',['检查库存与已购记录','Lua 执行','保留待发事件'],
+    '两个请求都做完库存检查才开始扣减。画出一种会多卖的执行顺序，再说雅鉴怎样处理这一段。',
+    {
+      lead: '检查和扣减分开会超卖。线程 A 和线程 B 都可能先读到库存 1，然后各自扣减并各卖出一张。',
+      points: [
+        ['超卖时序', 'A 查到 1，B 也查到 1。A 扣成 0 并下单，B 仍沿用自己之前的检查结果，再扣成 -1 并下单。'],
+        ['Redis Lua 原子性', '雅鉴用一段 Lua 把查库存、查重、扣减、记录购买者和写待发事件放在一起。Redis 主线程串行执行脚本，其他命令不能插入其中，第二段脚本会读到扣减后的库存并拒绝请求。']
+      ]
+    },
+    [
+      ['Lua 写完第一条记录后才报错，先前写入会撤销吗？', '一般会保留。Redis 保证脚本执行期间其他命令不能插入，运行时异常不会自动撤销已执行的写操作。尽量在写之前检查参数和数据类型。'],
+      ['同一实例上一个 Lua 脚本执行得很久，其他用户有何感受？', '其他命令要等脚本执行结束，用户看到延迟上升。脚本工作量应有界，外部调用和大规模计算放到脚本外。']
+    ],
+    '区分执行过程不会被其他命令插入、脚本运行时错误与跨存储一致性。Redis 预扣和后续 MySQL 事务要分别讨论。',
+    'seckill.lua · VoucherOrderServiceImpl.seKillVoucher',
+    [source('redis','1780933295618420738'),doc('Redis · Lua 脚本','https://redis.io/docs/latest/develop/programmability/eval-intro/')]),
+  q('index',0,ya,['MySQL'],'MySQL 索引','两个请求都查到“还没买过”，最后能插入两条订单吗？',['两个并发写入','联合唯一索引','数据库拒绝重复'],
+    '两个事务同时替同一用户买同一张券，生成的订单 ID 不同。你会用哪组列定义这笔购买的唯一性？',
+    {
+      lead: '订单表对 user_id 和 voucher_id 的组合加唯一约束。',
+      points: [
+        ['数据库唯一性兜底', '即便两次请求都通过应用侧查询，数据库也只允许这一组合成功插入一次。'],
+        ['索引最左前缀', '联合索引从 user_id 开始排列，只按 voucher_id 查通常无法直接利用该索引的最左前缀定位。']
+      ]
+    },
+    [
+      ['对 (user_id, voucher_id) 这个索引，只给 user_id 能定位什么？', '能用最左前缀找到该用户的一段记录。两个字段都给等值条件时，可以进一步定位到具体组合。'],
+      ['怎样验证数据库确实选了这个联合索引？', '用真实 SQL 和参数看 EXPLAIN 的 key，再结合 key_len、访问方式和预计扫描行数判断。索引出现在 possible_keys 仅表示它是候选。']
+    ],
+    '先讲唯一性和查询加速是两种职责。覆盖索引、回表、B+ 树放到追问再展开。',
+    'db/migration/V20260908__voucher_order_unique.sql · db/hmdp.sql',
+    [source('mysql','1780933295450648578'),doc('MySQL · 多列索引','https://dev.mysql.com/doc/refman/8.0/en/multiple-column-indexes.html')]),
+  q('lock',0,ya,['Redis','MySQL'],'Redis / Redisson','数据库已经限制一人一券，消费端为什么还加锁？',['按用户获取锁','事务写订单','数据库约束兜底'],
+    '同一用户的两条下单消息几乎同时被处理。去掉用户锁后，数据库还能守住什么？多出来的代价在哪里？',
+    {
+      lead: '用户锁把同一用户的消费串行化，降低并发查重和写库冲突，联合唯一约束兜住一人一券。',
+      points: [
+        ['锁包住事务', '消费者先按用户加 Redisson 锁，再调用独立 Service Bean 的事务方法，代理提交或回滚后才进入 finally 解锁。'],
+        ['锁所有权', '当前消费代码在 finally 直接 unlock()。可用 isHeldByCurrentThread() 守住过期后的解锁动作，避免失去所有权还尝试解锁。Redisson 的 unlock() 本身也校验持有者。'],
+        ['数据库兜底', '锁提前失效时，(user_id, voucher_id) 唯一约束仍拦截重复建单。冲突抛出事务边界后，同一事务中的库存扣减也会回滚。']
+      ]
+    },
+    [
+      ['一次处理超过了预计的锁租期，另一个消费者什么时候可能进来？', '显式指定固定 leaseTime 时，到期后锁会释放。原线程若还在处理，另一线程就可能进来。常规 RLock 未显式指定固定租期时，客户端正常运行并持有锁期间，watchdog 可以续期。雅鉴仍保留数据库唯一约束，所以订单唯一性有数据库兜底。']
+    ],
+    '解锁在事务结束后，唯一约束覆盖锁租期失效时的并发窗口。',
+    'OrderConsumer.consume · CacheClient.refresh',
+    [source('redis'),doc('Redisson · 分布式锁','https://redisson.pro/docs/data-and-services/locks-and-synchronizers/#lock')]),
+  q('memory',0,nexus,['Redis','AI 应用'],'Redis / 会话记忆','生成摘要时进来一条新消息，会被误删吗？',['读取 List 快照','生成摘要','Lua 核对并写回'],
+    '摘要任务开始时读取了 15 条消息。模型返回前用户又发了第 16 条。这一轮结束后，摘要和消息列表分别应该是什么状态？',
+    {
+      lead: '近期消息在 Redis List，摘要单独保存。',
+      points: [
+        ['读快照再生成', '先读取快照再调用模型。'],
+        ['脚本比对后写回', '写回时脚本比对当前列表长度及内容，匹配才更新摘要并截断旧消息。'],
+        ['新消息下的回退', '多出来一条时，本轮结果不写回，原摘要和列表保留。']
+      ]
+    },
+    [
+      ['快照前后都是 15 条，能直接提交新摘要吗？', '不能只比较长度。列表里一条被移走、另一条被加入，长度可以不变。写回脚本还逐项核对快照内容，匹配才写入。'],
+      ['为什么把模型调用放在比较快照的 Lua 脚本外？', '生成摘要需要外部模型服务。Java 在脚本外等待模型，Redis 只在最后执行简短的比较和写入，减少其他命令的等待。'],
+      ['两个用户用了相同的会话 ID，记忆如何隔离？', '近期消息和摘要的 key 同时带有 userId 和 conversationId。同一 conversationId 配上不同用户会得到不同的 key。']
+    ],
+    '能说出 Redis key 的用户与会话维度，并画出快照、外部模型调用和原子提交之间的边界。',
+    'MemoryManager.compress · memory-compress.lua',
+    [source('redis','1780933295593254915'),source('agent','2052284774613004289')]),
+  q('rag',0,nexus,['AI 应用'],'RAG / 检索','NexusOps 怎么决定检索，混合检索为什么有用？',['意图与检索决策','混合召回与重排','生成与校验'],
+    '用户先说“你好”，再问一个具体的故障错误码。两次请求各怎样决定要不要检索？具体错误码和换一种说法的故障描述，各适合用什么信号查？',
+    {
+      lead: '“你好”识别为问候后跳过检索，带具体错误码的故障问题会触发检索。',
+      points: [
+        ['通用混合检索', 'BM25 抓错误码、产品名等精确词项。稠密语义向量更适合找同义改写，比如“应用一打开就退出”和“启动闪退”。'],
+        ['NexusOps 当前实现', '主链路的本地字符哈希偏向字面子串重合。同义表达主要靠 LLM 查询改写和多查询召回来补，隔离实验另测过 E5 语义向量。'],
+        ['证据与校验', '候选去重、重排后，把证据交给回答链，再校验答复能否得到证据支持。']
+      ]
+    },
+    [
+      ['查询改写或模型重排失败时，还能继续回答吗？', '改写失败可以用原问题检索，模型重排失败则按本地分数排序。此时仍要检查给到回答链的证据能否支持结论。'],
+      ['答错了一道有标准出处的问题，你先定位哪一步？', '先看正确片段有没有进召回候选，再看重排后有没有进最终上下文。若正确证据已经送到模型，才继续核对生成和校验。']
+    ],
+    '能画出每阶段输入输出，解释是否用到模型，并用一个失败样例说明怎么定位。汇报指标时交代样本、分母、判分规则和限制。',
+    'EchoMindController.chat · KnowledgeToolManager · AnswerVerifier',
+    [source('agent','2052284775367979010'),doc('牛客 · AI 应用开发面经','https://api-cdn.nowcoder.com/feed/main/detail/40920533fad14136bff01c3928c7e953?sourceSSR=post')]),
+  q('routing',0,nexus,['AI 应用'],'意图 / 回归','一句话包含两个问题，怎么拆分和验证？',['识别领域与实体','分派子任务','按子任务验收'],
+    '用户说“应用频繁闪退，而且昨天多扣了一笔钱”。交给两个处理分支时，“昨天”该跟着谁走？你会怎样验证？',
+    {
+      lead: '我把“应用频繁闪退”拆给技术分支，把“昨天多扣了一笔钱”拆给账务分支，“昨天”只随账务子句传入。',
+      points: [
+        ['拆分与输入隔离', '先按并列子句和业务意图拆出两个事件，把日期等实体绑定到所属事件。为每个分支构建独立子请求，只带本域的子句和实体。'],
+        ['验证点', '我依次核对事件和日期的归属、两个分支实际拿到的输入、最终回复。技术分支没有日期，账务分支带“昨天”，回复也只能用它描述扣款。']
+      ]
+    },
+    [
+      ['那 12 条合成请求的回归怎么做？', '固定同一批 12 条合成业务请求跑真实模型。每轮做程序结构检查和 AI 辅助正文复核，再对照原问题和资料核对政策引用、已知信息和复合诉求归属。结论以这批用例为范围。']
+    ],
+    '简历中的结论限于选定样本的已知问题回归。能解释失败样本如何复跑，以及新增输入要怎么补测。',
+    'IntentRecognizer · AgentOrchestrator · docs/answer-quality-2026-09-21.md',
+    [source('agent')]),
+  q('tools',0,ya,['AI 应用','MySQL'],'Function Calling','同一份预约草稿连点两次确认，会写入几笔？',['模型选择工具','服务端构造草稿','确认并幂等落库'],
+    '用户已经登录，两次请求使用同一个 requestId。沿着模型生成草稿到业务接口落库的过程，指出身份和幂等分别由谁保证。',
+    {
+      lead: '同一登录用户用同一个 requestId 重试，业务上只生成一笔预约。',
+      points: [
+        ['草稿和确认接口分工', '模型提出调用并生成草稿，正式确认进入业务接口后，从 UserHolder 取得当前身份。'],
+        ['重复请求与并发兜底', '已有相同请求就返回原记录，并发写入由数据库的联合唯一约束兜底。']
+      ]
+    },
+    [
+      ['如果模型的工具参数里填了另一个用户 ID，应以谁为准？', '以服务端认证得到的身份为准。雅鉴的预约入口从 UserHolder 取用户 ID，模型参数不能决定预约归属。'],
+      ['同一用户拿同一个 requestId 换一组有效参数再确认，会怎样？', '当前实现通过格式校验后会返回原记录，不用新参数覆盖。若产品需要报告冲突，可以保存并比较首次请求参数，这是另一个设计选择。']
+    ],
+    '先明确工具输入、认证身份来源、真正写库的入口和幂等键。不同项目的工具调度方式分别讲。',
+    'AssistantBusinessController · ReservationService · yajian-reservation.sql',
+    [source('agent','2052284775367979010')]),
+  q('springmvc',0,nexus,['Spring'],'Spring MVC / IoC','一次 POST /chat 怎么走到记忆服务？',['HTTP 请求','Controller','注入的记忆服务'],
+    '服务已经启动，用户连续发来两次聊天请求。哪些对象是在启动时装配的？每次请求进来又会执行哪些步骤？',
+    {
+      lead: '启动时 Spring 用构造器装配 Controller 和记忆服务。它们默认是单例 Bean，两次请求会复用同一组实例。',
+      points: [
+        ['Spring MVC 分发', 'POST /chat 先到 DispatcherServlet，HandlerMapping 定位处理方法，再由 HandlerAdapter 解析入参并调用 Controller。'],
+        ['读取会话', 'Controller 调用注入的记忆服务，按用户和会话读取上下文并继续处理请求。']
+      ]
+    },
+    [
+      ['按类型注入时出现两个候选 Bean，怎样明确选择？', '在注入点用 @Qualifier 指定具体 Bean，或用 @Primary 声明这一类型通常应选哪个。'],
+      ['为什么不把记忆处理都写在 Controller？', 'Controller 负责 HTTP 入参和响应，Service 承担业务规则。这样相同业务可以供别的入口调用，也能单独测试。']
+    ],
+    '能画出请求分发与构造器注入。注解处理、Bean 生命周期和自动配置作为进一步追问。',
+    'EchoMindController.chat · MemoryManager.getContext',
+    [source('spring','1780933295400316930'),source('spring','1780933295329013762')]),
+  q('jmeter',0,ya,['性能排查','Kafka'],'压测 / 验证','秒杀接口的 P95 是 9 毫秒，订单多久能在数据库里查到？',['施加请求负载','统计接口响应','等待消费后对账'],
+    '面试官让你解释简历上的数字。先说明这 9 毫秒从哪里量到哪里，再说还缺哪一段数据。',
+    {
+      lead: '简历统计的是秒杀受理接口的响应。',
+      points: [
+        ['压测条件与指标口径', '先说本地容器环境、约 90 请求每秒持续 60 秒，再说明受理成功与响应延迟分别怎么计。'],
+        ['消费后核对一致性', '消费完成后用订单数和库存做一致性核对。'],
+        ['单独测落库延迟', '若要评价落库耗时，应另外测受理到提交的延迟。']
+      ]
+    },
+    [
+      ['客户端受理成功但消费积压时，哪些监控或对账指标会先暴露问题？', '先看消费组 lag 是否持续增长，以及最老待处理消息已等待多久。再比对同一压测窗口内的受理量、已落库订单量和在途量，同时看 outbox 积压与失败重试，区分卡在发布还是消费。等消费收敛后再核对最终订单和库存。']
+    ],
+    '可以报简历里的 5399 笔受理和 9 ms P95，随即说明它们属于这次本地压测。实测能力还受并发配置、运行环境和库存等条件影响。',
+    '简历「秒杀异步下单与压测」',[source('mq')]),
+  q('gc',1,'',['JVM'],'JVM / GC','两个对象只剩彼此引用，JVM 能回收它们吗？',['从 GC Roots 出发','识别仍可达对象','回收不可达对象'],
+    'A 引用 B，B 也引用 A，程序的其他部分都无法再到达它们。判断它们还有没有回收资格，并说明依据。',
+    {
+      lead: '能回收。A 和 B 只引用彼此且都无法从 GC Roots 到达时，就具备回收资格。',
+      points: [
+        ['可达性分析', 'JVM 从 GC Roots 沿引用查找，例如活动线程栈中的引用或 JNI 全局引用。这个引用环与任何根都不连通。'],
+        ['和引用计数比较', '只看引用计数时，A 和 B 的计数都还大于零，循环会留下来。可达性分析看的是从根能否走到对象，所以能识别这个孤立环。']
+      ]
+    },
+    [
+      ['为什么短命对象适合集中在年轻代回收？', '年轻代回收时大量短命对象已不可达，需要转移的存活对象少，能以较低成本释放大量空间。'],
+      ['发生 STW 时，哪些线程还在做回收工作？', '应用线程在该阶段暂停，负责这次回收的 GC 工作线程仍然运行。不同收集器需要暂停的阶段各有不同。']
+    ],
+    '用 A、B 的引用环对照可达性分析与引用计数，再举一个实际的 GC Roots。',
+    '通用考点 · JVM 基础',
+    [source('jvm','1780933295236739074'),doc('Oracle · 回收机制','https://docs.oracle.com/en/java/javase/17/gctuning/garbage-collector-implementation.html'),gcInterview]),
+  q('g1',1,'',['JVM'],'JVM / GC','G1 为什么把堆划成许多 Region？',['Region 划分','并发标记与存活统计','选择部分 Region 回收'],
+    '一次 G1 暂停同时回收了年轻代和部分老年代。这种现象怎样用 Region 解释？为什么只挑一部分老年代？',
+    {
+      lead: 'G1 把堆分成 Region，Mixed GC 同时收年轻代和一批预计回收收益高的老年代 Region。',
+      points: [
+        ['Garbage-First 选区', '并发标记统计老年代 Region 的存活情况。选区综合可释放空间和预计回收成本，在 -XX:MaxGCPauseMillis 的停顿目标内安排回收，对实际停顿不作硬性保证。'],
+        ['Mixed GC 和 RSet', 'Mixed GC 把年轻代与部分老 Region 放进回收集合。Remembered Set（RSet）记录跨 Region 引用线索，把外部指向选中 Region 的引用纳入扫描，避免每次扫全堆。'],
+        ['回收与停顿', '并发标记的部分工作可与应用同跑，转移 Region 内的存活对象时需要暂停应用线程。']
+      ]
+    },
+    [
+      ['Mixed GC 与 Full GC 各自处理哪些区域？', 'Mixed GC 会处理年轻代和选中的部分老年代 Region。Full GC 涉及整个堆，暂停通常更重。'],
+      ['设了 G1 停顿目标，每次 GC 都会在目标内完成吗？', '这是调节目标。一次暂停实际要转移的存活对象、可用资源和分配压力都可能让某次暂停超出目标。']
+    ],
+    '用 GC 日志区分只收年轻代、Mixed GC 和 Full GC，再看停顿与回收前后的空间变化。',
+    '通用考点 · JVM 基础',[source('jvm','1780933295215767553'),g1]),
+  q('hashmap',1,'',['集合与算法','Java 并发'],'Java 集合','两个不同的 key 哈希值相同，第二次 put 会覆盖谁？',['计算哈希并定位桶','比较 key','写入或替换'],
+    '先放入 k1，再放入 k2。两者的 hashCode 相同，equals 返回 false。此时 size 是多少？如果 equals 改为 true 呢？',
+    {
+      lead: '假设 Map 起初为空，两个 key 遵守 equals/hashCode 约定。',
+      points: [
+        ['不同键的哈希冲突', '哈希相同只说明落在同一个桶里，equals 为 false 会保留两项，size 为 2。'],
+        ['相同键更新值', '如果第二次 put 时两者相等，就更新已有键对应的值，size 仍为 1。'],
+        ['区分冲突与覆盖', '桶内碰撞和覆盖同一个键是两件事。']
+      ]
+    },
+    [
+      ['把键放进 Map 后修改了参与 hashCode 的字段，再 get 会怎样？', '查询会按新的哈希查桶，还要匹配存入时的哈希，可能连同一个对象都查不到。常用不可变对象作键。'],
+      ['多个线程要同时更新同一个键的计数，用什么操作？', 'ConcurrentHashMap 的 merge 或 compute 可以把单键的读改写合成原子操作。分别调用 get 和 put 仍会让其他线程插入其间。']
+    ],
+    '优先掌握查找、冲突、扩容和线程安全。精确树化阈值要说明是哪个 JDK 实现。',
+    '通用考点 · Java 集合',[doc('面试鸭 · HashMap 原理',duck+'question/1834107117591187457'),source('collections')]),
+  q('volatile',1,'',['Java 并发'],'Java 并发','两个线程各做一次 count++，最后一定是 2 吗？',['读 count','计算新值','写回 count'],
+    '共享的 volatile int count 初始为 0。两个线程各执行一次自增，主线程等它们都结束后读取。哪些结果可能出现？任选一个写出执行顺序。',
+    {
+      lead: '最后可能是 1 或 2。',
+      points: [
+        ['同时读到旧值', '两个线程都先读到 0，各自加一再写回，就得到 1。'],
+        ['先读到更新值', '如果第二个线程读到第一个已经写回的 1，结果就是 2。'],
+        ['可见性与自增', 'volatile 让单次读写具备可见性，自增的整个读改写过程仍可能交错。']
+      ]
+    },
+    [
+      ['AtomicInteger.incrementAndGet 与 synchronized 保护一段业务有什么适用区别？', '单个计数器加一可以用 incrementAndGet，保证这一次读改写是原子的。如果要同时修改库存和其他共享状态，并维护它们之间的约束，可以用同一把 synchronized 锁保护整段临界区。几个原子变量各自更新，并不能保证这几次更新合在一起仍然原子。']
+    ],
+    '先区分可见性、有序性和原子性，再根据面试追问补 CAS、ABA 和竞争下的重试。',
+    '通用考点 · Java 并发',[source('concurrent'),doc('Java 语言规范 · 内存模型','https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html')]),
+  q('mvcc',1,'',['MySQL'],'MySQL 事务','同一事务连续查两次库存，第二次会读到新值吗？',['事务 A 读取','事务 B 提交修改','事务 A 再读取'],
+    'A 普通 SELECT 读到 10。B 将库存改为 9 并提交，A 又普通 SELECT 一次，期间 A 没有写入。分别按 InnoDB 的读已提交和可重复读推演。',
+    {
+      lead: '读已提交下第二次读到 9，因为每次普通一致性读都建立新的读视图。',
+      points: [
+        ['可重复读', '可重复读下第二次仍然是 10，因为 A 沿用第一次一致性读的视图，必要时读取旧行版本。'],
+        ['普通一致性读的前提', '这里假设两次都是普通 SELECT，且 A 没修改过这行。']
+      ]
+    },
+    [
+      ['同一事务随后改用 SELECT FOR UPDATE，为什么可能读到 9？', '这是加锁读，需要读取当前可加锁的版本，必要时会等待其他事务结束。前两次普通 SELECT 的快照不能直接推断这一次的结果。'],
+      ['两个事务都想扣最后一件库存，雅鉴靠什么避免扣成负数？', '把 stock > 0 放在 UPDATE 的条件里，数据库对目标记录加锁并检查条件，业务代码检查更新是否成功。']
+    ],
+    '能用一条时间线讲明白即可开始项目口述，再补 undo 版本链与加锁范围。',
+    '通用考点 · MySQL，延伸到雅鉴订单写库',
+    [source('mysql','1780933295475814403'),doc('MySQL · 一致性读','https://dev.mysql.com/doc/refman/8.0/en/innodb-consistent-read.html')]),
+  q('explain',1,'',['MySQL','性能排查'],'MySQL 索引','SQL 建了索引还是慢，先从执行计划看什么？',['拿到实际 SQL','读取执行计划','验证修改效果'],
+    '慢查询计划里 possible_keys 包含你建的索引，key 却是 NULL。你从这两个字段能得出什么结论，还要用什么数据验证？',
+    {
+      lead: 'possible_keys 里有这个索引，说明它是候选；key 为 NULL 表示计划没有选用索引。',
+      points: [
+        ['执行计划检查项', '再看访问方式、预计扫描行数和过滤条件，结合真实参数的数据分布判断原因。'],
+        ['估计值和实测对照', 'rows 是估计值，优化后要用同一组参数比较计划及实际耗时。']
+      ]
+    },
+    [
+      ['为什么建了索引，优化器还是可能选全表扫？', '如果要取很大比例的数据，走二级索引后逐条回表可能比顺序扫描更贵。拿真实参数、统计信息和实际延迟验证。'],
+      ['如果只取索引里已经包含的列，还需要回表吗？', '覆盖索引可以直接提供所需列；要取未覆盖的列时，InnoDB 二级索引通常要再根据主键查询聚簇索引。']
+    ],
+    '能解释一份具体执行计划即可。估算值、实际扫描数据和接口总耗时分别判断。',
+    '通用考点 · MySQL 执行计划',
+    [source('mysql','1780933295463231490'),doc('MySQL · EXPLAIN 输出','https://dev.mysql.com/doc/refman/8.0/en/explain-output.html')]),
+  q('boot',1,'',['Spring'],'Spring Boot / MyBatis','Spring Boot 和 MyBatis 在接口链路里各负责什么？',['Spring 接请求','Service 调 Mapper','执行 SQL 与结果映射'],
+    '一次按商品 ID 查价格的请求最终执行了带参数的 SQL。请从 Controller 讲到 Mapper，指出谁负责组装组件，谁负责绑定 SQL 参数。',
+    {
+      lead: 'Spring Boot 负责装配这条链路的基础设施，MyBatis 负责把 Mapper 调用变成带参数的 SQL 并映射结果。',
+      points: [
+        ['入口到 Mapper', 'Spring MVC 让 Controller 接收商品 ID，再交给 Service 调用注入的 Mapper 动态代理。Spring Boot 按类路径、配置和已有 Bean 等条件自动配置相关组件。'],
+        ['执行与结果回传', 'Mapper 动态代理把方法定位到映射语句，经 SqlSession 执行。MyBatis 用 PreparedStatement 为 #{id} 的占位符绑定商品 ID，执行后把结果映射给 Service，再由 Controller 响应。']
+      ]
+    },
+    [
+      ['如果用户可以切换排序字段，你会怎样把这个选项传给 MyBatis？', '#{value} 通过占位符绑定参数值，数据库把它当数据。${value} 是把文本直接插进 SQL，原样拼接用户输入会带来注入风险。排序列这类 SQL 标识符应从固定白名单里映射，比如只接受前端选项 price 或 time，再换成代码预先定义的列名。']
+    ],
+    '会画 Controller、Service、Mapper、MySQL 四层。能给条件装配和参数绑定各举一个例子。',
+    '通用考点 · Spring Boot、MyBatis',[source('spring'),doc('MyBatis · Mapper XML','https://mybatis.org/mybatis-3/sqlmap-xml.html')]),
+  q('sse',2,'',['计算机网络'],'HTTP / 流式交互','什么时候用 SSE，什么时候用 WebSocket？',['选择传输方向','确定交互方式','处理连接与重连'],
+    '聊天页面需要逐段显示模型回复，协作文档需要双方随时发编辑操作。分别会选哪种连接，哪条需求决定了你的选择？',
+    {
+      lead: '模型回复逐段显示用 SSE，协作文档的双向实时操作用 WebSocket。',
+      points: [
+        ['服务端推送', 'SSE 用 HTTP 的 text/event-stream 响应持续发送事件。浏览器原生 EventSource 只发 GET，可用普通 POST 先提交用户问题，再用 GET 订阅输出。'],
+        ['双向会话', 'WebSocket 建连后双方都可以主动发消息，适合同时上传编辑操作与推送他人改动。'],
+        ['断线重连', 'SSE 可借助事件 ID 和服务端重放恢复进度。WebSocket 应用自行设计重连、补发和心跳。']
+      ]
+    },
+    [
+      ['断线重连后，客户端怎样接着读上次没收到的事件？', '给事件分配 ID，并在服务端保留可重放的记录。EventSource 重连时可携带 Last-Event-ID，服务端从相应位置继续。'],
+      ['连接已经建立却迟迟看不到第一段输出，代理可能做了什么？', 'Nginx 可能缓冲了上游响应。可在流式路由设 proxy_buffering off，或让上游响应带 X-Accel-Buffering: no，并在应用端及时 flush。对照应用写出与浏览器首段到达时间确认是否恢复。']
+    ],
+    '项目当前对话入口按自己的实际接口讲。遇到明确要求流式应用的岗位，再加练断线恢复、心跳和网关超时。',
+    '按岗位补 · 流式应用场景',[doc('WHATWG · Server-sent events','https://html.spec.whatwg.org/multipage/server-sent-events.html'),doc('IETF · WebSocket','https://www.rfc-editor.org/rfc/rfc6455')]),
+  q('tcp-handshake',1,'',['计算机网络'],'计算机网络 / TCP','第三次握手的 ACK 丢了，谁还在等？',['写出两端状态','跟踪双方初始序号','判断重传后的变化'],
+    '客户端收到了 SYN+ACK，发出最后的 ACK。假设该 ACK 在路上丢失，客户端暂时也不发数据。分别站在两端说，此时连接是什么状态。',
+    {
+      lead: '通常客户端已进入 ESTABLISHED，服务端仍在 SYN-RECEIVED。',
+      points: [
+        ['服务端还在等什么', '服务端发出的初始序号还没有得到确认。'],
+        ['重传和确认', '它会重传 SYN+ACK；客户端收到重传后再发 ACK。'],
+        ['服务端完成时机', '该 ACK 到达后，服务端才能确认握手完成。']
+      ]
+    },
+    [
+      ['如果客户端马上发出第一段数据，服务端还要另等一个纯 ACK 吗？','只要该数据段带着有效的 ACK，正确确认了服务端的 SYN，服务端就可以完成握手，再处理数据。']
+    ],
+    '把 SYN 的序号写成 x、SYN+ACK 的序号写成 y。能分别写出双方确认的是 x+1 和 y+1，并说出丢包瞬间两端的状态。',
+    '携程 AI 面 · 三次握手。丢包条件为本站改编。',
+    [doc('携程面经原帖','https://www.xiaohongshu.com/discovery/item/6a954de0000000002503cad3?source=webshare&xhsshare=pc_web&xsec_token=ABlydrJsggI0G7JlDFuvjVtgrRR8HUyp8r6ZWkY0x6hII=&xsec_source=pc_share'),doc('RFC 9293 · 建立连接','https://www.rfc-editor.org/rfc/rfc9293.html#name-establishing-a-connection')]),
+  q('binary-first',1,'',['集合与算法'],'手写算法 / 二分查找','有重复值时，怎样找到第一次出现的位置？',['确定搜索区间','决定相等时移动哪端','检查退出位置'],
+    '请用 Java 写 firstIndex(int[] a, int target)。数组非 null、按升序排列，可以有重复值；目标不存在返回 -1。先手写，再用 [1, 2, 2, 4] 查 2 验算。',
+    {
+      lead: '我在左闭右开的 [0, n) 区间里找第一个大于等于 target 的位置，再确认值是否等于 target。',
+      points: [
+        ['中点与收缩', 'while (l < r) 循环，mid = l + ((r - l) >>> 1)。a[mid] < target 时令 l = mid + 1，否则令 r = mid，给左边的重复值留机会。'],
+        ['退出校验', '区间合拢后，仅当 l < a.length && a[l] == target 时返回 l，否则返回 -1。'],
+        ['复杂度', '时间 O(log n)，额外空间 O(1)。']
+      ]
+    },
+    [
+      ['为什么遇到等于目标的中点不能直接返回？','在 [1, 2, 2, 4] 找 2 时，第一轮中点可能就是下标 2；题目要求返回下标 1，所以要继续收紧右边界。'],
+      ['哪几个输入最容易暴露退出后的下标错误？','空数组查任何数应返回 -1；[2, 2] 查 2 应返回 0；[1, 2] 查 3 会使左边界到达数组长度，应返回 -1。再用 [1, 3] 查 2，检查找到插入位置却不等于目标的情况。']
+    ],
+    '合上代码，用空数组、重复值、目标在两数之间和目标大于最大值各走一遍。每轮区间都应变小，退出后才能读候选位置。',
+    'OPPO 面经 · 二分查找与测试。重复值、返回约定和示例由本站补充。',
+    [doc('OPPO 面经原帖','https://www.xiaohongshu.com/discovery/item/6aa374cc000000002901a926?source=webshare&xhsshare=pc_web&xsec_token=AB-Hkme4l8KLkBLtjLV9XjJkmYwwpGkJLvD1f3Ul5TqL4=&xsec_source=pc_share')],
+    `int firstIndex(int[] a, int target) {
+    int l = 0, r = a.length;
+    while (l < r) {
+        int mid = l + ((r - l) >>> 1);
+        if (a[mid] < target) l = mid + 1;
+        else r = mid;
+    }
+    return l < a.length && a[l] == target ? l : -1;
+}`),
+  q('leaderboard',2,'',['Redis','系统设计'],'系统设计 / Redis','百万用户排行榜，怎样查前十和我的名次？',['问清排名规则','组织分数和用户 ID','验算同分情况'],
+    '每位用户只有一个当前积分。输入是用户 ID 和最新总分，产品要实时展示前十，也要能查指定用户的名次。你会怎样存、怎样更新、怎样查？',
+    {
+      lead: '我用 Redis ZSet 存用户和最新积分，更新分数、查前十和查个人有序位置都可以直接做。',
+      points: [
+        ['查询和复杂度', '用 ZADD 写最新总分，ZRANGE board 0 9 REV WITHSCORES 查前十，ZREVRANK 查个人位置并加一。更新和查名次是 O(log N)，查前十是 O(log N + 10)。无成员时显示未上榜。'],
+        ['同分与竞赛排名', '默认同分按逆字典序分位置。要显示并列，以 ZSCORE 取个人分数，再用 ZCOUNT board (分数 +inf 统计严格更高的人，结果加一。'],
+        ['百万级 BigKey 与热点', '对高频 Top10 做短 TTL 缓存或定时快照。单个 ZSet 过大时可分片分榜，合并各分片 Top10 求全局前十，精确全局名次按分片汇总更高分人数或由离线快照提供。']
+      ]
+    },
+    [
+      ['两个人同分要显示并列第几名，ZREVRANK 加一还够吗？','ZREVRANK 给的是有序位置。竞赛排名用 ZCOUNT 排除等于当前分数的人，只数更高分再加一。100、90、90、80 分分别排第 1、2、2、4 名。']
+    ],
+    '用四个用户手算前十和同分名次。再向同一用户重复发送同一个总分，说明为什么不该把这次输入当作增量再加一遍。',
+    '携程 AI 面 · 百万用户排行榜。积分写入方式、并列规则为本站练习设定。',
+    [doc('携程面经原帖','https://www.xiaohongshu.com/discovery/item/6a954de0000000002503cad3?source=webshare&xhsshare=pc_web&xsec_token=ABlydrJsggI0G7JlDFuvjVtgrRR8HUyp8r6ZWkY0x6hII=&xsec_source=pc_share'),doc('Redis · 有序集合','https://redis.io/docs/latest/develop/data-types/sorted-sets/')]),
+  q('agent-doc-access',2,'',['AI 应用','系统设计'],'AI 应用 / RAG 权限','两个团队同名的文档，助手可以把哪份交给模型？',['确认请求身份','限定候选文档','核对最终引用'],
+    '研发助手能查团队文档。甲、乙团队各有一份《支付接口》，员工只属于甲。请设计一次“查最新版支付接口”的查询流程。',
+    {
+      lead: '员工只属于甲团队时，服务端只允许甲团队授权的《支付接口》片段进入模型上下文。',
+      points: [
+        ['检索前 Pre-filter', '从登录态取得员工身份与当前 ACL，在检索入口按租户、团队和文档权限做元数据过滤，只在授权范围内选择最新可读版本。'],
+        ['入模前二次鉴权', '组装 Prompt 前逐片段核对文档 ID、归属和实时读取权限。撤权或版本变化的片段剔除，没有证据就回复资料不足。'],
+        ['交付与缓存', '引用输出限定在授权证据集合，缓存按权限范围复用且命中时校验当前权限。鉴权由服务端代码强制执行，Prompt 只负责约束回答表达。']
+      ]
+    },
+    [
+      ['乙团队文档曾经可读，今天刚被撤权，怎样验收？','先用同一账号在撤权前后各查一次，再检查候选、送给模型的片段、最终引用和旧缓存。缓存复用也应满足当前权限，撤权后乙团队内容不能进入回答链。']
+    ],
+    '用“仅甲可读、两边可读、刚被撤权”三种身份状态推演。每次分别指出允许进入模型上下文的文档和最终允许展示的引用。',
+    '长鑫存储面经 · 企业 Agent 权限。团队文档及撤权场景为本站设计练习。',
+    [doc('长鑫面经原帖','https://www.xiaohongshu.com/discovery/item/6a9a4444000000002a006c45?source=webshare&xhsshare=pc_web&xsec_token=AB0vDO22V2ByZjFsFg2lXOSRUXvwX06Fz8KGCpxsAFNhI=&xsec_source=pc_share'),doc('OWASP · 授权检查','https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html')]),
+  q('gcdiag',2,'',['JVM','性能排查'],'JVM / 排查','接口变慢，怎么判断是不是 GC？',['对齐延迟时间段','检查 GC 日志与堆曲线','区分分配、留存和外部等待'],
+    '接口延迟尖峰持续 800 毫秒，同一时段出现了一次 12 毫秒的 GC 暂停。仅靠这两条记录能把原因归给 GC 吗？下一条证据去哪里找？',
+    {
+      lead: '单次 12 毫秒暂停解释不了全部 800 毫秒。',
+      points: [
+        ['对齐时间线', '先把请求、所有暂停的起止时间排在同一条时间线上，再对照线程池排队和下游调用各耗了多久。'],
+        ['检查 GC 的间接影响', '若怀疑 GC 还有间接影响，再查同窗 CPU 竞争、分配速率及回收后的堆占用。']
+      ]
+    },
+    [
+      ['如果回收之后堆降到正常水位，但 GC 仍很频繁，你会先看分配还是对象泄漏？', '先看分配。回收后能回到稳定水位，说明大量对象可以回收，可能只是短命对象创建太快。可以用 JFR 看高分配的调用栈，再和请求量、序列化或大对象创建对齐。如果多次回收后的存活量仍持续抬升，再重点检查长期持有和引用链。']
+    ],
+    '能说明排查证据与下一步即可。使用假设场景练习，项目经历以实际做过的诊断为准。',
+    '按岗位补 · Java 服务诊断',
+    [doc('Oracle · G1 调优指南','https://docs.oracle.com/en/java/javase/17/gctuning/garbage-first-garbage-collector-tuning.html'),gcInterview])
+];
+const tiers = ['项目优先','通用高频','按岗位补'];
+const categories = ['MySQL','Redis','Java 并发','Spring','Kafka','JVM','集合与算法','计算机网络','AI 应用','系统设计','性能排查'];
+const get = id => document.getElementById(id);
+const create = (tag,label,style) => {
+  const el = document.createElement(tag);
+  if (label) el.textContent = label;
+  if (style) el.className = style;
+  return el;
+};
+function searchAnswer(answer) {
+  if (typeof answer === 'string') return answer;
+  const original = answer.lead + answer.points.map(([,body])=>body).join('');
+  return original + ' ' + answer.points.map(([title])=>title).join(' ');
+}
+function renderAnswer(answer) {
+  const target = get('response');
+  if (typeof answer === 'string') {
+    target.replaceChildren(create('p',answer));
+    return;
+  }
+  const points = create('ol',null,'answer-points');
+  for (const [title,body] of answer.points) {
+    const point = create('li');
+    point.append(create('strong',title+'：'),document.createTextNode(body.replace(/[，；]$/,'。')));
+    points.append(point);
+  }
+  target.replaceChildren(create('p',answer.lead,'answer-lead'),points);
+}
+const storage = 'java-interview-study.v1';
+const questionById = new Map(rows.map(row=>[row.id,row]));
+for (const [id,[topic,title,response]] of Object.entries(coverageNodeCards)) {
+  questionById.set(id,{id,topic,title,response,project:'',flow:[],followups:[],node:true,
+    code:'学习书桌 · 导图分支练习',links:[['打开对应导图节点','mindmap.html#node='+id]]});
+}
+// Allocate ten places by largest remainder, then alternate categories within the set.
+function mixedSet(groups) {
+  const total = groups.reduce((sum,g)=>sum+Math.round(g.percent*10),0);
+  const slots = groups.map(group=>{
+    const scaled = Math.round(group.percent*10)*10;
+    return {group,count:Math.floor(scaled/total),remainder:scaled%total};
+  });
+  const left = 10-slots.reduce((sum,s)=>sum+s.count,0);
+  [...slots].sort((a,b)=>b.remainder-a.remainder).slice(0,left).forEach(s=>s.count++);
+  const chosen = new Set();
+  for (let round=0;round<Math.max(...slots.map(s=>s.count));round++) {
+    for (const {group,count} of slots) {
+      if (round>=count) continue;
+      const id=group.ids.find(id=>!chosen.has(id));
+      if (id) chosen.add(id);
+    }
+  }
+  return [...chosen];
+}
+const decks = new Map();
+for (const [track,data] of Object.entries(coverageTracks)) {
+  for (const level of ['broad','fine']) {
+    for (const [slug,title,percent,ids] of data[level]) {
+      const key=track+'-'+slug;
+      decks.set(key,{key,track,level,title,percent,ids:ids.split(' ')});
+    }
+  }
+  const broad=[...decks.values()].filter(d=>d.track===track && d.level==='broad');
+  const key=track+'-mix';
+  decks.set(key,{key,track,level:'broad',title:data.title+' · 按权重练 10 题',ids:mixedSet(broad)});
+}
+const known = new Set(questionById.keys());
+let saved = [];
+try {
+  const stored = JSON.parse(localStorage.getItem(storage) || '[]');
+  if (Array.isArray(stored)) saved = stored.filter(id=>known.has(id));
+} catch {}
+const practiced = new Set(saved);
+const state = {tier:-1, project:'', category:'', selected:rows[0].id, revealed:false, followIndex:0};
+let activeDeck=null, chartTrack='backend', chartLevel='broad';
+const previous = window.DeskProgress?.initial;
+const previousQuestion = rows.find(row => row.id === previous?.selected);
+if (previousQuestion) {
+  if ([-1,0,1,2].includes(previous.tier)) state.tier = previous.tier;
+  state.project = previous.project === previousQuestion.project ? previous.project : '';
+  if (previousQuestion.categories.includes(previous.category)) state.category = previous.category;
+  if (typeof previous.query === 'string') get('query').value = previous.query;
+  state.selected = previousQuestion.id;
+}
+const linkedId = new URLSearchParams(location.search).get('question');
+if (rows.some(row=>row.id===linkedId)) {
+  state.tier = -1;
+  state.project = '';
+  state.category = '';
+  state.selected = linkedId;
+  get('query').value = '';
+  // Consume the entry link so a reload resumes the question the reader reached.
+  const pageUrl = new URL(location.href);
+  pageUrl.searchParams.delete('question');
+  try { history.replaceState(history.state,'',pageUrl.href); } catch {}
+}
+for (const category of ['',...categories]) {
+  const button = create('button',category || '全部知识点','pill');
+  button.type = 'button';
+  button.dataset.category = category;
+  button.append(create('span',null,'topic-count'));
+  button.addEventListener('click',()=>{
+    state.category = category;
+    render();
+  });
+  get('categories').append(button);
+}
+function scopedQuestions() {
+  if (activeDeck) return activeDeck.ids.map(id=>questionById.get(id));
+  const terms = get('query').value.toLowerCase().split(/\s+/).filter(Boolean);
+  return rows.filter(row => {
+    if (state.project && row.project !== state.project) return false;
+    if (!terms.length) return state.tier === -1 || row.tier === state.tier;
+    const text = [row.title,row.project,row.topic,...row.categories,row.prompt,row.code,searchAnswer(row.response),...row.flow,
+      ...row.followups.flat()].join(' ').toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+}
+function matching(scope = scopedQuestions()) {
+  return !activeDeck && state.category ? scope.filter(row => row.categories.includes(state.category)) : scope;
+}
+function render() {
+  const scope = scopedQuestions();
+  const list = matching(scope);
+  if (!list.some(row=>row.id===state.selected)) {
+    setSelection(list[0]?.id);
+  }
+  const searching = Boolean(get('query').value.trim());
+  get('projects').hidden = Boolean(activeDeck) || (state.tier > 0 && !searching);
+  get('query').hidden = Boolean(activeDeck);
+  get('categories').closest('fieldset').hidden = Boolean(activeDeck);
+  get('deck-tools').hidden = !activeDeck;
+  get('queue-title').textContent = activeDeck ? activeDeck.title+' · 练习题目' : '练习题目';
+  document.querySelector('.route').hidden = Boolean(activeDeck);
+  document.querySelectorAll('[data-tier]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.tier)===(searching ? -1 : state.tier))));
+  document.querySelectorAll('[data-project]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.project===state.project)));
+  if (!activeDeck) for (const button of get('categories').children) {
+    const category = button.dataset.category;
+    const count = category ? scope.filter(row => row.categories.includes(category)).length : scope.length;
+    const selected = category === state.category;
+    button.setAttribute('aria-pressed',String(selected));
+    button.setAttribute('aria-label',(category || '全部知识点')+'，'+count+' 题');
+    button.lastElementChild.textContent = count;
+    button.disabled = Boolean(category) && !selected && count === 0;
+  }
+  const done = list.filter(row=>practiced.has(row.id)).length;
+  get('progress').textContent = '当前 '+list.length+' 题，已练 '+done+' 题'+(activeDeck?'':' · 常规题库已练 '+rows.filter(row=>practiced.has(row.id)).length+' / '+rows.length);
+  const focused = document.activeElement?.dataset.question;
+  get('questions').replaceChildren(...list.map((row,position)=>{
+    const button = create('button',null,'item');
+    button.type = 'button';
+    button.dataset.question = row.id;
+    button.setAttribute('aria-current',String(row.id===state.selected));
+    const text = create('span');
+    text.append(create('strong',row.title),create('small',[row.node?'导图练习':row.project || tiers[row.tier],row.topic,practiced.has(row.id)?'已练':''].filter(Boolean).join(' · ')));
+    button.append(create('span',String((activeDeck?position:rows.indexOf(row))+1).padStart(2,'0'),'index'),text);
+    button.addEventListener('click',()=>select(row.id,true));
+    const li = create('li');
+    li.append(button);
+    return li;
+  }));
+  const index = list.findIndex(row=>row.id===state.selected);
+  get('reader').hidden = index < 0;
+  get('empty').hidden = index >= 0;
+  if (focused) get('questions').querySelector('[data-question="'+focused+'"]')?.focus({preventScroll:true});
+  if (index < 0) return;
+  const row = list[index];
+  get('flags').replaceChildren(create('span',row.node?'导图练习':tiers[row.tier],row.tier===2?'flag later':'flag'),create('span',row.project || '通用', 'flag topic'),create('span',row.topic,'flag topic'));
+  get('question').textContent = row.title;
+  get('hints').hidden=!row.flow.length;
+  get('prompt').hidden=!row.prompt;
+  get('show-follow').hidden=!row.followups.length;
+  get('scope').hidden=get('scope').previousElementSibling.hidden=!row.scope;
+  get('flow').replaceChildren(...row.flow.map(label=>create('li',label)));
+  for (const key of ['prompt','scope']) get(key).textContent = row[key] || '';
+  renderAnswer(row.response);
+  get('sample').hidden = !row.sample;
+  get('sample').querySelector('code').textContent = row.sample;
+  if (row.followups.length) renderFollow(row);
+  get('code').textContent = row.code;
+  get('links').replaceChildren(...row.links.map(([name,url])=>{
+    const link = create('a',name);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }));
+  get('mark').textContent = practiced.has(row.id)?'已练 · 点击取消':'标记已练';
+  get('mark').setAttribute('aria-pressed',String(practiced.has(row.id)));
+  get('position').textContent = '第 '+(index+1)+' / '+list.length+' 题';
+  window.DeskProgress?.remember({selected:row.id,deck:activeDeck?.key,project:state.project,category:state.category,tier:state.tier,query:get('query').value},row.title);
+  get('prev').disabled = index===0;
+  get('next').disabled = index===list.length-1;
+  renderReveal();
+}
+function renderReveal() {
+  get('answer').hidden = !state.revealed;
+  get('reveal').setAttribute('aria-expanded',String(state.revealed));
+  get('reveal').textContent = state.revealed?'收起主问题参考答案':'展开主问题参考答案';
+}
+function showFollow(open) {
+  get('follow-panel').hidden = !open;
+  get('show-follow').setAttribute('aria-expanded',String(open));
+  get('show-follow').textContent = open?'收起追问':'看面试官追问';
+  if (!open) get('follow-details').open = false;
+}
+function renderFollow(row) {
+  const items = row.followups;
+  const [question,answer] = items[state.followIndex];
+  get('follow').textContent = question;
+  get('followAnswer').textContent = answer;
+  get('follow-nav').hidden = items.length === 1;
+  get('follow-prev').disabled = state.followIndex === 0;
+  get('follow-next').disabled = state.followIndex === items.length - 1;
+  get('follow-position').textContent = '追问 '+(state.followIndex+1)+' / '+items.length;
+}
+function moveFollow(step) {
+  const row = questionById.get(state.selected);
+  if (!row?.followups[state.followIndex + step]) return;
+  state.followIndex += step;
+  get('follow-details').open = false;
+  renderFollow(row);
+}
+function setSelection(id) {
+  state.selected = id;
+  state.revealed = false;
+  state.followIndex = 0;
+  get('hints').open = false;
+  get('sources').open = false;
+  showFollow(false);
+}
+function select(id, focus) {
+  setSelection(id);
+  render();
+  if (focus) get('question').focus();
+}
+document.querySelectorAll('[data-tier]').forEach(b=>b.addEventListener('click',()=>{
+  state.tier=Number(b.dataset.tier);
+  state.project='';
+  get('query').value='';
+  render();
+  get('queue-title').focus();
+}));
+document.querySelectorAll('[data-project]').forEach(b=>b.addEventListener('click',()=>{
+  state.project=b.dataset.project;
+  render();
+}));
+get('query').addEventListener('input',()=>{
+  if (state.tier > 0 && !get('query').value.trim()) state.project = '';
+  render();
+});
+get('reset-filters').addEventListener('click',()=>{
+  state.tier = -1;
+  state.project = '';
+  state.category = '';
+  get('query').value = '';
+  render();
+  get('query').focus();
+});
+get('reveal').addEventListener('click',()=>{
+  state.revealed=!state.revealed;
+  renderReveal();
+});
+get('show-follow').addEventListener('click',()=>showFollow(get('follow-panel').hidden));
+get('follow-prev').addEventListener('click',()=>moveFollow(-1));
+get('follow-next').addEventListener('click',()=>moveFollow(1));
+get('mark').addEventListener('click',()=>{
+  if (practiced.has(state.selected)) practiced.delete(state.selected);
+  else practiced.add(state.selected);
+  try {localStorage.setItem(storage,JSON.stringify([...practiced]));} catch {}
+  render();
+});
+function moveQuestion(offset) {
+  const list = matching();
+  const target = list[list.findIndex(row=>row.id===state.selected)+offset];
+  if (target) select(target.id,true);
+}
+get('prev').addEventListener('click',()=>moveQuestion(-1));
+get('next').addEventListener('click',()=>moveQuestion(1));
+window.DeskProgress?.bindArrowNavigation(direction => get(direction < 0 ? 'prev' : 'next'));
+function chartHref(track,level) { return '#chart='+track+'-'+level; }
+function chartChoice(label,href,current) {
+  const link=create('a',label);
+  link.href=href;
+  if (current) link.setAttribute('aria-current','true');
+  return link;
+}
+function renderChart() {
+  const scale=chartLevel==='broad'?40:15;
+  get('chart-tracks').replaceChildren(...Object.entries(coverageTracks).map(([id,track])=>
+    chartChoice(track.title,chartHref(id,chartLevel),chartTrack===id)));
+  get('chart-levels').replaceChildren(...[['broad','大类覆盖'],['fine','细分考点 TOP 6']].map(([id,title])=>
+    chartChoice(title,chartHref(chartTrack,id),chartLevel===id)));
+  get('chart-scale').textContent='原图刻度 0–'+scale+'% · 点考点进入对应题库';
+  get('chart-list').replaceChildren(...coverageTracks[chartTrack][chartLevel].map(([slug,title,percent])=>{
+    const key=chartTrack+'-'+slug, li=create('li'), link=chartChoice(null,'#bank='+key,activeDeck?.key===key);
+    link.className='chart-entry';
+    link.setAttribute('aria-label',title+'，覆盖率 '+percent+'%，进入 '+decks.get(key).ids.length+' 题的专项题库');
+    const track=create('span',null,'chart-track'),bar=create('span',null,'chart-bar');
+    track.setAttribute('aria-hidden','true');
+    bar.style.width=(percent/scale*100)+'%';
+    track.append(bar);
+    link.append(create('strong',title),create('b',percent+'%'),track);
+    li.append(link);
+    return li;
+  }));
+  get('mixed-link').href='#bank='+chartTrack+'-mix';
+  get('mixed-link').textContent='按权重练 10 题 →';
+  get('back-chart').href=chartHref(chartTrack,chartLevel);
+}
+function showRoute(initial=false) {
+  const hash=location.hash, chart=/^#chart=(backend|agent)-(broad|fine)$/.exec(hash);
+  let key=hash.startsWith('#bank=')?hash.slice(6):'';
+  if (initial && !hash && !linkedId && new URLSearchParams(location.search).has('resume')) key=previous?.deck;
+  activeDeck=decks.get(key) || null;
+  if (activeDeck) {
+    chartTrack=activeDeck.track;
+    chartLevel=activeDeck.level;
+    const resume=initial && previous?.deck===key && activeDeck.ids.includes(previous.selected);
+    setSelection(resume?previous.selected:activeDeck.ids[0]);
+  } else if (chart) {
+    [,chartTrack,chartLevel]=chart;
+  }
+  renderChart();
+  render();
+  if (activeDeck) get('question').focus();
+  else if (chart) get('coverage-title').focus();
+  else if (!initial && hash==='#all-questions') get('query').focus();
+}
+window.addEventListener('hashchange',()=>showRoute());
+get('coverage').addEventListener('click',event=>{
+  const target=event.target.closest('a');
+  if (target?.hash===location.hash && location.hash.startsWith('#bank=')) get('question').focus();
+});
+showRoute(true);
+</script>
+<script>
+const menuToggle = document.querySelector('.map-menu-toggle');
+const mapMenu = document.getElementById('map-menu');
+menuToggle.addEventListener('click', () => {
+  menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') !== 'true'));
+});
+mapMenu.addEventListener('click', event => {
+  if (!event.target.closest('a,button') || !menuToggle.offsetWidth) return;
+  menuToggle.setAttribute('aria-expanded', 'false');
+  if (mapMenu.contains(document.activeElement) || document.activeElement === document.body) menuToggle.focus({preventScroll:true});
+});
+</script>
+</body>
+</html>

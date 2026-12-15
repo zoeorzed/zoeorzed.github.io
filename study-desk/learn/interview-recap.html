@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="zh-CN" data-desk-page="interview-recap">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>真实面试复盘 · Java 面试考点地图</title>
+<link rel="stylesheet" href="../desk-study.css">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f8; --panel: #fff; --ink: #182e35; --sub: #50636a;
+  --line: #d8e1e3; --soft: #edf2f3; --active: #e1efec;
+  --primary: #116b69; --on-primary: #fff; --focus: #197a90;
+  --review-warn: #79431e; --review-warn-bg: #fff0db;
+  font: 16px/1.7 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101a1e; --panel: #17262b; --ink: #e4edef; --sub: #a5b8bf;
+    --line: #364b53; --soft: #20333a; --active: #26423f;
+    --primary: #9cd9d0; --on-primary: #102d2b; --focus: #a4dce7;
+    --review-warn: #ffd3a0; --review-warn-bg: #493421;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: 1.65rem; font-weight: 650; line-height: 1.3; letter-spacing: -.02em; }
+h2 { font-size: 1.35rem; font-weight: 600; line-height: 1.45; }
+h3 { font-size: 1rem; line-height: 1.45; }
+a { color: var(--primary); text-underline-offset: .2em; }
+button,input,select,textarea { font: inherit; color: inherit; }
+button,select,summary { cursor: pointer; }
+input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; background: var(--panel); color: var(--ink); }
+:is(a,button,input,select,textarea,summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.desk-homebar {
+  display: flex; align-items: center; gap: 6px 18px; min-height: 38px; padding: 0 clamp(12px,3vw,40px);
+  background: var(--panel); border-bottom: 1px solid var(--line); color: var(--primary);
+  font: 600 13px/1.4 "Microsoft YaHei",system-ui,sans-serif;
+}
+.desk-homebar a { color: inherit; text-decoration: none; padding: 8px 4px; }
+.desk-homebar a:hover { text-decoration: underline; }
+@media (prefers-color-scheme: dark) {
+  .desk-homebar { background: var(--panel); border-bottom-color: var(--line); color: var(--primary); }
+}
+.wrap { max-width: 1640px; margin: auto; padding: 32px 30px 22px; }
+.title-row { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 13px 13px 13px 3px;
+  background: var(--primary); color: var(--on-primary); font-weight: 650;
+}
+.eyebrow { color: var(--primary); font-size: .76rem; font-weight: 600; letter-spacing: .13em; }
+.page-intro { margin-top: 16px; color: var(--sub); font-size: .9rem; }
+.layout { display: grid; grid-template-columns: minmax(174px,224px) minmax(0,1fr); align-items: start; gap: 26px; margin-top: 26px; }
+.sidebar { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; padding: 4px; }
+.filters { display: grid; gap: 10px; margin-bottom: 14px; }
+.filters label,.topic-nav-title { display: block; color: var(--sub); font-size: .82rem; font-weight: 600; margin: 0 0 4px; }
+.filters input,.filters select { width: 100%; min-width: 0; font-size: .875rem; }
+.topic-navigation { padding-top: 12px; border-top: 1px solid var(--line); }
+.topic-nav-title { margin-left: 10px; }
+.topic-nav { display: grid; gap: 3px; }
+.topic-nav a { padding: 8px 10px; border-radius: 9px; color: var(--ink); font-size: .875rem; text-decoration: none; }
+.topic-nav a:hover { background: var(--soft); }
+.topic-nav a[aria-current="location"] { background: var(--active); color: var(--primary); font-weight: 600; }
+#topics-toggle { display: none; }
+.results { min-width: 0; }
+.recap-review { display: grid; gap: 6px; margin-bottom: 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.recap-review-summary { color: var(--sub); font-size: .875rem; font-variant-numeric: tabular-nums; }
+#recap-review-progress { width: 100%; height: 6px; accent-color: var(--primary); }
+.result-count { color: var(--sub); font-size: .875rem; margin: 0 0 8px; }
+.topic,.empty,.desk-study-panel.desk-oral {
+  padding: 24px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--panel); color: var(--ink);
+}
+.topic h2 { margin-bottom: 12px; }
+.question,.feedback-round { border-top: 1px solid var(--line); }
+.topic,.question,#question-practice,#question-search,#result-count,#desk-oral-practice { scroll-margin-top: 14px; }
+.question > summary,.feedback-round > summary { padding: 10px; border-radius: 8px; overflow-wrap: anywhere; font-weight: 600; }
+.question > summary:hover,.feedback-round > summary:hover { background: var(--soft); }
+.question[open] > summary,.feedback-round[open] > summary { background: var(--active); }
+.question-badges { display: inline-flex; max-width: 100%; gap: 5px; margin-inline-start: 8px; vertical-align: .08em; flex-wrap: wrap; }
+.question-review-badge,.question-due-badge { padding: 1px 7px; border-radius: 999px; color: var(--sub); background: var(--soft); font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.question[data-review-state="good"] .question-review-badge { color: var(--primary); background: var(--active); }
+.question[data-review-state="again"] .question-review-badge,.question[data-review-state="hint"] .question-review-badge,.question-due-badge { color: var(--review-warn); background: var(--review-warn-bg); }
+.question-meta { display: block; padding-left: 18px; margin-top: 2px; font-size: .8125rem; color: var(--sub); font-weight: 400; }
+.question-body { display: grid; gap: 9px; padding: 8px 0 12px; }
+.feedback-round .question-body,.desk-answer-grid,#desk-oral-answer { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.feedback-round .question-body > div,.desk-answer-grid > div,#desk-oral-answer > div {
+  min-width: 0; padding: 14px; background: var(--soft); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; overflow-wrap: anywhere;
+}
+.desk-answer-grid > .reference,#desk-oral-answer > .reference,.feedback-round .question-body > .reference { background: var(--active); }
+.feedback-round .question-body h3,.desk-answer-grid h3,#desk-oral-answer h3 { color: var(--primary); margin-bottom: 6px; }
+.reference .ref-lead { font-weight: 600; }
+.reference .ref-points { margin: .45em 0 0; padding-inline-start: 1.4em; }
+.reference .ref-points li + li { margin-block-start: .35em; }
+.reference .ref-points li::marker { color: var(--primary); font-weight: 650; }
+.feedback-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 14px; margin-bottom: 6px; }
+.feedback-header a,.sources { font-size: .875rem; }
+.feedback-round ul { margin: 0; padding-left: 1.15em; }
+.feedback-round li + li { margin-top: .4em; }
+.sources,.feedback-round .feedback-source,.desk-study-panel .desk-study-status,.desk-study-actions small { color: var(--sub); }
+.feedback-round .feedback-source { margin-top: 8px; font-size: .8125rem; }
+.feedback-exercise { margin-top: 9px; padding: 10px 13px; border-radius: 8px; border-left: 3px solid var(--primary); background: var(--soft); font-size: .9rem; }
+.empty button { margin-top: 8px; }
+.desk-study-panel.desk-oral { margin-top: 26px; }
+.desk-oral label { font-size: .9rem; }
+.oral-timing { color: var(--sub); font-size: .85rem; }
+.oral-timing button { min-height: 32px; padding: 3px 8px; }
+.oral-timing button:disabled { opacity: .65; cursor: default; }
+#desk-oral-timer { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.desk-study-panel textarea { max-width: 58rem; }
+.desk-study-actions button { color: var(--ink); background: var(--panel); border-color: var(--line); border-radius: 9px; }
+.desk-study-actions button:hover,.empty button:hover { background: var(--soft); }
+#desk-oral-reveal { color: var(--on-primary); background: var(--primary); border-color: var(--primary); }
+#desk-oral-reveal:hover { filter: brightness(.94); }
+#desk-oral-status:empty,.desk-study-actions small:empty { display: none; }
+.desk-study-panel a,.desk-study-evidence a,.desk-recap-answer > summary { color: var(--primary); }
+.desk-study-label { color: var(--sub); background: var(--soft); }
+.desk-study-evidence { overflow-wrap: anywhere; }
+.desk-study-evidence li { margin-bottom: 4px; }
+@media (max-width: 1000px) {
+  .wrap { padding: 25px 22px 20px; }
+  .layout { grid-template-columns: 192px minmax(0,1fr); gap: 20px; }
+  .topic,.empty,.desk-study-panel.desk-oral { padding: 18px; }
+}
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0,1fr); margin-top: 20px; gap: 14px; }
+  .sidebar { position: static; max-height: none; overflow: visible; padding: 0; }
+  .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .filter-search { grid-column: 1/-1; }
+  .topic-navigation { border: 0; padding: 0; }
+  #topics-toggle:not([hidden]) { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+  #topics-toggle::after { content: "▾"; }
+  #topics-toggle[aria-expanded="true"]::after { content: "▴"; }
+  #topics-toggle:not([hidden])[aria-expanded="false"] ~ .topic-nav { display: none; }
+  #topics-toggle:not([hidden]) + .topic-nav-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topic-nav { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 6px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+  .feedback-round .question-body,.desk-answer-grid,#desk-oral-answer { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 520px) {
+  .wrap { padding: 20px 14px 16px; }
+  h1 { font-size: 1.38rem; }
+  .topic,.empty,.desk-study-panel.desk-oral { padding: 15px; }
+}
+@media (max-width: 350px) {
+  .filters { grid-template-columns: minmax(0,1fr); }
+}
+</style>
+  <script src="../desk-study-index.js" defer></script>
+  <script src="../desk-progress.js" defer></script>
+  <script src="../desk-study.js" defer></script>
+</head>
+<body>
+<div class="desk-homebar"><a href="../index.html">← 返回书桌</a><a href="interview-map.html">返回考点地图</a></div>
+<main class="wrap">
+  <header class="page-header" aria-labelledby="page-title">
+    <div class="title-row">
+      <span class="brand-mark" aria-hidden="true">复</span>
+      <div><div class="eyebrow">准备面试</div><h1 id="page-title">真实面试复盘</h1></div>
+    </div>
+    <p class="page-intro">安克一面和 11 月 30 日面试。先试着口述，再展开对照现场回答和参考答法。</p>
+  </header>
+  <section class="desk-study-panel desk-oral" id="desk-oral-practice" aria-labelledby="desk-oral-title" hidden>
+    <h2 id="desk-oral-title" tabindex="-1"></h2>
+    <p id="desk-oral-meta" class="desk-study-status"></p>
+    <p id="desk-oral-summary" class="recap-review-summary"></p>
+    <div class="desk-study-actions oral-timing">
+      <span>已思考 / 口述 <span id="desk-oral-timer">00:00</span></span>
+      <button type="button" id="desk-oral-timer-toggle">暂停计时</button>
+      <button type="button" id="desk-oral-timer-reset">重置计时</button>
+    </div>
+    <label for="desk-oral-draft">先用自己的话回答</label>
+    <textarea id="desk-oral-draft" rows="4" maxlength="4000" placeholder="也可以先口头讲，再看参考答法。"></textarea>
+    <div class="desk-study-actions">
+      <button type="button" id="desk-oral-reveal">看现场回答和参考答法</button>
+      <button type="button" id="desk-oral-close">回到题目</button>
+      <button type="button" id="desk-oral-next" hidden>下一题（连刷）</button>
+    </div>
+    <ul id="desk-oral-evidence" class="desk-study-evidence" aria-label="图解字典" hidden></ul>
+    <div id="desk-oral-answer" hidden></div>
+    <div id="desk-oral-rating" class="desk-study-actions" hidden>
+      <button type="button" data-rating="again">卡住了</button>
+      <button type="button" data-rating="hint">需要提示</button>
+      <button type="button" data-rating="good">能独立讲清</button>
+    </div>
+    <p id="desk-oral-status" class="desk-study-status" role="status"></p>
+  </section>
+  <div class="layout" id="question-practice">
+    <aside class="sidebar" aria-label="题目筛选和分类">
+      <div class="filters"><div><label for="interview-filter">面试场次</label>
+        <select id="interview-filter">
+          <option value="">两场面试（70）</option>
+          <option value="nov">11 月 30 日面试（42）</option>
+          <option value="oct">10 月 22 日 · 安克一面（28）</option>
+        </select>
+      </div>
+      <div><label for="review-filter">掌握状态</label>
+        <select id="review-filter">
+          <option value="">全部</option>
+          <option value="unseen">未练</option>
+          <option value="due">当前到期</option>
+          <option value="weak">卡住 / 需提示</option>
+          <option value="good">已掌握</option>
+        </select>
+      </div>
+      <div class="filter-search"><label for="question-search">搜索题目</label><input type="search" id="question-search" placeholder="例如重排、事务、秒杀"></div></div>
+      <div class="topic-navigation">
+        <button type="button" id="topics-toggle" aria-expanded="false" aria-controls="topic-nav" hidden>知识点目录</button>
+        <p class="topic-nav-title" id="topic-nav-title">知识点</p>
+        <nav class="topic-nav" id="topic-nav" aria-labelledby="topic-nav-title">
+          <a href="#java">Java、MyBatis 与 Spring</a>
+          <a href="#rag">RAG、文档分块与检索</a>
+          <a href="#intent">意图识别与检索路由</a>
+          <a href="#memory">会话记忆与 Redis Lua</a>
+          <a href="#agent">Agent 编排、并发与工具调用</a>
+          <a href="#eval">评测、指标与运行追踪</a>
+          <a href="#redis">Redis、MySQL 与秒杀库存</a>
+          <a href="#kafka">Kafka、消息可靠性与幂等</a>
+          <a href="#project">项目介绍、架构与 AI 协作</a>
+          <a href="#intro">自我介绍与项目贡献</a>
+        </nav>
+      </div>
+    </aside>
+    <div class="results">
+  <section class="recap-review" aria-label="真题复盘进度">
+    <p id="recap-review-summary" class="recap-review-summary" role="status">今日已练 0 题 · 总进度 0 / 70 · 已掌握 0 · 到期 0</p>
+    <progress id="recap-review-progress" max="70" value="0" aria-label="真题总进度"></progress>
+  </section>
+  <section class="topic feedback" id="interview-feedback" aria-labelledby="feedback-title">
+    <div class="feedback-header">
+      <h2 id="feedback-title">公司介绍与面试建议</h2>
+      <a href="#result-count">跳到练习题 <span aria-hidden="true">↓</span></a>
+    </div>
+    <details class="feedback-round">
+      <summary>10 月 22 日 · 安克一面</summary>
+      <div class="question-body">
+        <div>
+          <h3>公司与团队介绍</h3>
+          <ul>
+            <li>安克做智能硬件，面试官举了充电宝、耳机、投影和摄像头。耳机翻译是他用来解释软硬结合的例子，耳机采集音频，模型处理翻译。</li>
+            <li>他当时做智能投影与 AI 的结合，组里也做 Agent、智能问答和测评平台。云端岗位需要串联 App、设备和云端流程，较大的需求可能要由云端提出整体方案。他说团队当时用 Go。</li>
+            <li>他提到约半年的新人培养安排，先熟悉系统，之后有机会独立负责模块和跨端联调。团队也有 AI 应用、Skill、Agent 等课程，以及做工具和参赛的机会。</li>
+          </ul>
+          <p class="feedback-source">录音约 00:00–01:24、40:18–45:38</p>
+        </div>
+        <div class="reference">
+          <h3>面试官给你的建议</h3>
+          <ul>
+            <li><strong>先补业务和协作。</strong> 他认为前三个月较难的是熟悉智能硬件场景、理解云端和各端怎样协作。Java 转 Go 在他看来相对次要。</li>
+            <li><strong>主动把需求做完。</strong> 独立负责模块时要理解产品诉求、推进联调、跟进结果，也可以主动提出更好的方案。</li>
+            <li><strong>练习解释架构取舍。</strong> 他指出 Kafka 先排队也是可行方案，讨论的关键是削峰和处理时间。谈到需求持续增加，他建议划清模块职责，并举了 RPC、Kafka 异步和 Prometheus 监控的例子。</li>
+          </ul>
+          <p class="feedback-source">录音约 30:36–31:15、36:42–37:42、40:18–45:38</p>
+        </div>
+      </div>
+    </details>
+    <details class="feedback-round">
+      <summary>11 月 30 日 · 面试复盘</summary>
+      <div class="question-body">
+        <div>
+          <h3>公司与团队介绍</h3>
+          <ul>
+            <li>面试官说，他所在团队有机会从头搭一个 AI 应用，独立负责较完整的项目，接触整体架构和实现。</li>
+            <li>他选择公司的原因包括能亲手搭建项目、理念契合，以及他对团队协作氛围的正面感受。</li>
+          </ul>
+          <p class="feedback-source">录音 34:16–35:39</p>
+        </div>
+        <div class="reference">
+          <h3>面试官给你的建议</h3>
+          <ul>
+            <li><strong>自己用数据排障。</strong> 他指出，你的个人 AI 项目从开发练习到生产实践还缺一段，尤其是运行数据的观测和问题定位。可以搭建监控平台，用实际数据判断问题在哪，再做对应处理。AI 可以协助，定位过程要自己理解。</li>
+            <li><strong>把个人项目讲到具体取舍。</strong> 他认为没有第一段实习很正常。自己从头做过 AI 项目，并能解释为什么选这套技术、碰到问题怎么处理，对实习面试已经有价值。</li>
+            <li><strong>用实践理解生产做法。</strong> 可以从 GitHub、B 站等渠道了解做法，再回到自己的项目试一次。公司也会先做 MVP，经过实际使用和问题反馈再逐步改进。</li>
+          </ul>
+          <p class="feedback-source">录音 28:56、30:50、32:07、33:22</p>
+        </div>
+      </div>
+    </details>
+    <p class="feedback-exercise"><strong>对应到你的项目</strong>　用<a href="project-evaluation.html#cases">离线评测</a>复盘一次答错，再用<a href="project-evaluation.html#observability">在线监控演练</a>说明怎么从告警下钻 Trace、定位瓶颈并复测。</p>
+  </section>
+      <p class="result-count" id="result-count" role="status" tabindex="-1">70 道题 · 10 类知识点</p>
+      <div class="empty" id="empty-results" hidden>
+        <p>没有匹配的题目。</p>
+        <button type="button" id="clear-filters">清除筛选</button>
+      </div>
+    <section class="topic" id="java" data-topic aria-labelledby="java-title">
+      <h2 id="java-title">Java、MyBatis 与 Spring</h2>
+
+      <details class="question" id="N03C" data-interview="nov">
+        <summary>
+          <span class="question-title">你用过 MyBatis-Plus，对吧？</span>
+          <span class="question-meta">11 月 30 日面试 · 02:34</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说是。</p></div>
+          <div class="reference"><h3>参考答法</h3><p>用过，在雅鉴里主要用它做分页、条件查询和基础 CRUD。</p></div>
+        </div>
+      </details>
+      <details class="question" id="N02" data-interview="nov">
+        <summary>
+          <span class="question-title">MyBatis-Plus 的 saveBatch 真的是批量保存吗？</span>
+          <span class="question-meta">11 月 30 日面试 · 02:42</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我只说用过分页和简单查询，没答出批量保存原理。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴用的 MyBatis-Plus 3.4.3，默认的 saveBatch 走 JDBC 批处理，提交给执行器的仍是单行 INSERT。</p><ol class="ref-points"><li><strong>执行器：</strong>MyBatis BATCH 执行器逐条加入批次，默认每 1000 条调用 flushStatements，最后不足一批也会刷出。flush 负责执行，提交由事务边界决定。</li><li><strong>驱动重写：</strong>Connector/J 未开 rewriteBatchedStatements=true 时，MySQL 仍逐条执行。开启后，SQL 也要满足驱动的重写条件，才会合并成一条多 VALUES 的 INSERT。</li><li><strong>显式多值方案：</strong>要稳定生成多 VALUES 的单条 SQL，我会注入 InsertBatchSomeColumn，统一插入列并控制单批大小。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N03" data-interview="nov">
+        <summary>
+          <span class="question-title">Spring 事务失效有哪些场景？</span>
+          <span class="question-meta">11 月 30 日面试 · 03:14</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答了同类调用、非 public、异常被 catch 和回滚规则设置不当。非 public 说得过宽。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我排查事务失效会依次看调用有没有进代理、是否还在同一事务上下文，以及异常触发了哪条回滚规则。</p><ol class="ref-points"><li><strong>代理入口：</strong>this 自调用和手动 new 会绕过代理。雅鉴用 Spring 5.2，声明式事务按 public 方法使用。Spring 6 使用 CGLIB 类代理时默认可拦截可覆写的 protected 和包可见方法，private、final、static 均无法通过类代理拦截。</li><li><strong>线程切换：</strong>常见的 Spring JDBC 事务用 ThreadLocal 绑定连接和事务上下文。切到异步线程或线程池后，原事务不会自动传过去。</li><li><strong>传播行为：</strong>NOT_SUPPORTED 会挂起已有事务并无事务执行。NEVER 要求无事务，有事务时会抛异常。</li><li><strong>回滚规则：</strong>异常被捕获后没有重新抛出或标记回滚，事务仍可能提交。受检异常默认也不回滚，所需规则可以显式配置 rollbackFor。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N04" data-interview="nov">
+        <summary>
+          <span class="question-title">项目里的异常处理是怎么设计的？</span>
+          <span class="question-meta">11 月 30 日面试 · 03:56</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说主要关注模块和功能，异常处理没有仔细看。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴把可预期的业务失败、HTTP 接口异常和异步下单失败放在各自的处理边界。</p><ol class="ref-points"><li><strong>业务提示：</strong>库存不足和重复购买直接返回业务提示。业务异常增多时，我会引入自定义 BizException，统一承载可对外返回的业务码与提示。</li><li><strong>HTTP 异常：</strong>现在由 @RestControllerAdvice 记录意外 RuntimeException 的堆栈，对外返回通用错误。生产中可再用专门的处理器兜住请求参数校验异常和 BizException，分别返回可定位的参数错误与业务错误。</li><li><strong>生产者投递：</strong>Kafka 投递失败时，待投递事件仍留在 Redis，后续继续尝试发送。</li><li><strong>消费者回滚：</strong>写库失败时，条件扣减和插单在同一事务回滚，异常抛给 Kafka 监听容器，失败记录按容器错误处理重投。项目未配置专用 DLQ，生产中会加最大重试、DLQ 和告警，避免毒丸持续阻塞消费。</li></ol></div>
+        </div>
+      </details>
+    </section>
+    <section class="topic" id="rag" data-topic aria-labelledby="rag-title">
+      <h2 id="rag-title">RAG、文档分块与检索</h2>
+
+      <details class="question" id="N05" data-interview="nov">
+        <summary>
+          <span class="question-title">讲一下 RAG 的完整链路。</span>
+          <span class="question-meta">11 月 30 日面试 · 04:38</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我讲了入库、查询改写、去重和最终三条。把候选上限二十说成固定二十，混合打分和召回的顺序也讲反了。回答生成、校验和记忆写回没讲。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 先把知识切片入库，请求中按意图触发检索，再用证据组织和校验回答。</p><ol class="ref-points"><li><strong>知识入库：</strong>正文切片后生成片段 ID、元数据和字符哈希向量。片段保存在内存，本地 JSON 持久化正文和元数据，启动时重算向量。</li><li><strong>检索路由与查询改写：</strong>先读取当前会话、识别意图并补齐实体，需要检索时保留原问，并让模型最多改写 3 条查询，补足口语与文档术语的差异。改写失败就搜原问。</li><li><strong>召回与重排：</strong>最多 4 条查询各按 BM25 与哈希余弦融合分取 5 条以内，合并后按片段 ID 去重。候选过多时模型重排，最终最多用 3 条证据。</li><li><strong>回答与写回：</strong>按业务域生成、合并和校验回答，再把结果写回当前会话。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N07" data-interview="nov">
+        <summary>
+          <span class="question-title">遇到 PDF 表格，怎么向量化？</span>
+          <span class="question-meta">11 月 30 日面试 · 07:34</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我如实说项目主要处理客服文本，没有遇到 PDF 表格。没继续回答设计题。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">PDF 表格不能当纯文本硬切，我在 NexusOps 里按“Marker 版面解析 → Python 清洗补表头 → 表格整块保留向量化”处理，超大表再补双表示演进。</p><ol class="ref-points"><li><strong>版面提取与清洗：</strong>本地用 Marker 识别正文、标题和表格块，再用 Python 过滤页眉、页脚和图片，保留章节路径与 PDF 页码，并对能唯一确认的跨页续表补回已验证的表头。</li><li><strong>切片与向量化：</strong>长正文走 500/80 递归切片，表格按完整块直接传到入库阶段避免拆散表头与行含义，附带章节与页码后走统一的 embed() 向量化并配合 BM25 混合检索。</li><li><strong>解析异常兜底：</strong>Marker 进程超时返回 504、本地依赖不可用或任务正忙返回 503、未提取到有效正文返回 422，异常均在入库前拦截，不写入脏块。</li><li><strong>超大表演进：</strong>若遇到几百行塞不进单块的超大表，会准备两份表示——按行补齐表头转成自然语言用于召回（如“套餐 A，月费 29 元”），同时保留结构化原表用于精确比价或计算回查。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N08" data-interview="nov">
+        <summary>
+          <span class="question-title">文档怎么切分，参数是什么？</span>
+          <span class="question-meta">11 月 30 日面试 · 08:11</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答 500 字符、重叠 80 字符。主要参数答对。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">递归切分用片段大小和重叠两个上限控制文本边界。</p><ol class="ref-points"><li><strong>切分器：</strong>用 LangChain4j 的 DocumentSplitters.recursive(500, 80)。</li><li><strong>长度与重叠：</strong>片段大小上限 500 字符，重叠上限 80 字符，避免一句关键信息恰好被切在两个片段边缘。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N09" data-interview="nov">
+        <summary>
+          <span class="question-title">是直接定长切分吗？</span>
+          <span class="question-meta">11 月 30 日面试 · 08:33</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我先说对，后面又说用递归文档切分，听起来不一致。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 用 LangChain4j 递归切分，典型正文片段最多 500 字符，相邻块尽量保留最多 80 字符重叠。</p><ol class="ref-points"><li><strong>递归粒度：</strong>优先沿段落分隔，过长时继续按行、句子、词细分，最后可按字符切。每块实际长度随边界变化。</li><li><strong>异常回退：</strong>递归切分出错才按 500 字符定长回退。对照 Markdown 标题或表格分块时，我会用同一批题检查条款覆盖和上下文成本。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N10" data-interview="nov">
+        <summary>
+          <span class="question-title">向量化用的是什么模型？具体怎么做？</span>
+          <span class="question-meta">11 月 30 日面试 · 08:54</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>转写里我说了 BERT 加本地哈希，还讲了本地方案成本低、容易复现。当前源码用的是 Java 特征哈希。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">主链路用轻量无依赖的本地 256 维特征哈希，生产需要更强语义理解时可切换稠密语义模型。</p><ol class="ref-points"><li><strong>当前实现：</strong>从文本提取词项和 2–3 字字符特征，去重后按 hashCode 映射到 256 维并按奇偶累加 ±1，再用余弦相似度打分；它轻量易复现，但偏表面字面匹配，对同义改写和跨语言较弱。</li><li><strong>模型协同与隔离实验：</strong>当前靠大模型做查询改写和重排补位；我另做过 multilingual-e5-small（384 维）隔离对照实验，96 道题上 BM25＋E5 将宏 Recall@3 从 91.32% 提升到 94.70%。</li><li><strong>生产升级方向：</strong>文档规模和同义诉求上升时，向量化可切到 BGE-M3 或 E5 等稠密语义模型（文档向量入库预计算，查询按请求编码）。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N11" data-interview="nov">
+        <summary>
+          <span class="question-title">BM25 和本地哈希向量检索有什么区别？</span>
+          <span class="question-meta">11 月 30 日面试 · 09:53</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答出了词频、文档长度、256 维和余弦相似度，没讲逆文档频率和两路各自擅长什么。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">BM25 擅长抓精确词项，字符哈希擅长抓局部文本重合，两路能补到不同的候选。</p><ol class="ref-points"><li><strong>BM25：</strong>得分很依赖分词后的词项和 IDF，同时考虑词频饱和及文档长度。像少见错误码这种低文档频率的词，精确命中时区分度高。</li><li><strong>字符哈希：</strong>把词项和字符 2–3 gram 投到同一个空间，再用余弦比较重合度。它不强依赖分词边界，对口语变体、未登录词和部分子串重合有容错，主要利用字面信号，也会有哈希碰撞。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N12" data-interview="nov">
+        <summary>
+          <span class="question-title">BM25 和哈希向量的分数怎么融合？</span>
+          <span class="question-meta">11 月 30 日面试 · 09:53</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答对了分别除以最大正分数再加权，把向量权重说成了 0.50。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 在每条查询内把两路分数分别按最大正分归一化，然后按 0.45 和 0.55 加权。</p><ol class="ref-points"><li><strong>归一化与除零保护：</strong>BM25 和哈希余弦各除以本路的最大正分数。某一路的最大分小于等于 0，就把该路分数置 0，避免除零。</li><li><strong>候选与 RRF：</strong>先按融合分选候选，再跨查询合并去重。RRF 是可对照的替代方案，用名次的倒数贡献融合，减少对分数尺度的依赖。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N13" data-interview="nov">
+        <summary>
+          <span class="question-title">重排用什么算法？失败怎么办？</span>
+          <span class="question-meta">11 月 30 日面试 · 10:50</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说记不起来，没有答出实现。现场主要问重排算法，失败回退是参考答法里补充的工程边界。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">当前用基于 Prompt 的 LLM 列表式重排（listwise reranking），高并发低延迟场景可换专用 Cross-Encoder。</p><ol class="ref-points"><li><strong>列表输入与校验：</strong>把原问题和整组编号候选一次交给模型，每条带标题和最多 180 字符正文，模型返回如 [2,0,1] 的相关性顺序；Java 校验索引、去重并取前 N 条。</li><li><strong>失败回退：</strong>模型调用或解析失败，或没有有效索引时，直接回退到初筛的 BM25 和哈希余弦混合分排序。</li><li><strong>生产演进对照：</strong>LLM 重排延迟在秒级且受 180 字截断限制；我另做过 BGE Cross-Encoder 对照实验（固定候选下召回略高于 LLM，GPU 单并发延迟远低于秒级 LLM），线上降延迟可切到 BGE-Reranker 等专用重排模型。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N14" data-interview="nov">
+        <summary>
+          <span class="question-title">向量检索用的是什么索引？</span>
+          <span class="question-meta">11 月 30 日面试 · 11:18</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说这部分主要让 AI 做，没答出查询怎么取候选。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 当前主查询在 Java 内存集合里做 Flat 线性精确扫描，没有用向量索引；扩到百万级文档再迁专业向量库与倒排索引。</p><ol class="ref-points"><li><strong>当前轻量实现：</strong>逐条计算 256 维本地哈希余弦相似度并与 BM25 归一化融合，内存数据可从本地 JSON 恢复；代码虽预留了 Spring AI VectorStore/Chroma 写入扩展口，主查询仍走本地内存。</li><li><strong>百万级瓶颈：</strong>扩到百万文档有两个硬瓶颈——一是本地哈希偏字面重叠、缺乏语义理解，二是内存 O(N·d) 线性全扫会超时且引发 OOM。</li><li><strong>四步生产演进：</strong>① 向量化换 BGE-M3 或 E5 稠密语义模型；② 接入 Milvus/Qdrant/ES，向量索引用 HNSW（类跳表分层图，查快召回高但占内存）或超大规模省内存用 IVF-PQ（聚类分桶加乘积量化），BM25 交由 ES 倒排索引；③ 融合可对照 RRF 避免单路高分拉偏；④ 重排从秒级 LLM 换 BGE-Reranker 压低延迟。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A04b" data-interview="oct">
+        <summary>
+          <span class="question-title">知识入库怎么做？分块和重叠怎么设？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 05:45–07:10</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说上传、解析、清洗、切片、标 ID 和元数据。客服 Chunk 300–500、重叠 80，技术文档可以 800–1200。把建议区间混进了当前配置。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">当前入库按“Marker 解析清洗 → 递归切片/表格整块保留 → 生成 ID、元数据与哈希向量”落到内存和本地 JSON。</p><ol class="ref-points"><li><strong>解析与清洗：</strong>TXT/Markdown 直接读取；PDF 和 DOCX 用本地 Marker 识别正文、标题与表格块，Python 过滤页眉页脚和图片、保留章节路径与页码，并对可唯一确认的跨页续表补回表头。</li><li><strong>切分与保留策略：</strong>长正文用 DocumentSplitters.recursive(500, 80) 递归切分（500 字符上限、80 字符重叠），表格按完整块传到入库阶段避免拆散表头与行含义。</li><li><strong>索引与改进方向：</strong>为片段生成 ID、元数据和 256 维本地哈希向量并写入内存与本地 JSON；后续按文档类型调不同 chunk 大小，属于基于评测集对照的改进方向。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A04c" data-interview="oct">
+        <summary>
+          <span class="question-title">用户提问时，怎么改写、召回、去重和重排？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 07:11–08:35</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答原问题加改写最多四个查询，每个按 max(TopK, 5) 召回，去重后按需重排，最后取三条。需要说准候选上限和 ID 粒度。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我先让 LLM 扩展用户查询，再分路召回、按片段去重、重排并控制最终证据数。</p><ol class="ref-points"><li><strong>查询改写：</strong>模型结合原问题最多扩展 3 条改写。保留原问题，对查询去重后最多 4 条，改写超时或失败就只用原问题召回。</li><li><strong>召回与去重：</strong>主入口最终最多 3 条证据，每条查询召回上限 max(3, 5)=5。各自做混合召回，去重前最多 20 条，合并时按片段 ID 去重。</li><li><strong>重排与回退：</strong>候选超过 3 条时用 LLM 做列表式重排，失败就按混合分排序，最终最多返回 3 条。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A09" data-interview="oct">
+        <summary>
+          <span class="question-title">为什么选 BM25 和本地哈希，没上语义 Embedding 向量库？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 13:08–14:58</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答本地方案成本低、依赖少，承认哈希碰撞和语义、跨语言能力有限。选型取舍基本答对，缺效果验证。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">初始目标是在小规模语料上低成本复现链路，先用 BM25 加字符哈希做基线。</p><ol class="ref-points"><li><strong>模型与索引分工：</strong>Embedding 模型决定表示方式，向量库和索引决定怎么存和查。</li><li><strong>选型验证：</strong>换方案时固定问题和证据标注，对比关键词、混合和语义向量的命中、排序、延迟与成本，以结果判断是否值得替换。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A10" data-interview="oct">
+        <summary>
+          <span class="question-title">知识库从 100 条增到 10 万条，哪个环节最先扛不住？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 14:58–17:12</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我怀疑检索，提到切片和重排候选缺失，也觉得有 Redis 的记忆环节压力小。没有指明真实计算路径。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我先拆指标测本地召回。</p><ol class="ref-points"><li><strong>扫描与排序成本：</strong>当前 BM25 对命中词会重复扫描片段统计文档频率，哈希向量也扫描全库，并对融合结果全排序。多查询放大这部分，最终 Top3 只限制输出。</li><li><strong>验证与优化：</strong>先测召回 P95、CPU、堆与 GC，再预计算词频、建倒排索引和优化 TopK，按需要评估向量索引。</li><li><strong>实测边界：</strong>我没有十万片段实测。</li></ol></div>
+        </div>
+      </details>
+    </section>
+    <section class="topic" id="intent" data-topic aria-labelledby="intent-title">
+      <h2 id="intent-title">意图识别与检索路由</h2>
+
+      <details class="question" id="N15" data-interview="nov">
+        <summary>
+          <span class="question-title">字符级意图识别怎么做？19 类是什么？</span>
+          <span class="question-meta">11 月 30 日面试 · 11:42</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我纠正了面试官的类别数，讲了三路信号及 0.7/0.2/0.1，主要时间花在类别和样本设计。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 有 19 个细粒度意图，字符相似度是模型和关键词之外的第三种分类信号。</p><ol class="ref-points"><li><strong>类别与业务域：</strong>通用咨询有订单查询、物流和退换货相关问题。技术侧有登录故障和闪退。退换货涉及退款时，REFUND 路由到账务，重复扣款和发票也归账务。问候和反馈各有类别。</li><li><strong>字符相似度：</strong>我把输入和每类示例转成字符 N-gram 集合，取交集大小除以并集大小得到 Jaccard，相同字片段越多，候选越靠前。</li><li><strong>融合与分流：</strong>模型、字符相似度、关键词按 0.7/0.2/0.1 乘各自置信度并按类汇总。具体关键词可细化泛类，模型失败则按规则和相似度回退。结果用于主辅 Agent 路由。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N17" data-interview="nov">
+        <summary>
+          <span class="question-title">意图分类为什么不完全用 LLM？</span>
+          <span class="question-meta">11 月 30 日面试 · 13:45</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答大模型有随机性，所以加其他方式制衡。方向对，没讲具体纠偏、降级和结果。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">纯 LLM 是基线，模型信号仍占 0.7。</p><ol class="ref-points"><li><strong>规则补位：</strong>局部规则能把明确“闪退”的宽泛技术类纠正为 technical_crash，模型失效时也有本地分类依据。</li><li><strong>离线对比：</strong>同批 190 道开发题离线回放，完整方案 184/190，纯模型 182/190，35 道边界题都对了 34 道。</li><li><strong>收益边界：</strong>收益主要是少数细类纠偏和降级能力。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N22" data-interview="nov">
+        <summary>
+          <span class="question-title">为什么按意图跳过问候和反馈的知识检索？</span>
+          <span class="question-meta">11 月 30 日面试 · 16:34</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答到了降低成本，也一度把跳过检索理解成了跳过回复。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">单独的“你好”或“谢谢，解决了”用不着业务资料。</p><ol class="ref-points"><li><strong>跳过收益：</strong>跳过改写、召回和重排可以降低延迟，也免得给模型塞进无关证据。</li><li><strong>响应边界：</strong>跳过的是知识检索，系统仍会响应。</li><li><strong>混合诉求：</strong>带问候的业务问题应先识别其中的有效诉求。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A05" data-interview="oct">
+        <summary>
+          <span class="question-title">为什么划分成 19 类意图？分类边界怎么定？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 08:40–09:18</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说让 AI 区分，先定通用、技术、财务三个大方向。没说用什么界定相邻类别。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">19 类是当时为客服需要定义的细粒度问题类型。</p><ol class="ref-points"><li><strong>按用户动作分类：</strong>划分时看用户要完成什么，例如订单状态、物流、退款、发票、登录故障。</li><li><strong>相邻类别边界：</strong>有交叉的标签要列正反例和优先级，例如“订单是否已发货”和“物流到了哪里”要定清边界。</li><li><strong>类目可调整：</strong>19 是当前设计结果，可以随业务验证调整。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A06" data-interview="oct">
+        <summary>
+          <span class="question-title">通用、技术、账务三类怎么拆到 19 类？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 09:18–09:46</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说把单个诉求、复合诉求和一个无关类放进去。无关类名称转写不清。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">通用、技术、账务是执行分工，19 类是具体问题标签。</p><ol class="ref-points"><li><strong>领域与标签：</strong>比如订单状态和物流可以共用通用 Agent，其标签仍要分开。</li><li><strong>复合诉求路由：</strong>复合输入在路由层产生主辅角色，例如技术加账务，类别表里无需为角色组合再建标签。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A07" data-interview="oct">
+        <summary>
+          <span class="question-title">让 AI 拆意图时，你给了什么设计思路？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 09:48–11:11</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说我先定大方向，AI 提候选类，再由我结合高频业务筛选、反问理由和裁剪。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">让 AI 起草分类，再用分类边界和典型误判验证。</p><ol class="ref-points"><li><strong>设计输入：</strong>先给出服务范围、要解决的用户动作、已有分工以及容易混的例子，让 AI 提类目和样本。</li><li><strong>人工校验：</strong>我负责检查标签是否重叠，每个类别是否会影响后续动作，再补充相邻类边界和优先级。</li><li><strong>回看误判：</strong>最后用固定标签的开发题看典型误判，再决定保留或合并哪些类。</li></ol></div>
+        </div>
+      </details>
+    </section>
+    <section class="topic" id="memory" data-topic aria-labelledby="memory-title">
+      <h2 id="memory-title">会话记忆与 Redis Lua</h2>
+
+      <details class="question" id="N19" data-interview="nov">
+        <summary>
+          <span class="question-title">旧订单跨会话混入是怎么产生的？</span>
+          <span class="question-meta">11 月 30 日面试 · 14:47</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我提到以前注入历史摘要，举例时转向了“昨天”归属，把跨会话和跨领域两个问题混了。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">旧上下文可能注入同一用户其他会话的摘要。</p><ol class="ref-points"><li><strong>污染示例：</strong>如果以前提过订单 A，新会话只说“又多扣了一笔”，模型会把 A 擅自当成这次订单。</li><li><strong>会话隔离：</strong>当前回答只用此 conversationId 下的近期对话和摘要，订单实体也只从当前会话承接。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N20" data-interview="nov">
+        <summary>
+          <span class="question-title">Chat Memory 的 Key 用什么？</span>
+          <span class="question-meta">11 月 30 日面试 · 15:37</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答 userId 和 requestId，把单次运行追踪和连续会话混了。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">用用户和会话定位记忆，用请求号追踪单次执行。</p><ol class="ref-points"><li><strong>两类记忆键：</strong>近期消息用 wm:{userId}:{conversationId}，摘要用 summary:{userId}:{conversationId}。</li><li><strong>会话与请求 ID：</strong>同一个会话的多轮请求复用 conversationId，每次请求的 requestId 用于查运行 Trace。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N21" data-interview="nov">
+        <summary>
+          <span class="question-title">只用 userId 会拿到以前的会话吗？</span>
+          <span class="question-meta">11 月 30 日面试 · 15:55</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我知道只用用户 ID 会串历史，但还是说加 requestId 来区分。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">如果只用 userId 作为会话桶，同一用户的新会话会读到旧信息。</p><ol class="ref-points"><li><strong>续聊规则：</strong>续聊由前端传同一个 conversationId，缺失时后端生成新 ID。</li><li><strong>事实隔离：</strong>用户画像可以独立保存，订单和扣款这些事实按会话隔离。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N23" data-interview="nov">
+        <summary>
+          <span class="question-title">怎么保证压缩旧消息时关键内容不丢？</span>
+          <span class="question-meta">11 月 30 日面试 · 17:59</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说摘要以后会注入，所以不会漏。摘要本身漏掉的内容并不能靠再注入恢复。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">自由文本摘要有损。</p><ol class="ref-points"><li><strong>原文保留策略：</strong>现有实现保留最近五条原消息，老消息生成会话摘要，模型调用失败或摘要为空时保留原消息。</li><li><strong>快照一致性：</strong>Lua 还校验消息快照，避免并发写入时裁错。</li><li><strong>关键事实验证：</strong>想进一步保障订单号、金额和日期，可以另存结构化事实，用回归用例验证能否承接。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N24" data-interview="nov">
+        <summary>
+          <span class="question-title">原会话内容还保留吗？</span>
+          <span class="question-meta">11 月 30 日面试 · 18:37</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答最近五条原内容保留，早些的改成摘要。没讲原文归档和什么时候读它。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">工作记忆保留最近五条原消息。</p><ol class="ref-points"><li><strong>裁剪与归档：</strong>老消息压缩成功后从工作列表裁掉，老消息全文随摘要尽力写入历史归档。</li><li><strong>正常读取与边界：</strong>正常回答使用本会话的近期消息和摘要，摘要漏掉的事实没有自动回填的保证。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N25" data-interview="nov">
+        <summary>
+          <span class="question-title">你压缩旧消息用的是大模型吗？</span>
+          <span class="question-meta">11 月 30 日面试 · 19:10</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答好像是。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">大模型生成老消息摘要，Redis Lua 校验后写回。</p><ol class="ref-points"><li><strong>触发与摘要：</strong>是。达到默认 15 条消息阈值后，Java 取较老消息让模型用两到三句话总结。</li><li><strong>快照与裁剪：</strong>Redis Lua 负责校验快照、提交摘要并裁剪，保留最近五条消息。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A04a" data-interview="oct">
+        <summary>
+          <span class="question-title">展开讲讲会话记忆怎么存、怎么用。</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 05:08–05:44</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答近期对话和摘要存 Redis，画像和历史摘要在本地内存集合和 JSON。没有说哪些内容进入回答上下文。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 用 Redis List 存当前会话近期消息，用 String 存该会话摘要，两者默认 TTL 都是 86400 秒。</p><ol class="ref-points"><li><strong>键与续期：</strong>键是 wm:{userId}:{conversationId} 和 summary:{userId}:{conversationId}。新增消息刷新 List 的 TTL，压缩成功时 Lua 同时给摘要和保留的消息窗口重新设置 TTL。</li><li><strong>上下文范围：</strong>本轮回答只注入当前会话的近期消息和摘要。画像与情节归档另外持久化。</li><li><strong>15/5 压缩规则：</strong>默认累计到 15 条消息就生成较早消息的摘要，Lua 校验快照长度与每项内容一致后追加摘要，保留最近 5 条原消息。快照变化时放弃本次写入。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A13" data-interview="oct">
+        <summary>
+          <span class="question-title">为什么用 Lua 对比消息快照？Redis 事务或锁能替代吗？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 20:30–22:03</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答 Lua 保证原子性，比较列表的内容和长度，变了就停止压缩。没有对比其他方案。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">模型生成摘要在 Redis 外，期间可能进新消息。</p><ol class="ref-points"><li><strong>Lua 快照校验：</strong>提交时用短 Lua 脚本核对快照，仍一致才追加摘要和裁剪，不一致就放弃本次提交，保留原消息。</li><li><strong>乐观事务备选：</strong>WATCH 加 MULTI/EXEC 也可做乐观并发控制，需要处理冲突。</li><li><strong>分布式锁备选：</strong>分布式锁也可设计，但所有写入都要遵守协议，避免持锁等模型。</li></ol></div>
+        </div>
+      </details>
+    </section>
+    <section class="topic" id="agent" data-topic aria-labelledby="agent-title">
+      <h2 id="agent-title">Agent 编排、并发与工具调用</h2>
+
+      <details class="question" id="N18" data-interview="nov">
+        <summary>
+          <span class="question-title">Function Calling 的原理是什么？</span>
+          <span class="question-meta">11 月 30 日面试 · 14:11、14:23</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>第一遍没听清。第二遍我说不太清楚，之前主要让 AI 帮我实现。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">模型提出工具调用，应用负责校验权限并执行真实方法。</p><ol class="ref-points"><li><strong>模型侧输入：</strong>应用先给模型工具名、用途和参数 schema。</li><li><strong>调用与回填：</strong>模型输出工具名和结构化参数，应用校验参数与权限，执行真实业务方法，再把结果交给模型组织回复。</li><li><strong>雅鉴预约边界：</strong>雅鉴用 LangChain4j 的 @Tool 暴露 Java 方法，预约工具生成草稿，用户在页面确认后由后端真正写入。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N27" data-interview="nov">
+        <summary>
+          <span class="question-title">为什么 Spring AI 和 LangChain4j 都用了？</span>
+          <span class="question-meta">11 月 30 日面试 · 20:05</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答 Spring AI 接模型，LangChain4j 做递归切分，职责基本说对。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">当时我用 Spring AI 接入模型，知识库需要递归切分时，就复用了 LangChain4j 的现成组件。</p><ol class="ref-points"><li><strong>模型与文档：</strong>NexusOps 通过 LlmGateway 统一接入 Spring AI 的模型能力，LangChain4j 负责递归切分，混合检索、编排和校验由项目的 Java 代码实现。</li><li><strong>雅鉴的选型：</strong>雅鉴的另一条业务链路用 LangChain4j 编排预约工具调用，它承担的是工具交互。</li><li><strong>依赖治理：</strong>只为切分引入 LangChain4j 偏重。后续可以用轻量切分实现，或统一到一套框架，减少依赖版本冲突。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N28" data-interview="nov">
+        <summary>
+          <span class="question-title">共享截止时间控制排队和等待执行是什么意思？</span>
+          <span class="question-meta">11 月 30 日面试 · 20:59</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答了并行和排队也算时间，没讲清分支失败时的处理。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">用 System.nanoTime 算 Agent 执行阶段的一次绝对截止点。</p><ol class="ref-points"><li><strong>共享预算：</strong>排队、执行和汇总等待共享预算，每次收集只等剩余时间。</li><li><strong>保留与降级：</strong>按时完成的分支保留，超时分支降级并尝试取消 Future。</li><li><strong>中断传播边界：</strong>线程中断能否传到 HTTP 还取决于客户端实现和超时配置。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N29" data-interview="nov">
+        <summary>
+          <span class="question-title">全都是单 Agent 执行吗？</span>
+          <span class="question-meta">11 月 30 日面试 · 21:36</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说用同一个模型，各角色的 Prompt 和 Skill 不同。没直接回答如何调度多个 Agent。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">简单问题通常走一个业务 Agent，复合问题可同时调度主辅角色。</p><ol class="ref-points"><li><strong>模型复用与领域隔离：</strong>各业务分支复用同一个模型网关，Prompt、Skill 和上下文按领域隔离。</li><li><strong>Java 编排：</strong>Java 编排器拆任务、并行执行并合并结果。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A11" data-interview="oct">
+        <summary>
+          <span class="question-title">有界线程池和共享截止时间怎么设计？部分失败怎么办？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 17:00–19:08</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说用 System.nanoTime，技术用了五秒，剩下二十五秒留财务，两条并行。答到了保留成功分支，但时间表述像顺序分配。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我用独立的有界线程池跑各领域的模型调用，用一个共享截止时间约束排队和执行，并保留按时完成的结果。</p><ol class="ref-points"><li><strong>线程池资源：</strong>模型调用主要在等网络 I/O。我自定义领域线程池，核心和最大线程数用同一配置，有界队列防止积压导致 OOM，与 Web 请求线程隔离。饱和时 AbortPolicy 抛出拒绝异常，编排器捕获后给该分支忙碌提示。</li><li><strong>共享阶段预算：</strong>进入 Agent 并行执行阶段时算一次绝对截止点。主辅分支共用，排队也计算在内，收集结果时只等剩余时间。</li><li><strong>部分成功：</strong>例如技术分支第 5 秒完成就保留，账务分支到第 30 秒还没完成就降级并请求取消。这是 Agent 执行阶段的预算。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A12" data-interview="oct">
+        <summary>
+          <span class="question-title">子任务超时如何中断和隔离？会做熔断吗？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 19:08–20:30</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我记不清中断细节，把请求中断、反复尝试、TTL 和熔断连起来讲。原录音这一段有些不清。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我对超时分支发出取消请求并及时降级。目前熔断在知识检索工具侧，Agent 调 LLM 的链路还没有独立熔断。</p><ol class="ref-points"><li><strong>取消和移队：</strong>用 Future.cancel(true) 请求线程中断，并尝试移除尚未运行的任务。远端 HTTP 何时结束还受客户端超时及中断传播影响。</li><li><strong>当前隔离：</strong>领域任务用有界线程池隔开 Web 线程。检索工具熔断处理连续失败，缓存 TTL 管结果有效期。</li><li><strong>生产演进：</strong>我会在模型依赖上用 Resilience4j 按慢调用比例和失败率熔断，半开时用少量探测请求判断恢复，再按依赖划分独立线程池做舱壁隔离。</li></ol></div>
+        </div>
+      </details>
+    </section>
+    <section class="topic" id="eval" data-topic aria-labelledby="eval-title">
+      <div class="feedback-header">
+        <h2 id="eval-title">评测、指标与运行追踪</h2>
+        <a href="project-evaluation.html#cases">打开项目评测案例 <span aria-hidden="true">→</span></a>
+      </div>
+
+      <details class="question" id="N06" data-interview="nov">
+        <summary>
+          <span class="question-title">TopK 和 TopN 怎么定的？做过对照吗？</span>
+          <span class="question-meta">11 月 30 日面试 · 07:05</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说参考别人案例，让 AI 改参数评测，觉得当前数值均衡。没有解释对照条件和结果。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">K 是单条查询的召回上限，N 是多查询合并、去重、重排后最终保留的上限，主链路当前是 5/3。</p><ol class="ref-points"><li><strong>候选池大小：</strong>原问题加改写最多形成 4 条查询。用 3/5 时，每条最多召回 3 条，合并去重后的候选池可以超过 5 条，所以有足够不同证据时最终能留 5 条。</li><li><strong>对照结果：</strong>同一批 32 道开发题比较四组 K/N。3/5 严格通过 26/32，5/3 是 22/32，参考证据完整覆盖是 23/24 对 18/24。</li><li><strong>上线判定：</strong>这是固定改写、候选和重排记录的隔离组件实验。3/5 是待验证配置，我会先用独立未见题做盲测，再决定是否切换主链路。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N16" data-interview="nov">
+        <summary>
+          <span class="question-title">意图识别的评测集从哪来的？</span>
+          <span class="question-meta">11 月 30 日面试 · 13:19</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说网上找文档、让 AI 搜索生成，再人工判断是否贴近业务。没有讲清生成和标注口径。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">根据客服类别用 AI 辅助生成合成题，我整批确认参考标签。</p><ol class="ref-points"><li><strong>数据规模：</strong>19 类各 10 条，共 190 道单轮题。</li><li><strong>真实模型成绩：</strong>10 月 23 日真实模型记录正确 184 道，准确率 96.84%，Macro-F1 为 0.9689。</li><li><strong>评测边界：</strong>这是均衡开发题的意图分类成绩，标签没有逐项独立盲审。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N26" data-interview="nov">
+        <summary>
+          <span class="question-title">运行追踪用什么技术栈？</span>
+          <span class="question-meta">11 月 30 日面试 · 19:23</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答 GitHub Actions 自动测试，把 CI 和请求运行追踪混了。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我给 NexusOps 做了两道检查，发版前用冻结题集和 Judge 防回答退化，上线后用指标告警和单请求 Trace 定位运行故障。</p><ol class="ref-points"><li><strong>监控：</strong>Actuator 暴露 Micrometer 指标，Prometheus 抓取并告警，Grafana 看 Chat 延迟、重排降级、队列、超时和拒绝。</li><li><strong>注入：</strong>本机用 6 路并发发 24 个请求。Agent 改为 1 线程、1 个等待位、800 ms 预算后，24 个都返回 HTTP 200，但有 9 次超时、9 次拒绝，P95 升到 6.064 s，两条告警触发。</li><li><strong>定位：</strong>我用 /trace/tool/{requestId} 查到 d50c51bf 用完 800 ms，76f961f1 在 0 ms 被拒。两条检索和重排均成功，结合队列占满定位到 Agent 线程池。</li><li><strong>复测：</strong>恢复 8 线程、32 个等待位和 30 s 预算后，超时和拒绝都归零，P95 降到 4.110 s。延迟告警等流量滑出窗口才恢复。</li></ol></div>
+        </div>
+      </details>
+      <details class="feedback-round" id="observability-qa">
+        <summary>演练追问 · HTTP 200 与延迟告警</summary>
+        <div class="question-body">
+          <div>
+            <h3>为什么 HTTP 200 仍要告警？</h3>
+            <p>200 只说明接口返回了响应，Agent 分支可能已经超时或在提交时被拒。失败 Counter 暴露趋势，单条 Trace 用 <code>timeout</code> 和 <code>rejected</code> 区分两条路径。</p>
+          </div>
+          <div>
+            <h3>恢复以后，两个告警都立刻消失了吗？</h3>
+            <p>Agent 告警在复测中保持 inactive。Chat P95 仍超过 3 s，延迟告警一度再次 firing，待流量滑出一分钟窗口后转回 inactive。6.064 s 和 4.110 s 是按每批响应算出的 P95。</p>
+            <p class="feedback-source"><a href="project-evaluation.html#observability">看三批数据与 Grafana 原图 →</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="question" id="N30" data-interview="nov">
+        <summary>
+          <span class="question-title">12 条合并请求做三轮真实模型回归和 AI 复核，是什么意思？</span>
+          <span class="question-meta">11 月 30 日面试 · 22:11</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说明了是合成业务请求、用 DeepSeek 实跑，再做复核。没有说三轮怎么验收，“合并请求”也容易混淆。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我用 12 条合成复合业务请求和 8 篇资料，调用真实模型做了三轮回归。</p><ol class="ref-points"><li><strong>回归目的：</strong>三轮用同一批问题和资料，固定检查口径，在模型输出有随机性的情况下观察稳定性，并逐轮验收已修问题是否复发。</li><li><strong>检查结果：</strong>最终 137 项结构检查通过。正文逐条复核，另有记录。</li><li><strong>覆盖范围：</strong>这批请求覆盖复合咨询、会话承接和资料不足等边界，结果以这批用例为范围。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N31" data-interview="nov">
+        <summary>
+          <span class="question-title">AI 内容复核怎么做？</span>
+          <span class="question-meta">11 月 30 日面试 · 22:51</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我只说先生成回答，再按自己的判断复核。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我把完整回答、原问题和冻结的资料一起交给独立的 AI 复核，再核对它逐条给出的判断。</p><ol class="ref-points"><li><strong>正文口径：</strong>我查三个点：子问题是否答全、事实能否在资料里找到依据，以及回答有没有混入其他领域的值。</li><li><strong>程序与正文：</strong>程序负责核对结构与 Trace，正文复核则把最终答复与原问题、资料逐项对照。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N32" data-interview="nov">
+        <summary>
+          <span class="question-title">你用什么标准判回答质量？</span>
+          <span class="question-meta">11 月 30 日面试 · 23:09</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说看网上文档再加个人判断，没有给出可重复执行的标准。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">按每例的应答点和边界逐条检查。</p><ol class="ref-points"><li><strong>复合诉求与证据边界：</strong>例如“应用频繁闪退，而且昨天多扣一笔钱”，要求两件事都答，且“昨天”只归扣款。重复扣款未有资料支持时不能套普通退货时限。</li><li><strong>判定与记录：</strong>判定时逐句对照冻结资料，结构通过数与正文质量分别记录。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A08a" data-interview="oct">
+        <summary>
+          <span class="question-title">做过数据验证吗？用户提问数据集从哪来的？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 11:11–12:00</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说找网上文档，让 AI 辅助挑选常见例子，每类五道。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我做过意图分类验证，样本是 19 类各 5 道，共 95 道单轮合成候选题。</p><ol class="ref-points"><li><strong>题目和标签来源：</strong>我从文档和案例整理业务场景，用 AI 辅助准备问题和参考标签，再逐项对照预期类别与预测类别。</li><li><strong>样本范围：</strong>这批题没有做独立人工盲审，也没有按真实用户流量分布采样。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A08b" data-interview="oct">
+        <summary>
+          <span class="question-title">意图分类的验证结果是什么？怎么理解准确率和 F1？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 12:00–13:08</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说 95 道对 93 道，准确率 97.89%，F1 约 97.87%，每类五道错一道会让该类召回降 20 个百分点。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">9 月 19 日留存的真实模型记录里，这 95 道单轮分类题命中 93 道，Accuracy 约 97.89%，Macro-F1 约 0.9787。</p><ol class="ref-points"><li><strong>Accuracy 和 F1：</strong>Accuracy 是预测正确数除以样本总数。F1 是精确率和召回率的调和平均，有一项低时 F1 就会被拉低。</li><li><strong>Macro-F1：</strong>先算每类的 F1，再让各类等权平均。类别不均衡时，大类的高命中率就不容易掩盖小类误判。</li><li><strong>单类例子：</strong>某类五条错一条，该类召回从 100% 降到 80%，整体准确率只少 1/95。结论范围是这批单轮意图分类题。</li></ol></div>
+        </div>
+      </details>
+    </section>
+    <section class="topic" id="redis" data-topic aria-labelledby="redis-title">
+      <h2 id="redis-title">Redis、MySQL 与秒杀库存</h2>
+
+      <details class="question" id="N33C" data-interview="nov">
+        <summary>
+          <span class="question-title">雅鉴里涉及 Redis 和 MySQL 一致性，对吧？</span>
+          <span class="question-meta">11 月 30 日面试 · 23:50</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说是。</p></div>
+          <div class="reference"><h3>参考答法</h3><p>对，店铺缓存更新和秒杀异步下单是两条场景，一条处理缓存重建，一条处理受理与正式落库。</p></div>
+        </div>
+      </details>
+      <details class="question" id="N33" data-interview="nov">
+        <summary>
+          <span class="question-title">项目怎么保证 Redis 和 MySQL 数据一致？</span>
+          <span class="question-meta">11 月 30 日面试 · 24:00</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我报了锁、唯一索引、事务和消息表，没落实到一条业务链。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴的商铺缓存靠提交后删缓存和共锁协调，秒杀订单靠异步最终一致。</p><ol class="ref-points"><li><strong>提交后删除：</strong>更新与重建用同一把店铺锁，先提交 MySQL 再删缓存，避免缓存一删就有请求读到未提交前的旧库值并回填。数据库提交和删缓存都在锁内。</li><li><strong>删缓存失败：</strong>当前靠商铺值的逻辑 TTL 触发后续重建。生产中可将删缓存失败落到可重试任务，或用 Canal 订阅 MySQL binlog，消费提交事件后补偿删除。</li><li><strong>秒杀链路：</strong>Redis Lua 预扣库存、记一人一券和待投递事件，Kafka 消费者用 MySQL 事务做条件扣库存和插单，数据库唯一索引守住一人一券。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N34" data-interview="nov">
+        <summary>
+          <span class="question-title">先写 Redis 还是先写 MySQL？</span>
+          <span class="question-meta">11 月 30 日面试 · 24:44</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答先写 Redis。针对秒杀写入是对的，没分清入口查库和正式订单写入。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">先写哪边要看场景，入口查券和异步落单也要分开。</p><ol class="ref-points"><li><strong>入口查券：</strong>入口先读 MySQL 优惠券并校验时间。</li><li><strong>秒杀落单：</strong>秒杀写入先 Redis 预扣和保存待投递事件，消费者再写 MySQL 正式订单。</li><li><strong>受理凭证：</strong>接口返回的订单编号是受理凭证。</li><li><strong>店铺资料更新：</strong>店铺资料更新则是先提交 MySQL，再删除 Redis 缓存。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N35" data-interview="nov">
+        <summary>
+          <span class="question-title">为什么先写 Redis，再写 MySQL？</span>
+          <span class="question-meta">11 月 30 日面试 · 24:51</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答成生成缓存、过期后查库回填，和秒杀受理混了。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">Redis 做快速受理，MySQL 异步写正式订单。</p><ol class="ref-points"><li><strong>前置校验与记账：</strong>Redis Lua 在一次执行里判断资格、预扣库存并保存待投递记录，尽早拦下库存不足和重复购买。</li><li><strong>异步削峰：</strong>通过校验后才异步触发 MySQL 写订单，降低写入峰值。</li><li><strong>受理延迟：</strong>代价是受理到正式落库之间有延迟。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N36" data-interview="nov">
+        <summary>
+          <span class="question-title">Redis 挂了，预扣和订单数据会不会丢？</span>
+          <span class="question-meta">11 月 30 日面试 · 25:10</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我只提了 Kafka，没有解释 Redis 挂在投递前的窗口。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">未投递的 Redis 预扣和待发事件有丢失窗口，所以我只返回受理凭证，最终订单状态以查 MySQL 为准。</p><ol class="ref-points"><li><strong>Redis 持久化边界：</strong>Redis 不可用时新请求无法预扣。即使配置 AOF everysec 和主从复制，刷盘前宕机或异步复制未到从节点就切主，仍可能丢掉预扣或待发事件，Kafka 也无法补回尚未投递的事件。</li><li><strong>进入 Kafka 后：</strong>已投递的事件留在 Kafka，消费者还要用 Redis 用户锁，故障期间可能要等恢复后处理。已提交的 MySQL 订单按数据库记录查询。</li><li><strong>更强的落盘保证：</strong>如果业务要求已受理的事件可恢复，我会在返回凭证前，把受理记录和待发事件用同一个 MySQL 本地事务落表，再异步投递、重试和做消费幂等。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A15" data-interview="oct">
+        <summary>
+          <span class="question-title">你觉得这个项目最难的是秒杀还是其他地方？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 24:07–24:37</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我选秒杀，提到了 Redis、Lua 和数据一致性。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我觉得难在秒杀受理和订单落库之间的失败窗口。</p><ol class="ref-points"><li><strong>失败窗口与补发：</strong>比如应用在 Redis 已预扣、消息没投 Kafka 时重启，只有保留待投递记录才能重发。</li><li><strong>重复消费与写库保护：</strong>重发又会产生重复消费，所以要用稳定订单 ID、唯一约束和事务保障写库。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A16" data-interview="oct">
+        <summary>
+          <span class="question-title">把秒杀问题的解决思路一步步拆出来。</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 24:41–27:23</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我先说定目标、做方案、看反馈，再列了分布式锁、缓存和幂等，最后把唯一约束说成用户 ID 和订单号。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">先守三个条件，库存非负、同用户同券只一单、已受理事件可续处理或能查失败。</p><ol class="ref-points"><li><strong>Redis 受理：</strong>入口 Redis Lua 判断库存与重复、预扣并写待发事件。</li><li><strong>Kafka 确认：</strong>Kafka 确认后删待发记录。</li><li><strong>幂等与事务：</strong>消费用订单 ID 幂等、(user_id, voucher_id) 唯一约束，MySQL 条件扣库存和插单同事务。</li><li><strong>返回语义：</strong>返回编号表示受理，正式成功要看落库。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A19" data-interview="oct">
+        <summary>
+          <span class="question-title">热点缓存怎么治理？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 31:15–32:58</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我从全链路讲性能、成本、延迟和稳定性，没有说热点失效时系统实际怎么做。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我用逻辑过期扛商铺热点失效时的并发回源，热点在有效期内打满单分片时则要分散读流量。</p><ol class="ref-points"><li><strong>逻辑过期与重建：</strong>还能读到旧值就先返回，由有界池提交异步重建，同一键用锁避免并发回源。读到旧值的时间和重建失败需要监控。</li><li><strong>冷缓存与空值：</strong>没有缓存时抢锁并二次检查，数据库查不到就短期缓存空值。</li><li><strong>更新与共锁：</strong>更新和重建共用店铺锁，写入事务提交后删缓存。</li><li><strong>有效期内的热键：</strong>生产中我会先做热 Key 探测，确认单键流量，再用短 TTL 的 Caffeine 作为 JVM 本地二级缓存吸收流量，或在能接受短时读旧的场景用多副本分摊读请求。</li></ol></div>
+        </div>
+      </details>
+    </section>
+    <section class="topic" id="kafka" data-topic aria-labelledby="kafka-title">
+      <h2 id="kafka-title">Kafka、消息可靠性与幂等</h2>
+
+      <details class="question" id="N37" data-interview="nov">
+        <summary>
+          <span class="question-title">消息怎么防重？</span>
+          <span class="question-meta">11 月 30 日面试 · 25:33</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我提到了幂等、查库和唯一索引，把业务标识说成用户 ID 和请求 ID。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴用稳定 orderId 识别同一消息重投，用联合唯一索引守住一人一券。</p><ol class="ref-points"><li><strong>重放识别：</strong>消费者沿用原 orderId，按主键查到订单后校验用户和券一致，确认同一订单才返回。</li><li><strong>锁和事务边界：</strong>在事务外按用户加锁，经独立 Bean 执行扣库存和写单，事务提交或回滚后释放锁。联合唯一索引 (user_id, voucher_id) 兜底。</li><li><strong>重复键处理：</strong>当前插入冲突会抛出并回滚数据库事务。若要捕获 DuplicateKeyException，应在事务边界之外重查，只把订单号、用户和券都一致的重放当成功，其余冲突保留失败并核对 Redis 预扣。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N38" data-interview="nov">
+        <summary>
+          <span class="question-title">项目存了一张消息表吗？</span>
+          <span class="question-meta">11 月 30 日面试 · 26:04</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说消息表是通用做法，这里用 Kafka，遗漏了项目里的 Redis 待投递记录。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴没有建 MySQL 消息表，待投递事件写在 Redis Hash seckill:outbox。</p><ol class="ref-points"><li><strong>Lua 同步记录：</strong>同一个 Lua 脚本预扣库存并以 orderId 为字段写入事件，避免 Redis 预扣和另一次 MySQL 写消息表之间出现双写窗口。</li><li><strong>确认、重试与代价：</strong>投递者收到 Kafka 确认才删字段，失败或结果未知会重试，重复由消费幂等兜底。待投递记录受 Redis 持久化和异步复制的恢复窗口影响，故障后仍要对账。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="N39" data-interview="nov">
+        <summary>
+          <span class="question-title">那你这里就是直接用 Kafka？</span>
+          <span class="question-meta">11 月 30 日面试 · 26:17</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我顺着答对，补充刚才都是通用做法，没把预扣和投递之间的记录讲出来。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">完整链路是 Redis 预扣并记待投递事件、发布器投 Kafka、消费者写 MySQL。</p><ol class="ref-points"><li><strong>崩溃补发：</strong>有待投递记录，应用在预扣后重启还能补发。</li><li><strong>确认不明与幂等：</strong>如果 Broker 已收但应用没拿到确认，消息可能重发，所以消费逻辑仍需幂等。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A17" data-interview="oct">
+        <summary>
+          <span class="question-title">在秒杀里 Redis 和 Kafka 分别解决什么问题？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 27:26–29:31</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答 Redis 快，Kafka 削峰，Redis 代替 MySQL 承接压力。没讲各自改变了哪个业务状态。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">Redis 做原子受理，Kafka 做缓冲，MySQL 做最终落库。</p><ol class="ref-points"><li><strong>Redis 资格和预扣：</strong>Redis 负责快速且原子地检查库存和资格、预扣并保存待发事件。</li><li><strong>Kafka 缓冲与积压：</strong>Kafka 缓冲已受理事件，让数据库按后端能力消费，代价是可能积压。</li><li><strong>MySQL 落库：</strong>MySQL 承担最终持久化、约束和扣减。</li><li><strong>缓冲边界：</strong>入口仍先读取 MySQL 校验券的活动时间，缓冲的是后续订单写入。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A18" data-interview="oct">
+        <summary>
+          <span class="question-title">为什么 Redis 放前面？Kafka 先接请求行不行？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 29:34–31:15</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说 Redis 是数据库、Kafka 是辅助，按主次决定顺序。面试官指出 Kafka 先排队也可行，补充后半段转写不清。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">顺序取决于希望先反馈资格，还是先把请求排进队列。</p><ol class="ref-points"><li><strong>Redis 先接：</strong>Redis 在前，让接口先反馈库存和资格是否过关，并让无效请求少进入队列。</li><li><strong>Kafka 先接：</strong>Kafka 在前也可以，但先只能反馈已入队，用户要稍后查受理结果，队列还可能承受大量无效请求。</li><li><strong>选型取舍：</strong>按即时反馈、容量和恢复取舍。</li><li><strong>投递补偿：</strong>现方案发送超时先保留待发事件并重试，消费端幂等。</li></ol></div>
+        </div>
+      </details>
+    </section>
+    <section class="topic" id="project" data-topic aria-labelledby="project-title">
+      <h2 id="project-title">项目介绍、架构与 AI 协作</h2>
+
+      <details class="question" id="N40" data-interview="nov">
+        <summary>
+          <span class="question-title">做项目遇到什么有意义的问题？怎么处理的？</span>
+          <span class="question-meta">11 月 30 日面试 · 26:35</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我提到复合诉求日期归属、跨会话摘要、以及 Redis/Kafka 故障，几个方向都点到但没有讲完一个可验证的案例。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我在 NexusOps 定位过复合问题的日期串用，用业务子句过滤了各分支的日期槽位。</p><ol class="ref-points"><li><strong>复现输入：</strong>我用“应用频繁闪退，而且昨天还多扣了一笔钱”复现，发现早期共享实体会让技术分支误以为闪退也发生在昨天。</li><li><strong>子句槽位过滤：</strong>我按标点和连接词拆子句，用领域关键词找到技术和账务各自的文本。date 槽位只复制明确归属本领域子句中原样出现的日期，两域都命中的歧义子句不分配日期。</li><li><strong>分支回归：</strong>我用 Prompt 断言检查技术侧只有闪退、没有“昨天”，账务侧保留“昨天”。这条断言直接验证的是传给模型的字段归属。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A03" data-interview="oct">
+        <summary>
+          <span class="question-title">用精简的话说明 NexusOps 的用途和模块。</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 03:25–05:17</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我讲了从读记忆、意图和实体到检索、分角色生成、校验、保存的调用顺序。模块用途混在流程里。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 是我做的客服项目，可以在一次咨询里分别处理多个业务诉求，再给出一份合并答复。</p><ol class="ref-points"><li><strong>理解与找资料：</strong>例如“登录失败且重复扣款”，我先识别两个问题涉及的领域和实体，再按需要检索资料供回答使用。</li><li><strong>编排与回答治理：</strong>编排模块安排技术和账务 Agent 分别处理后汇总，回答治理再校验依据，给失败的分支提示，并把上下文写回会话。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A14" data-interview="oct">
+        <summary>
+          <span class="question-title">介绍雅鉴生活志的用途和模块。</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 22:00–24:04</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我从 AI 工具调用讲到了用户校验、预约草稿和秒杀落库，开头说和第一个问答平台有点像。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴主业务有商铺、优惠券、订单和预约。</p><ol class="ref-points"><li><strong>独立助手：</strong>独立助手用工具查询业务和生成预约草稿，身份校验与真正写入由业务端负责，预约要用户确认。</li><li><strong>秒杀链路：</strong>秒杀是独立业务链，Redis 预扣和留待发事件，Kafka 异步，MySQL 事务落单。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A20" data-interview="oct">
+        <summary>
+          <span class="question-title">长期演进、多个团队维护时，哪块设计会先扛不住？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 32:58–34:50</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我把重点放在上百万并发下数据库可能扛不住。面试官问的是多人改同一平台时的架构。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴的业务主服务是单体，多团队并行维护时，最先受影响的是订单、商铺、预约共用数据和发布节奏带来的耦合。</p><ol class="ref-points"><li><strong>在项目里定位耦合：</strong>例如预约需要验证商铺，秒杀订单需要消费、扣库和建单。如果模块直接读写彼此的数据表和细节，改一个业务规则就可能扩大联调与变更范围。</li><li><strong>先收紧模块边界：</strong>我会先明确每张表和写操作的归属，以模块接口承接查询和命令，用事件通知可异步的状态变化。再用一个预约或订单规则变更，验证调用方是否能独立演进。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A21a" data-interview="oct">
+        <summary>
+          <span class="question-title">通知、优惠券等需求持续加进来，哪部分需要重构？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 34:51–37:42</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我先确认是不是增添功能，后来跟着提示说更细地拆分，并问要不要加中间件。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我会先在主业务内部收清商铺、库存、订单、预约的职责。</p><ol class="ref-points"><li><strong>通知场景试拆：</strong>假设加通知，订单模块提交订单状态后发订单已创建事件，通知模块负责发送与重试，发送失败不影响订单已成功的事实。</li><li><strong>服务拆分条件：</strong>接口和数据归属稳定后，再按独立发布、扩缩容和协作成本决定是否拆服务。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A21b" data-interview="oct">
+        <summary>
+          <span class="question-title">你了解过微服务吗？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 36:01–36:36</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>原回答开头说微服务了解得其实是……，没有说完整。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我了解微服务的拆分和治理，雅鉴现在是一个业务单体加独立 AI 助手，我还没有做过生产拆分。</p><ol class="ref-points"><li><strong>拆分判断：</strong>我会先把订单、商铺、预约做成职责明确的模块，只有业务边界稳定且出现独立发布或扩缩容收益时再拆出服务。</li><li><strong>治理拼图：</strong>拆分后需要网关与认证、服务发现和配置、超时与熔断、链路追踪与告警，并处理跨服务数据的幂等和最终一致性。以雅鉴预约为例，我会先明确谁拥有预约写入，再决定商铺校验怎样跨服务调用。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A21c" data-interview="oct">
+        <summary>
+          <span class="question-title">你现在这些服务是单体吗？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 36:01–36:36</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答当前是单体服务。</p></div>
+          <div class="reference"><h3>参考答法</h3><p>雅鉴主业务是单体，智能助手是单独运行的应用，通过业务接口协作。主业务里的商铺、库存、订单等仍在一起部署。</p></div>
+        </div>
+      </details>
+      <details class="question" id="A22" data-interview="oct">
+        <summary>
+          <span class="question-title">你平常怎么使用 AI 做开发？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 37:47–39:20</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我说先明确需求和验收，用 Codex 计划模式补全问题，审核计划，让它实现测试，再手动验证和迭代。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我先定需求、边界和验收例子，再让 AI 帮忙找调用链、出方案。</p><ol class="ref-points"><li><strong>人工检查职责：</strong>由我检查影响范围、错误分支和测试是否命中需求。</li><li><strong>日期归属示例：</strong>例如日期归属改动，我用失败用例检查技术 Prompt 和账务 Prompt 分别含什么，先确认测试能复现，再验证修复。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A23" data-interview="oct">
+        <summary>
+          <span class="question-title">平常会自己写 Skill 吗？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 39:20–40:18</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我如实说比较少，目前主要用现成的。自己还没有足够多的重复流程沉淀成 Skill。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">目前主要使用现成 Skill，自己的还在积累。</p><ol class="ref-points"><li><strong>可固化的复盘流程：</strong>像面试复盘可在流程稳定后固化为五步，核对转写，给现场答法，查源码，写参考口述，保留时间点和不确定处。</li><li><strong>先验证再固化：</strong>先验证多次都好用，再把触发条件、输入和验收写进 Skill。</li></ol></div>
+        </div>
+      </details>
+    </section>
+    <section class="topic" id="intro" data-topic aria-labelledby="intro-title">
+      <h2 id="intro-title">自我介绍与项目贡献</h2>
+
+      <details class="question" id="N01" data-interview="nov">
+        <summary>
+          <span class="question-title">请做一个自我介绍。</span>
+          <span class="question-meta">11 月 30 日面试 · 00:17</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我介绍了学习方向和两个项目，提到 EchoMind 的复合诉求与证据支持、雅鉴的工具调用与预约草稿。中间重复报了模块名称，对同类客服的概括也太宽。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">您好，我是广东工业大学 2027 届计算机专业学生，主要学习 Java 后端和 AI 应用，做过两个个人项目。</p><ol class="ref-points"><li><strong>NexusOps 智能客服：</strong>比如用户同时问闪退和重复扣款，我用查询改写、BM25 和字符哈希找依据。技术和账务分支并行，共享截止时间，最后合并并校验回答。</li><li><strong>雅鉴生活志：</strong>秒杀用 Redis Lua 预扣和查重，经 Kafka 异步落 MySQL。预约用模型调用工具生成草稿，用户确认后再校验并幂等写库。</li><li><strong>实习方向：</strong>我想在实际业务里继续做 Java 后端和 AI 应用。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A01" data-interview="oct">
+        <summary>
+          <span class="question-title">请介绍一下你自己的情况。</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 01:24–02:52</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我介绍了 2027 届计科、Java 和 AI 方向，以及智能问答和本地生活项目，并提到复合诉求、证据和执行边界。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">您好，我是广东工业大学 2027 届计科学生，主要学习 Java 后端和 AI 应用，目前做过两个个人项目。</p><ol class="ref-points"><li><strong>NexusOps 智能客服：</strong>我把复合客服问题分给不同领域，用查询改写和 BM25、字符哈希找证据。分支在有界线程池内并行，共享截止时间，最后汇总并校验回答。</li><li><strong>雅鉴生活志：</strong>秒杀用 Redis Lua 预扣，经 Kafka 异步落 MySQL。预约用 LangChain4j 调工具生成草稿，用户确认后才校验并幂等写库。</li><li><strong>实习方向：</strong>我想继续做 Java 后端，把异步链路和模型功能做稳定。</li></ol></div>
+        </div>
+      </details>
+      <details class="question" id="A02" data-interview="oct">
+        <summary>
+          <span class="question-title">这两个项目是你自己做的吗？是个人项目吗？</span>
+          <span class="question-meta">10 月 22 日 · 安克一面 · 约 02:54–03:24</span>
+        </summary>
+        <div class="question-body">
+          <div class="on-record"><h3>现场回答</h3><p>我答是，参考相关案例做的个人项目。</p></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">这两个都是我参考已有案例实践的个人项目，项目里的具体改动由我自己实现和验证。</p><ol class="ref-points"><li><strong>参考基础：</strong>我用已有案例作为业务和技术的起点，再按项目中的实际问题调整实现。</li><li><strong>我做的改动：</strong>例如 NexusOps 的复合诉求日期归属，我从失败样例找到日期串到另一分支的问题，调整分支输入，再用回归测试核对两个分支各自拿到的日期。</li></ol></div>
+        </div>
+      </details>
+    </section>
+      <p class="sources">依据 2026 年 10 月 22 日安克一面的分段转写及问答整理稿、2026 年 11 月 30 日面试转写整理。时间用于回听，现场回答为转写提炼。复合追问按知识点拆开。</p>
+    </div>
+  </div>
+</main>
+<script>
+  const interview = document.querySelector('#interview-filter');
+  const reviewFilter = document.querySelector('#review-filter');
+  const search = document.querySelector('#question-search');
+  const count = document.querySelector('#result-count');
+  const empty = document.querySelector('#empty-results');
+  const normalizeAnswerText = text => text.trim().replace(/\s+/g, ' ').toLowerCase();
+  const topics = [...document.querySelectorAll('[data-topic]')].map(section => ({
+    section,
+    nav: document.querySelector('.topic-nav a[href="#' + section.id + '"]'),
+    questions: [...section.querySelectorAll('[data-interview]')].map(item => ({
+      item,
+      title: item.querySelector('.question-title').textContent.toLowerCase(),
+      answer: normalizeAnswerText([...item.querySelectorAll('.on-record,.reference')]
+        .map(block => block.textContent).join(' '))
+    }))
+  }));
+
+  function filterQuestions() {
+    const query = search.value.trim().toLowerCase();
+    function matchesScope(item) {
+      if (interview.value !== '' && item.dataset.interview !== interview.value) return false;
+      const state = item.dataset.reviewState ?? 'unseen';
+      return !reviewFilter.value
+        || (reviewFilter.value === 'due' ? item.hasAttribute('data-review-due')
+          : reviewFilter.value === 'weak' ? ['again','hint'].includes(state) : state === reviewFilter.value);
+    }
+    const hasTitleMatch = !query || topics.some(({questions}) =>
+      questions.some(({item, title}) => matchesScope(item) && title.includes(query)));
+    const answerQuery = normalizeAnswerText(query);
+    let visibleQuestions = 0;
+    let visibleTopics = 0;
+    for (const {section, nav, questions} of topics) {
+      for (const {item, title, answer} of questions) {
+        item.hidden = !matchesScope(item)
+          || !(hasTitleMatch ? title.includes(query) : answer.includes(answerQuery));
+        visibleQuestions += Number(!item.hidden);
+      }
+      section.hidden = questions.every(({item}) => item.hidden);
+      nav.hidden = section.hidden;
+      visibleTopics += Number(!section.hidden);
+    }
+    count.textContent = visibleQuestions + ' 道题 · ' + visibleTopics + ' 类知识点';
+    empty.hidden = visibleQuestions !== 0;
+  }
+
+  interview.addEventListener('change', filterQuestions);
+  reviewFilter.addEventListener('change', filterQuestions);
+  search.addEventListener('input', filterQuestions);
+  document.addEventListener('desk:review-updated', filterQuestions);
+  document.querySelector('#clear-filters').addEventListener('click', () => {
+    interview.value = '';
+    reviewFilter.value = '';
+    search.value = '';
+    filterQuestions();
+    search.focus();
+  });
+  const topicToggle = document.getElementById('topics-toggle');
+  const topicNav = document.getElementById('topic-nav');
+  topicToggle.hidden = false;
+  topicToggle.addEventListener('click', () => {
+    topicToggle.setAttribute('aria-expanded', String(topicToggle.getAttribute('aria-expanded') !== 'true'));
+  });
+  topicNav.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || !topicToggle.offsetWidth || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    topicToggle.setAttribute('aria-expanded', 'false');
+    const title = document.getElementById(link.hash.slice(1)).querySelector('h2');
+    title.tabIndex = -1;
+    title.focus({preventScroll:true});
+  });
+  function markTopic() {
+    const section = document.getElementById(location.hash.slice(1))?.closest('[data-topic]');
+    for (const {section: candidate, nav} of topics) {
+      if (candidate === section) nav.setAttribute('aria-current', 'location');
+      else nav.removeAttribute('aria-current');
+    }
+  }
+  addEventListener('hashchange', markTopic);
+  addEventListener('pageshow', () => {
+    filterQuestions();
+    markTopic();
+  });
+</script>
+</body>
+</html>
