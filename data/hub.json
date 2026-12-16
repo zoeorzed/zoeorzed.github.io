@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T05:36:26.292Z",
+  "generatedAt": "2026-12-16T05:40:39.342Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -93,8 +93,8 @@
       "timelineProjectId": "study-desk",
       "stats": {
         "commitCount": 45,
-        "chainCount": 8,
-        "rawCount": 2,
+        "chainCount": 9,
+        "rawCount": 0,
         "updated": "2026-12-16",
         "latestCommit": {
           "date": "2026-12-16",
@@ -102,6 +102,19 @@
           "title": "fix: refine dark-mode solid surfaces, mindmap dark controls, and mobile header layout"
         },
         "chains": [
+          {
+            "id": "desk-mobile-dark-web",
+            "projectId": "study-desk",
+            "name": "我的学习书桌",
+            "color": "#117857",
+            "title": "适配网页版站群深链并优化暗夜实心主色与移动端顶栏",
+            "date": "2026-12-16",
+            "version": "",
+            "motivation": "上线 GitHub Pages 后需要支持根路径跨站与概念卡深链跳转；同时手机暗夜实测发现首页主卡、子页激活按钮过亮、导图下拉框呈纯白且首页顶栏堆叠成 4 行。",
+            "nextSteps": [
+              "结合已入库的第 18 集微服务与手机暗夜体验继续推进真题闭卷复盘。"
+            ]
+          },
           {
             "id": "desk-tea-ep18",
             "projectId": "study-desk",
@@ -126,19 +139,6 @@
             "motivation": "10 个学习子页缺少返回总站/概念卡入口且思维导图与真题复盘未响应手动深色切换，同时需要将 14 天刷题规划与书桌检索打通。",
             "nextSteps": [
               "按 14 天刷题规划节奏配合概念卡抽背推进每日复盘。"
-            ]
-          },
-          {
-            "id": "desk-hub-nav",
-            "projectId": "study-desk",
-            "name": "我的学习书桌",
-            "color": "#117857",
-            "title": "打通学习书桌与总站及 5 站统一导航",
-            "date": "2026-12-14",
-            "version": "",
-            "motivation": "站群从单页书桌扩展为总览、概念卡、陈列馆与时间轴后，需要从书桌直接无缝切换到任意小站。",
-            "nextSteps": [
-              "把统一站群导航与主题色板切换同步延伸至全部 10 个学习子页。"
             ]
           }
         ]
@@ -395,8 +395,8 @@
       "timelineProjectId": "curio-gallery",
       "stats": {
         "commitCount": 7,
-        "chainCount": 2,
-        "rawCount": 2,
+        "chainCount": 3,
+        "rawCount": 0,
         "updated": "2026-12-16",
         "latestCommit": {
           "date": "2026-12-16",
@@ -404,6 +404,19 @@
           "title": "fix: unify mobile header with full-width search and scrollable tag rails"
         },
         "chains": [
+          {
+            "id": "curio-mobile-web",
+            "projectId": "curio-gallery",
+            "name": "Karen's Curio",
+            "color": "#b84a62",
+            "title": "适配网页版跨站导航并重构移动端顶栏与横滑标签",
+            "date": "2026-12-16",
+            "version": "",
+            "motivation": "上线公开网页后需修正跨站相对路径；手机窄屏下顶栏第 3 行搜索框被工具按钮挤压截断，且多层标签墙占据大片首屏。",
+            "nextSteps": [
+              "在手机端日常随手记录新摘录或角色设定图并定期导出备份。"
+            ]
+          },
           {
             "id": "curio-tx-conflict",
             "projectId": "curio-gallery",
@@ -499,8 +512,8 @@
       "timelineProjectId": "backend-cards",
       "stats": {
         "commitCount": 7,
-        "chainCount": 3,
-        "rawCount": 2,
+        "chainCount": 4,
+        "rawCount": 0,
         "updated": "2026-12-16",
         "latestCommit": {
           "date": "2026-12-16",
@@ -508,6 +521,19 @@
           "title": "fix: compact mobile header, scrollable filter strips, and single-row flow diagrams"
         },
         "chains": [
+          {
+            "id": "cards-mobile-web",
+            "projectId": "backend-cards",
+            "name": "Backend Cards",
+            "color": "#1d5fd1",
+            "title": "适配网页版书桌深链并收紧移动端顶栏与双横滑筛选",
+            "date": "2026-12-16",
+            "version": "",
+            "motivation": "上线公开网页后需要打通至书桌的根路径深链；手机端顶栏搜索框被截断，双层分类/专题筛选墙占去首屏过半高度且四节点流程图折行悬挂箭头。",
+            "nextSteps": [
+              "在手机端用碎片时间刷完 34 张概念卡抽背。"
+            ]
+          },
           {
             "id": "cards-v3-tx-kafka",
             "projectId": "backend-cards",
@@ -532,19 +558,6 @@
             "motivation": "补齐分库分表、操作系统虚拟内存、Kafka 保序幂等、Outbox 与 Function Calling 高频缺口，并修复抽背收藏与缓存同步缺陷。",
             "nextSteps": [
               "按抽背「仅抽未稳」模式过完新增的 8 张高阶分布式与操作系统概念卡。"
-            ]
-          },
-          {
-            "id": "cards-launch",
-            "projectId": "backend-cards",
-            "name": "Backend Cards",
-            "color": "#1d5fd1",
-            "title": "搭建后端与 AI 高频概念微图解速查卡",
-            "date": "2026-12-14",
-            "version": "",
-            "motivation": "大块长笔记适合系统理解，但考前 30 秒口述自测需要轻量的微图解速查与键盘抽背工具。",
-            "nextSteps": [
-              "结合真实面试卡壳题，持续补充高阶分布式与操作系统速查卡。"
             ]
           }
         ]
@@ -620,9 +633,9 @@
   "timeline": {
     "projectCount": 6,
     "commitCount": 100,
-    "chainCount": 23,
-    "rawCount": 6,
-    "syncedAt": "2026-12-16T05:36:24.928Z",
+    "chainCount": 26,
+    "rawCount": 0,
+    "syncedAt": "2026-12-16T05:40:37.927Z",
     "timeZone": "Asia/Shanghai",
     "streak": 7,
     "activity": [
@@ -941,42 +954,42 @@
   },
   "recent": [
     {
-      "id": "cards-v3-tx-kafka",
-      "projectId": "backend-cards",
-      "name": "Backend Cards",
-      "color": "#1d5fd1",
-      "title": "加固本地存储原子事务并新增 Kafka 积压与防丢概念卡",
-      "date": "2026-12-15",
-      "version": "",
-      "motivation": "防范浏览器存储配额或权限异常时出现部分写入，并结合消息队列高频面试追问补齐 Kafka 积压止血与全链路防丢考点。",
-      "nextSteps": [
-        "用抽背模式巩固新增的两张 Kafka 积压与防丢概念卡，串联对比 RabbitMQ 差异。"
-      ]
-    },
-    {
-      "id": "desk-tea-ep18",
+      "id": "desk-mobile-dark-web",
       "projectId": "study-desk",
       "name": "我的学习书桌",
       "color": "#117857",
-      "title": "新增后端图解课第 18 集（微服务）28 张精选关键帧",
-      "date": "2026-12-14",
+      "title": "适配网页版站群深链并优化暗夜实心主色与移动端顶栏",
+      "date": "2026-12-16",
       "version": "",
-      "motivation": "补齐后端图解课微服务专题的图文对照章节，方便结合真实架构演进脉络复盘微服务拆分与治理要点。",
+      "motivation": "上线 GitHub Pages 后需要支持根路径跨站与概念卡深链跳转；同时手机暗夜实测发现首页主卡、子页激活按钮过亮、导图下拉框呈纯白且首页顶栏堆叠成 4 行。",
       "nextSteps": [
-        "结合微服务章节继续过完本轮真题复盘与概念卡抽背。"
+        "结合已入库的第 18 集微服务与手机暗夜体验继续推进真题闭卷复盘。"
       ]
     },
     {
-      "id": "curio-tx-conflict",
+      "id": "curio-mobile-web",
       "projectId": "curio-gallery",
       "name": "Karen's Curio",
       "color": "#b84a62",
-      "title": "加固陈列馆事务回滚、三方冲突合并与导入快照撤销",
-      "date": "2026-12-14",
+      "title": "适配网页版跨站导航并重构移动端顶栏与横滑标签",
+      "date": "2026-12-16",
       "version": "",
-      "motivation": "防止浏览器 localStorage 异常导致导入或重置时数据受损，并在仓库预置更新时无损保留本地修改。",
+      "motivation": "上线公开网页后需修正跨站相对路径；手机窄屏下顶栏第 3 行搜索框被工具按钮挤压截断，且多层标签墙占据大片首屏。",
       "nextSteps": [
-        "日常新增灵感或设定图后定期导出 items.json 固化到仓库。"
+        "在手机端日常随手记录新摘录或角色设定图并定期导出备份。"
+      ]
+    },
+    {
+      "id": "cards-mobile-web",
+      "projectId": "backend-cards",
+      "name": "Backend Cards",
+      "color": "#1d5fd1",
+      "title": "适配网页版书桌深链并收紧移动端顶栏与双横滑筛选",
+      "date": "2026-12-16",
+      "version": "",
+      "motivation": "上线公开网页后需要打通至书桌的根路径深链；手机端顶栏搜索框被截断，双层分类/专题筛选墙占去首屏过半高度且四节点流程图折行悬挂箭头。",
+      "nextSteps": [
+        "在手机端用碎片时间刷完 34 张概念卡抽背。"
       ]
     },
     {
@@ -1011,6 +1024,36 @@
     "endDate": "2026-12-16",
     "timeZone": "Asia/Shanghai",
     "chains": [
+      {
+        "id": "desk-mobile-dark-web",
+        "projectId": "study-desk",
+        "name": "我的学习书桌",
+        "color": "#117857",
+        "title": "适配网页版站群深链并优化暗夜实心主色与移动端顶栏",
+        "date": "2026-12-16",
+        "version": "",
+        "motivation": "上线 GitHub Pages 后需要支持根路径跨站与概念卡深链跳转；同时手机暗夜实测发现首页主卡、子页激活按钮过亮、导图下拉框呈纯白且首页顶栏堆叠成 4 行。"
+      },
+      {
+        "id": "curio-mobile-web",
+        "projectId": "curio-gallery",
+        "name": "Karen's Curio",
+        "color": "#b84a62",
+        "title": "适配网页版跨站导航并重构移动端顶栏与横滑标签",
+        "date": "2026-12-16",
+        "version": "",
+        "motivation": "上线公开网页后需修正跨站相对路径；手机窄屏下顶栏第 3 行搜索框被工具按钮挤压截断，且多层标签墙占据大片首屏。"
+      },
+      {
+        "id": "cards-mobile-web",
+        "projectId": "backend-cards",
+        "name": "Backend Cards",
+        "color": "#1d5fd1",
+        "title": "适配网页版书桌深链并收紧移动端顶栏与双横滑筛选",
+        "date": "2026-12-16",
+        "version": "",
+        "motivation": "上线公开网页后需要打通至书桌的根路径深链；手机端顶栏搜索框被截断，双层分类/专题筛选墙占去首屏过半高度且四节点流程图折行悬挂箭头。"
+      },
       {
         "id": "cards-v3-tx-kafka",
         "projectId": "backend-cards",

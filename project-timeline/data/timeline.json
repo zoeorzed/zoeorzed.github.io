@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-16T05:36:24.928Z",
+  "syncedAt": "2026-12-16T05:40:37.927Z",
   "projects": [
     {
       "id": "study-desk",
@@ -8,7 +8,7 @@
       "description": "后端知识整理与面试复习",
       "icon": "book",
       "commitCount": 45,
-      "chainCount": 8,
+      "chainCount": 9,
       "updated": "2026-12-16"
     },
     {
@@ -48,7 +48,7 @@
       "description": "个人兴趣陈列馆与灵感卡片墙",
       "icon": "curio",
       "commitCount": 7,
-      "chainCount": 2,
+      "chainCount": 3,
       "updated": "2026-12-16"
     },
     {
@@ -58,11 +58,92 @@
       "description": "后端与 AI 高频概念微图解速查卡",
       "icon": "cards",
       "commitCount": 7,
-      "chainCount": 3,
+      "chainCount": 4,
       "updated": "2026-12-16"
     }
   ],
   "chains": [
+    {
+      "id": "desk-mobile-dark-web",
+      "projectId": "study-desk",
+      "title": "适配网页版站群深链并优化暗夜实心主色与移动端顶栏",
+      "date": "2026-12-16",
+      "status": "completed",
+      "tags": [
+        "网页版发布",
+        "暗夜模式",
+        "移动端适配"
+      ],
+      "motivation": "上线 GitHub Pages 后需要支持根路径跨站与概念卡深链跳转；同时手机暗夜实测发现首页主卡、子页激活按钮过亮、导图下拉框呈纯白且首页顶栏堆叠成 4 行。",
+      "changes": [
+        "适配 /study-desk/ 根路径挂点导航与概念卡深链解析。",
+        "拆分暗夜实心主色 --solid（保留浅色观感不变），调暗首页主卡与子页激活态/徽标，修复导图暗色表单与备注图标，首页顶栏收紧为 3 行并优化子页折行与横滑提示。"
+      ],
+      "nextSteps": [
+        "结合已入库的第 18 集微服务与手机暗夜体验继续推进真题闭卷复盘。"
+      ],
+      "commits": [
+        "010f07d",
+        "b0f1abb"
+      ],
+      "prevChainIds": [
+        "desk-tea-ep18"
+      ]
+    },
+    {
+      "id": "curio-mobile-web",
+      "projectId": "curio-gallery",
+      "title": "适配网页版跨站导航并重构移动端顶栏与横滑标签",
+      "date": "2026-12-16",
+      "status": "completed",
+      "tags": [
+        "网页版发布",
+        "移动端适配",
+        "布局优化"
+      ],
+      "motivation": "上线公开网页后需修正跨站相对路径；手机窄屏下顶栏第 3 行搜索框被工具按钮挤压截断，且多层标签墙占据大片首屏。",
+      "changes": [
+        "支持 /curio-gallery/ 根路径站群导航与兄弟站点链接解析。",
+        "移动端将工具按钮上移至第 1 行右侧、搜索框独立通栏展示，并将分类栏与 #tag 墙改为单行横滑，首屏直接完整露出卡片。"
+      ],
+      "nextSteps": [
+        "在手机端日常随手记录新摘录或角色设定图并定期导出备份。"
+      ],
+      "commits": [
+        "afd184d",
+        "145307e"
+      ],
+      "prevChainIds": [
+        "curio-tx-conflict"
+      ]
+    },
+    {
+      "id": "cards-mobile-web",
+      "projectId": "backend-cards",
+      "title": "适配网页版书桌深链并收紧移动端顶栏与双横滑筛选",
+      "date": "2026-12-16",
+      "status": "completed",
+      "tags": [
+        "网页版发布",
+        "移动端适配",
+        "微图解"
+      ],
+      "motivation": "上线公开网页后需要打通至书桌的根路径深链；手机端顶栏搜索框被截断，双层分类/专题筛选墙占去首屏过半高度且四节点流程图折行悬挂箭头。",
+      "changes": [
+        "支持 /backend-cards/ 根路径站群导航与学习书桌深链跳转。",
+        "移动端收紧顶栏并放宽搜索框，将一级分类与二级专题改为配渐隐提示的双横滑条（首屏省出约 260px），收紧微图解间距让四节点单行排布。"
+      ],
+      "nextSteps": [
+        "在手机端用碎片时间刷完 34 张概念卡抽背。"
+      ],
+      "commits": [
+        "52ec2c4",
+        "60ad9ec"
+      ],
+      "prevChainIds": [
+        "cards-v3-tx-kafka"
+      ]
+    },
     {
       "id": "cards-v3-tx-kafka",
       "projectId": "backend-cards",
@@ -714,8 +795,8 @@
   ],
   "entries": [
     {
-      "kind": "raw",
-      "id": "b0f1abbbfdd3f72c1b5effa9a705d4d4c3031b6a",
+      "kind": "chain",
+      "id": "desk-mobile-dark-web",
       "projectId": "study-desk",
       "date": "2026-12-16",
       "timestamp": 1797399372000,
@@ -727,12 +808,20 @@
           "timestamp": 1797399372000,
           "subject": "fix: refine dark-mode solid surfaces, mindmap dark controls, and mobile header layout",
           "body": ""
+        },
+        {
+          "hash": "010f07d6db21b413af29e31ba51b441076ff783b",
+          "shortHash": "010f07d",
+          "date": "2026-12-16",
+          "timestamp": 1797359785000,
+          "subject": "feat: support root-mounted web navigation and cards deep links",
+          "body": ""
         }
       ]
     },
     {
-      "kind": "raw",
-      "id": "145307e3ad88f55061662b207f6302ee899dc4b4",
+      "kind": "chain",
+      "id": "curio-mobile-web",
       "projectId": "curio-gallery",
       "date": "2026-12-16",
       "timestamp": 1797399372000,
@@ -744,33 +833,7 @@
           "timestamp": 1797399372000,
           "subject": "fix: unify mobile header with full-width search and scrollable tag rails",
           "body": ""
-        }
-      ]
-    },
-    {
-      "kind": "raw",
-      "id": "60ad9ec56cb9fe68d99f7ead98cc81dcfc7ea3a6",
-      "projectId": "backend-cards",
-      "date": "2026-12-16",
-      "timestamp": 1797399372000,
-      "commits": [
-        {
-          "hash": "60ad9ec56cb9fe68d99f7ead98cc81dcfc7ea3a6",
-          "shortHash": "60ad9ec",
-          "date": "2026-12-16",
-          "timestamp": 1797399372000,
-          "subject": "fix: compact mobile header, scrollable filter strips, and single-row flow diagrams",
-          "body": ""
-        }
-      ]
-    },
-    {
-      "kind": "raw",
-      "id": "afd184d1bf7ef73b2607cc3c67268d0b6287ea5d",
-      "projectId": "curio-gallery",
-      "date": "2026-12-16",
-      "timestamp": 1797359786000,
-      "commits": [
+        },
         {
           "hash": "afd184d1bf7ef73b2607cc3c67268d0b6287ea5d",
           "shortHash": "afd184d",
@@ -782,35 +845,26 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "52ec2c4ed25ffcebfcf162166a2022b15f3bbf61",
+      "kind": "chain",
+      "id": "cards-mobile-web",
       "projectId": "backend-cards",
       "date": "2026-12-16",
-      "timestamp": 1797359786000,
+      "timestamp": 1797399372000,
       "commits": [
+        {
+          "hash": "60ad9ec56cb9fe68d99f7ead98cc81dcfc7ea3a6",
+          "shortHash": "60ad9ec",
+          "date": "2026-12-16",
+          "timestamp": 1797399372000,
+          "subject": "fix: compact mobile header, scrollable filter strips, and single-row flow diagrams",
+          "body": ""
+        },
         {
           "hash": "52ec2c4ed25ffcebfcf162166a2022b15f3bbf61",
           "shortHash": "52ec2c4",
           "date": "2026-12-16",
           "timestamp": 1797359786000,
           "subject": "feat: support root-mounted web navigation and study-desk deep links",
-          "body": ""
-        }
-      ]
-    },
-    {
-      "kind": "raw",
-      "id": "010f07d6db21b413af29e31ba51b441076ff783b",
-      "projectId": "study-desk",
-      "date": "2026-12-16",
-      "timestamp": 1797359785000,
-      "commits": [
-        {
-          "hash": "010f07d6db21b413af29e31ba51b441076ff783b",
-          "shortHash": "010f07d",
-          "date": "2026-12-16",
-          "timestamp": 1797359785000,
-          "subject": "feat: support root-mounted web navigation and cards deep links",
           "body": ""
         }
       ]
