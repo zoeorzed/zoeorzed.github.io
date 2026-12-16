@@ -267,10 +267,37 @@ dialog[open] {display:flex; flex-direction:column; max-height:88dvh}
   .groupBlock {scroll-margin-top:168px}
 }
 @media (max-width:760px) {
-  .browseLayout {grid-template-columns:1fr; gap:16px}
-  .sideToc {position:static; display:flex; flex-wrap:wrap; gap:6px}
+  .wrap {width:calc(100% - 28px)}
+  header {position:static}
+  .bar {min-height:0; padding:8px 0; gap:7px 6px}
+  .brandCluster,.barRight {display:contents}
+  .brand {order:1; margin-right:auto; font-size:17px; gap:7px}
+  .brand img {width:26px; height:26px}
+  .barTools {order:2; gap:4px}
+  .barTools .iconButton {width:30px; height:32px}
+  .barTools .iconButton .icon {width:17px; height:17px}
+  .barTools .paletteBtn {height:32px; padding:0 8px}
+  .barTools .primary {height:32px; padding:0 10px; font-size:12.5px; gap:4px}
+  .siteNav {order:3; width:100%; gap:2px}
+  .siteNav a {height:28px; padding:0 7px; font-size:12px}
+  .search {order:4; flex:1 1 180px; width:auto; height:35px}
+  .modeSwitch {order:5; flex:none; padding:2px}
+  .modeSwitch button {height:29px; padding:0 8px; font-size:12px}
+  .catBar {flex-wrap:nowrap; min-height:42px; padding:5px 0; gap:8px}
+  .catTabs {flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; flex:1; min-width:0; gap:4px; padding-right:16px; mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 16px),transparent 100%)}
+  .catTabs::-webkit-scrollbar,.sideToc::-webkit-scrollbar {display:none}
+  .catTabs button {flex:none; white-space:nowrap; height:30px; padding:0 10px; font-size:12.5px}
+  .masteryStat {flex:none; font-size:11.5px; padding-left:8px; border-left:1px solid var(--line)}
+  .browseLayout {grid-template-columns:1fr; gap:12px; padding:12px 0 40px}
+  .sideToc {position:static; display:flex; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:6px; padding-bottom:2px}
   .tocTitle {display:none}
-  .sideToc a {border-left:0; border:1px solid var(--line); background:var(--paper); padding:4px 10px; font-size:12px}
+  .sideToc a {flex:none; white-space:nowrap; border-left:0; border:1px solid var(--line); background:var(--paper); padding:4px 10px; font-size:12px}
+  .groupHead {margin-bottom:12px}
+  .groupHead h2 {font-size:18.5px}
   .cardGrid,.twoCol {grid-template-columns:1fr}
   .paletteBtn span,.search kbd {display:none}
+  .dgFlow {gap:4px}
+  .dgNode {padding:5px 5px}
+  .dgNode b {font-size:11.5px}
+  .dgNode small {font-size:9.5px}
 }

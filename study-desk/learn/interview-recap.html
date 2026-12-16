@@ -50,7 +50,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
 .title-row { display: flex; align-items: center; gap: 14px; }
 .brand-mark {
   display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 13px 13px 13px 3px;
-  background: var(--primary); color: var(--on-primary); font-weight: 650;
+  background: var(--solid, var(--primary)); color: var(--on-solid, var(--on-primary)); font-weight: 650;
 }
 .eyebrow { color: var(--primary); font-size: .76rem; font-weight: 600; letter-spacing: .13em; }
 .page-intro { margin-top: 16px; color: var(--sub); font-size: .9rem; }
@@ -114,8 +114,8 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
 .desk-study-panel textarea { max-width: 58rem; }
 .desk-study-actions button { color: var(--ink); background: var(--panel); border-color: var(--line); border-radius: 9px; }
 .desk-study-actions button:hover,.empty button:hover { background: var(--soft); }
-#desk-oral-reveal { color: var(--on-primary); background: var(--primary); border-color: var(--primary); }
-#desk-oral-reveal:hover { filter: brightness(.94); }
+#desk-oral-reveal { color: var(--on-solid, var(--on-primary)); background: var(--solid, var(--primary)); border-color: var(--solid-border, var(--primary)); }
+#desk-oral-reveal:hover { background: var(--solid-hover, var(--primary)); }
 #desk-oral-status:empty,.desk-study-actions small:empty { display: none; }
 .desk-study-panel a,.desk-study-evidence a,.desk-recap-answer > summary { color: var(--primary); }
 .desk-study-label { color: var(--sub); background: var(--soft); }

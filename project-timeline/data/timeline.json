@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-15T18:30:54.531Z",
+  "syncedAt": "2026-12-16T05:36:24.928Z",
   "projects": [
     {
       "id": "study-desk",
@@ -7,9 +7,9 @@
       "color": "#117857",
       "description": "后端知识整理与面试复习",
       "icon": "book",
-      "commitCount": 43,
+      "commitCount": 45,
       "chainCount": 8,
-      "updated": "2026-12-14"
+      "updated": "2026-12-16"
     },
     {
       "id": "rijian",
@@ -47,9 +47,9 @@
       "color": "#b84a62",
       "description": "个人兴趣陈列馆与灵感卡片墙",
       "icon": "curio",
-      "commitCount": 5,
+      "commitCount": 7,
       "chainCount": 2,
-      "updated": "2026-12-14"
+      "updated": "2026-12-16"
     },
     {
       "id": "backend-cards",
@@ -57,9 +57,9 @@
       "color": "#1d5fd1",
       "description": "后端与 AI 高频概念微图解速查卡",
       "icon": "cards",
-      "commitCount": 5,
+      "commitCount": 7,
       "chainCount": 3,
-      "updated": "2026-12-15"
+      "updated": "2026-12-16"
     }
   ],
   "chains": [
@@ -713,6 +713,108 @@
     }
   ],
   "entries": [
+    {
+      "kind": "raw",
+      "id": "b0f1abbbfdd3f72c1b5effa9a705d4d4c3031b6a",
+      "projectId": "study-desk",
+      "date": "2026-12-16",
+      "timestamp": 1797399372000,
+      "commits": [
+        {
+          "hash": "b0f1abbbfdd3f72c1b5effa9a705d4d4c3031b6a",
+          "shortHash": "b0f1abb",
+          "date": "2026-12-16",
+          "timestamp": 1797399372000,
+          "subject": "fix: refine dark-mode solid surfaces, mindmap dark controls, and mobile header layout",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "145307e3ad88f55061662b207f6302ee899dc4b4",
+      "projectId": "curio-gallery",
+      "date": "2026-12-16",
+      "timestamp": 1797399372000,
+      "commits": [
+        {
+          "hash": "145307e3ad88f55061662b207f6302ee899dc4b4",
+          "shortHash": "145307e",
+          "date": "2026-12-16",
+          "timestamp": 1797399372000,
+          "subject": "fix: unify mobile header with full-width search and scrollable tag rails",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "60ad9ec56cb9fe68d99f7ead98cc81dcfc7ea3a6",
+      "projectId": "backend-cards",
+      "date": "2026-12-16",
+      "timestamp": 1797399372000,
+      "commits": [
+        {
+          "hash": "60ad9ec56cb9fe68d99f7ead98cc81dcfc7ea3a6",
+          "shortHash": "60ad9ec",
+          "date": "2026-12-16",
+          "timestamp": 1797399372000,
+          "subject": "fix: compact mobile header, scrollable filter strips, and single-row flow diagrams",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "afd184d1bf7ef73b2607cc3c67268d0b6287ea5d",
+      "projectId": "curio-gallery",
+      "date": "2026-12-16",
+      "timestamp": 1797359786000,
+      "commits": [
+        {
+          "hash": "afd184d1bf7ef73b2607cc3c67268d0b6287ea5d",
+          "shortHash": "afd184d",
+          "date": "2026-12-16",
+          "timestamp": 1797359786000,
+          "subject": "feat: support root-mounted web navigation and sibling link resolution",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "52ec2c4ed25ffcebfcf162166a2022b15f3bbf61",
+      "projectId": "backend-cards",
+      "date": "2026-12-16",
+      "timestamp": 1797359786000,
+      "commits": [
+        {
+          "hash": "52ec2c4ed25ffcebfcf162166a2022b15f3bbf61",
+          "shortHash": "52ec2c4",
+          "date": "2026-12-16",
+          "timestamp": 1797359786000,
+          "subject": "feat: support root-mounted web navigation and study-desk deep links",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "010f07d6db21b413af29e31ba51b441076ff783b",
+      "projectId": "study-desk",
+      "date": "2026-12-16",
+      "timestamp": 1797359785000,
+      "commits": [
+        {
+          "hash": "010f07d6db21b413af29e31ba51b441076ff783b",
+          "shortHash": "010f07d",
+          "date": "2026-12-16",
+          "timestamp": 1797359785000,
+          "subject": "feat: support root-mounted web navigation and cards deep links",
+          "body": ""
+        }
+      ]
+    },
     {
       "kind": "chain",
       "id": "cards-v3-tx-kafka",

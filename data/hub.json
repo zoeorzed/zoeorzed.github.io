@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T18:30:55.662Z",
+  "generatedAt": "2026-12-16T05:36:26.292Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -92,14 +92,14 @@
       "role": "project",
       "timelineProjectId": "study-desk",
       "stats": {
-        "commitCount": 43,
+        "commitCount": 45,
         "chainCount": 8,
-        "rawCount": 0,
-        "updated": "2026-12-14",
+        "rawCount": 2,
+        "updated": "2026-12-16",
         "latestCommit": {
-          "date": "2026-12-14",
-          "timestamp": 1797254176000,
-          "title": "feat: add tea-backend episode 18 (microservices) with 28 verified frames"
+          "date": "2026-12-16",
+          "timestamp": 1797399372000,
+          "title": "fix: refine dark-mode solid surfaces, mindmap dark controls, and mobile header layout"
         },
         "chains": [
           {
@@ -394,14 +394,14 @@
       "role": "project",
       "timelineProjectId": "curio-gallery",
       "stats": {
-        "commitCount": 5,
+        "commitCount": 7,
         "chainCount": 2,
-        "rawCount": 0,
-        "updated": "2026-12-14",
+        "rawCount": 2,
+        "updated": "2026-12-16",
         "latestCommit": {
-          "date": "2026-12-14",
-          "timestamp": 1797251034000,
-          "title": "fix: add transactional storage rollback, 3-way seed conflict handling, and import undo snapshot"
+          "date": "2026-12-16",
+          "timestamp": 1797399372000,
+          "title": "fix: unify mobile header with full-width search and scrollable tag rails"
         },
         "chains": [
           {
@@ -498,14 +498,14 @@
       "role": "project",
       "timelineProjectId": "backend-cards",
       "stats": {
-        "commitCount": 5,
+        "commitCount": 7,
         "chainCount": 3,
-        "rawCount": 0,
-        "updated": "2026-12-15",
+        "rawCount": 2,
+        "updated": "2026-12-16",
         "latestCommit": {
-          "date": "2026-12-15",
-          "timestamp": 1797323392000,
-          "title": "feat: add Kafka backlog scaling and zero-loss delivery concept cards"
+          "date": "2026-12-16",
+          "timestamp": 1797399372000,
+          "title": "fix: compact mobile header, scrollable filter strips, and single-row flow diagrams"
         },
         "chains": [
           {
@@ -619,12 +619,12 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 94,
+    "commitCount": 100,
     "chainCount": 23,
-    "rawCount": 0,
-    "syncedAt": "2026-12-15T18:30:54.531Z",
+    "rawCount": 6,
+    "syncedAt": "2026-12-16T05:36:24.928Z",
     "timeZone": "Asia/Shanghai",
-    "streak": 6,
+    "streak": 7,
     "activity": [
       {
         "date": "2026-11-17",
@@ -915,8 +915,27 @@
       },
       {
         "date": "2026-12-16",
-        "count": 0,
-        "projects": []
+        "count": 6,
+        "projects": [
+          {
+            "id": "study-desk",
+            "name": "我的学习书桌",
+            "color": "#117857",
+            "count": 2
+          },
+          {
+            "id": "backend-cards",
+            "name": "Backend Cards",
+            "color": "#1d5fd1",
+            "count": 2
+          },
+          {
+            "id": "curio-gallery",
+            "name": "Karen's Curio",
+            "color": "#b84a62",
+            "count": 2
+          }
+        ]
       }
     ]
   },
