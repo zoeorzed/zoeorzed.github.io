@@ -5,6 +5,7 @@
   const originalById = new Map(originalQuestions.map(entry => [entry.id, entry]));
   const questionsKey = 'study-desk.v2.original-question-reviews';
   const projectsKey = 'project-chain-learning-v2';
+  const mapReviewsKey = 'study-desk.v2.interview-map-reviews';
   const byId = id => document.getElementById(id);
   const node = (tag, text, className) => {
     const element = document.createElement(tag);
@@ -67,7 +68,7 @@
   }
 
   const clean = text => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-  const order = {'面试原题':0, '项目原理':1, '评测证据':2, '项目题库':3, '课程':4};
+  const order = {'面试原题':0, '项目原理':1, '评测证据':2, '项目题库':3, '考点地图':4, '课程':5};
   const searchable = [...entries, ...(window.DeskCourseIndex ?? [])].map(entry => ({
     entry,
     title: clean(entry.title),
@@ -84,14 +85,36 @@
   function reviewQueue(today = day()) {
     const original = reviews();
     const project = read(projectsKey).interview ?? {};
-    return entries.flatMap(entry => {
-      if (!['面试原题','项目题库'].includes(entry.kind)) return [];
-      const raw = entry.kind === '面试原题' ? original[entry.id]?.review : project.reviews?.[entry.id];
+    const mapReviews = read(mapReviewsKey);
+    const seenMapIds = new Set();
+    const queued = entries.flatMap(entry => {
+      if (!['面试原题','项目题库','考点地图'].includes(entry.kind)) return [];
+      const raw = entry.kind === '面试原题' ? original[entry.id]?.review
+        : entry.kind === '考点地图' ? mapReviews[entry.id]?.review
+        : project.reviews?.[entry.id];
+      if (entry.kind === '考点地图') seenMapIds.add(entry.id);
       const record = sanitizeReview(raw);
       const legacy = entry.kind === '项目题库' && ['review','done'].includes(project.progress?.[entry.id]);
       if (!record && !legacy) return [];
       return [{entry, dueDay: record?.dueDay ?? today}];
-    }).sort((a,b) => a.dueDay.localeCompare(b.dueDay) || order[a.entry.kind] - order[b.entry.kind]);
+    });
+    for (const [id, data] of Object.entries(mapReviews)) {
+      if (seenMapIds.has(id)) continue;
+      const record = sanitizeReview(data?.review);
+      if (!record) continue;
+      queued.push({
+        entry: {
+          id,
+          title: data.title || id,
+          kind: '考点地图',
+          href: `learn/interview-map.html?question=${encodeURIComponent(id)}`,
+          area: '考点地图 · 导图精修',
+          topic: data.topic || ''
+        },
+        dueDay: record.dueDay
+      });
+    }
+    return queued.sort((a,b) => a.dueDay.localeCompare(b.dueDay) || order[a.entry.kind] - order[b.entry.kind]);
   }
 
   function resultItem(entry, practice = false) {
@@ -260,7 +283,7 @@
     document.addEventListener('desk:resume', renderReview);
     window.addEventListener('pageshow', () => { renderSearch(); renderReview(); });
     window.addEventListener('storage', event => {
-      if (event.key === null || [questionsKey,projectsKey].includes(event.key)) renderReview();
+      if (event.key === null || [questionsKey,projectsKey,mapReviewsKey].includes(event.key)) renderReview();
     });
     renderSearch();
     renderReview();

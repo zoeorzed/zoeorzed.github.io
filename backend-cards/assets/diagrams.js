@@ -232,5 +232,35 @@ const diagrams = {
     <div class="dgNode blue sm"><b>宿主执行</b></div>
     <span class="dgArr">→</span>
     <div class="dgNode green sm"><b>最终回答</b></div>
+  </div>`,
+
+  hashmap: () => `<div class="dgStack">
+    <div class="dgFlow">
+      <div class="dgNode blue"><b>数组桶</b><small>(n-1)&amp;h</small></div>
+      <span class="dgArr">→</span>
+      <div class="dgNode amber"><b>链表</b><small>≥8且表≥64</small></div>
+      <span class="dgArr">→</span>
+      <div class="dgNode purple"><b>红黑树</b><small>O(log n)</small></div>
+    </div>
+    <div class="dgHint">CHM JDK8：空桶 CAS 插入 · 冲突桶 synchronized 锁头节点</div>
+  </div>`,
+
+  'caffeine-l2': () => `<div class="dgStack">
+    <div class="dgRow sm"><span class="dgPill green">Caffeine</span><span class="dgArr">→</span><span class="dgPill blue">Redis</span><span class="dgArr">→</span><span class="dgPill">MySQL</span></div>
+    <div class="dgHint">先改库 → 删 Redis → Pub/Sub 或 MQ 广播清各节点本地缓存</div>
+  </div>`,
+
+  'rate-limit': () => `<div class="dgCols3">
+    <div class="dgMini red"><b>滑动窗口</b><small>消临界突刺</small></div>
+    <div class="dgMini blue"><b>漏桶</b><small>恒速平滑出</small></div>
+    <div class="dgMini green"><b>令牌桶</b><small>允许短时突发</small></div>
+  </div>`,
+
+  'kafka-zerocopy': () => `<div class="dgFlow">
+    <div class="dgNode blue"><b>顺序写</b><small>Append</small></div>
+    <span class="dgArr">→</span>
+    <div class="dgNode purple"><b>PageCache</b><small>内核页缓存</small></div>
+    <span class="dgArr">→</span>
+    <div class="dgNode green"><b>sendfile</b><small>零拷贝直发</small></div>
   </div>`
 }

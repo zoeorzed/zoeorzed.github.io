@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T05:40:39.342Z",
+  "generatedAt": "2026-12-16T18:01:45.942Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -92,16 +92,29 @@
       "role": "project",
       "timelineProjectId": "study-desk",
       "stats": {
-        "commitCount": 45,
-        "chainCount": 9,
+        "commitCount": 47,
+        "chainCount": 10,
         "rawCount": 0,
-        "updated": "2026-12-16",
+        "updated": "2026-12-17",
         "latestCommit": {
-          "date": "2026-12-16",
-          "timestamp": 1797399372000,
-          "title": "fix: refine dark-mode solid surfaces, mindmap dark controls, and mobile header layout"
+          "date": "2026-12-17",
+          "timestamp": 1797444082000,
+          "title": "fix: refine interview-map mobile 390px horizontal filter rails, 3-col rating bar, and collapsible chart"
         },
         "chains": [
+          {
+            "id": "desk-practice-and-map",
+            "projectId": "study-desk",
+            "name": "我的学习书桌",
+            "color": "#117857",
+            "title": "新增项目与工业实践对照专题并重构 106 题闭卷间隔复习考点地图",
+            "date": "2026-12-16",
+            "version": "",
+            "motivation": "既需要把 NexusOps 与雅鉴生活志的选型放到公开工业实践里用动画对照讲清，也需要把原本停留在二元勾选的 Java 面试考点地图升级成带闭卷计时、三级自评、个人诊断图与全站联动的完整题库。",
+            "nextSteps": [
+              "在考点地图按薄弱诊断图刷模拟 10 题，卡壳时联动「项目与工业实践对照」和概念卡核对底层机制。"
+            ]
+          },
           {
             "id": "desk-mobile-dark-web",
             "projectId": "study-desk",
@@ -126,19 +139,6 @@
             "motivation": "补齐后端图解课微服务专题的图文对照章节，方便结合真实架构演进脉络复盘微服务拆分与治理要点。",
             "nextSteps": [
               "结合微服务章节继续过完本轮真题复盘与概念卡抽背。"
-            ]
-          },
-          {
-            "id": "desk-chrome-coding-plan",
-            "projectId": "study-desk",
-            "name": "我的学习书桌",
-            "color": "#117857",
-            "title": "补齐 14 天刷题规划、全子页站群导航与深色主题",
-            "date": "2026-12-14",
-            "version": "",
-            "motivation": "10 个学习子页缺少返回总站/概念卡入口且思维导图与真题复盘未响应手动深色切换，同时需要将 14 天刷题规划与书桌检索打通。",
-            "nextSteps": [
-              "按 14 天刷题规划节奏配合概念卡抽背推进每日复盘。"
             ]
           }
         ]
@@ -511,16 +511,29 @@
       "role": "project",
       "timelineProjectId": "backend-cards",
       "stats": {
-        "commitCount": 7,
-        "chainCount": 4,
+        "commitCount": 9,
+        "chainCount": 5,
         "rawCount": 0,
-        "updated": "2026-12-16",
+        "updated": "2026-12-17",
         "latestCommit": {
-          "date": "2026-12-16",
-          "timestamp": 1797399372000,
-          "title": "fix: compact mobile header, scrollable filter strips, and single-row flow diagrams"
+          "date": "2026-12-17",
+          "timestamp": 1797444082000,
+          "title": "fix: keep new HashMap and Kafka zero-copy micro-diagrams single-row on 390px mobile"
         },
         "chains": [
+          {
+            "id": "cards-v4-sync-map",
+            "projectId": "backend-cards",
+            "name": "Backend Cards",
+            "color": "#1d5fd1",
+            "title": "对照高频题库补齐 4 张核心后端微图解卡并打通考点地图双向深链",
+            "date": "2026-12-16",
+            "version": "",
+            "motivation": "结合学习书桌考点地图扩充与小红书高频后端八股核查，补齐概念卡在集合底层、二级缓存、限流算法与 Kafka 零拷贝四块高频微图解缺口，并与考点地图形成双向跳转。",
+            "nextSteps": [
+              "在抽背模式下过完新增的 4 张概念卡，卡壳时一键跳到考点地图做闭卷追问演练。"
+            ]
+          },
           {
             "id": "cards-mobile-web",
             "projectId": "backend-cards",
@@ -546,24 +559,11 @@
             "nextSteps": [
               "用抽背模式巩固新增的两张 Kafka 积压与防丢概念卡，串联对比 RabbitMQ 差异。"
             ]
-          },
-          {
-            "id": "cards-v2-expand",
-            "projectId": "backend-cards",
-            "name": "Backend Cards",
-            "color": "#1d5fd1",
-            "title": "扩充至 32 张概念卡并打通抽背修复与站群深链",
-            "date": "2026-12-14",
-            "version": "",
-            "motivation": "补齐分库分表、操作系统虚拟内存、Kafka 保序幂等、Outbox 与 Function Calling 高频缺口，并修复抽背收藏与缓存同步缺陷。",
-            "nextSteps": [
-              "按抽背「仅抽未稳」模式过完新增的 8 张高阶分布式与操作系统概念卡。"
-            ]
           }
         ]
       },
       "cardsStats": {
-        "cardCount": 34,
+        "cardCount": 38,
         "categoryCount": 9,
         "categories": [
           "Java 与并发",
@@ -575,7 +575,7 @@
           "AI 与 Agent",
           "操作系统"
         ],
-        "updated": "2026-12-14"
+        "updated": "2026-12-16"
       }
     },
     {
@@ -632,18 +632,13 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 100,
-    "chainCount": 26,
+    "commitCount": 104,
+    "chainCount": 28,
     "rawCount": 0,
-    "syncedAt": "2026-12-16T05:40:37.927Z",
+    "syncedAt": "2026-12-16T18:01:44.704Z",
     "timeZone": "Asia/Shanghai",
-    "streak": 7,
+    "streak": 8,
     "activity": [
-      {
-        "date": "2026-11-17",
-        "count": 0,
-        "projects": []
-      },
       {
         "date": "2026-11-18",
         "count": 5,
@@ -928,19 +923,19 @@
       },
       {
         "date": "2026-12-16",
-        "count": 6,
+        "count": 8,
         "projects": [
           {
             "id": "study-desk",
             "name": "我的学习书桌",
             "color": "#117857",
-            "count": 2
+            "count": 3
           },
           {
             "id": "backend-cards",
             "name": "Backend Cards",
             "color": "#1d5fd1",
-            "count": 2
+            "count": 3
           },
           {
             "id": "curio-gallery",
@@ -949,21 +944,52 @@
             "count": 2
           }
         ]
+      },
+      {
+        "date": "2026-12-17",
+        "count": 2,
+        "projects": [
+          {
+            "id": "study-desk",
+            "name": "我的学习书桌",
+            "color": "#117857",
+            "count": 1
+          },
+          {
+            "id": "backend-cards",
+            "name": "Backend Cards",
+            "color": "#1d5fd1",
+            "count": 1
+          }
+        ]
       }
     ]
   },
   "recent": [
     {
-      "id": "desk-mobile-dark-web",
+      "id": "desk-practice-and-map",
       "projectId": "study-desk",
       "name": "我的学习书桌",
       "color": "#117857",
-      "title": "适配网页版站群深链并优化暗夜实心主色与移动端顶栏",
+      "title": "新增项目与工业实践对照专题并重构 106 题闭卷间隔复习考点地图",
       "date": "2026-12-16",
       "version": "",
-      "motivation": "上线 GitHub Pages 后需要支持根路径跨站与概念卡深链跳转；同时手机暗夜实测发现首页主卡、子页激活按钮过亮、导图下拉框呈纯白且首页顶栏堆叠成 4 行。",
+      "motivation": "既需要把 NexusOps 与雅鉴生活志的选型放到公开工业实践里用动画对照讲清，也需要把原本停留在二元勾选的 Java 面试考点地图升级成带闭卷计时、三级自评、个人诊断图与全站联动的完整题库。",
       "nextSteps": [
-        "结合已入库的第 18 集微服务与手机暗夜体验继续推进真题闭卷复盘。"
+        "在考点地图按薄弱诊断图刷模拟 10 题，卡壳时联动「项目与工业实践对照」和概念卡核对底层机制。"
+      ]
+    },
+    {
+      "id": "cards-v4-sync-map",
+      "projectId": "backend-cards",
+      "name": "Backend Cards",
+      "color": "#1d5fd1",
+      "title": "对照高频题库补齐 4 张核心后端微图解卡并打通考点地图双向深链",
+      "date": "2026-12-16",
+      "version": "",
+      "motivation": "结合学习书桌考点地图扩充与小红书高频后端八股核查，补齐概念卡在集合底层、二级缓存、限流算法与 Kafka 零拷贝四块高频微图解缺口，并与考点地图形成双向跳转。",
+      "nextSteps": [
+        "在抽背模式下过完新增的 4 张概念卡，卡壳时一键跳到考点地图做闭卷追问演练。"
       ]
     },
     {
@@ -977,19 +1003,6 @@
       "motivation": "上线公开网页后需修正跨站相对路径；手机窄屏下顶栏第 3 行搜索框被工具按钮挤压截断，且多层标签墙占据大片首屏。",
       "nextSteps": [
         "在手机端日常随手记录新摘录或角色设定图并定期导出备份。"
-      ]
-    },
-    {
-      "id": "cards-mobile-web",
-      "projectId": "backend-cards",
-      "name": "Backend Cards",
-      "color": "#1d5fd1",
-      "title": "适配网页版书桌深链并收紧移动端顶栏与双横滑筛选",
-      "date": "2026-12-16",
-      "version": "",
-      "motivation": "上线公开网页后需要打通至书桌的根路径深链；手机端顶栏搜索框被截断，双层分类/专题筛选墙占去首屏过半高度且四节点流程图折行悬挂箭头。",
-      "nextSteps": [
-        "在手机端用碎片时间刷完 34 张概念卡抽背。"
       ]
     },
     {
@@ -1020,10 +1033,30 @@
     }
   ],
   "weeklyDigest": {
-    "startDate": "2026-12-10",
-    "endDate": "2026-12-16",
+    "startDate": "2026-12-11",
+    "endDate": "2026-12-17",
     "timeZone": "Asia/Shanghai",
     "chains": [
+      {
+        "id": "desk-practice-and-map",
+        "projectId": "study-desk",
+        "name": "我的学习书桌",
+        "color": "#117857",
+        "title": "新增项目与工业实践对照专题并重构 106 题闭卷间隔复习考点地图",
+        "date": "2026-12-16",
+        "version": "",
+        "motivation": "既需要把 NexusOps 与雅鉴生活志的选型放到公开工业实践里用动画对照讲清，也需要把原本停留在二元勾选的 Java 面试考点地图升级成带闭卷计时、三级自评、个人诊断图与全站联动的完整题库。"
+      },
+      {
+        "id": "cards-v4-sync-map",
+        "projectId": "backend-cards",
+        "name": "Backend Cards",
+        "color": "#1d5fd1",
+        "title": "对照高频题库补齐 4 张核心后端微图解卡并打通考点地图双向深链",
+        "date": "2026-12-16",
+        "version": "",
+        "motivation": "结合学习书桌考点地图扩充与小红书高频后端八股核查，补齐概念卡在集合底层、二级缓存、限流算法与 Kafka 零拷贝四块高频微图解缺口，并与考点地图形成双向跳转。"
+      },
       {
         "id": "desk-mobile-dark-web",
         "projectId": "study-desk",
@@ -1223,16 +1256,6 @@
         "date": "2026-12-11",
         "version": "",
         "motivation": "讲项目时只说接入了监控，很难说明故障如何定位、恢复后还有哪些问题。"
-      },
-      {
-        "id": "desk-v2-ux",
-        "projectId": "study-desk",
-        "name": "我的学习书桌",
-        "color": "#117857",
-        "title": "重构聚焦首页、205 题结构化答法与视觉统一",
-        "date": "2026-12-10",
-        "version": "",
-        "motivation": "资料不断增多后，页面入口散乱且大段纯文本答法难快速口述复盘，需要统一聚焦主线与视觉风格。"
       }
     ]
   }

@@ -110,6 +110,13 @@ function deskLinkFor(card) {
   if (!isFile && !isLocal && !samePortMount) return null
   const base = samePortMount ? '/study-desk/learn/' : (isFile ? '../study-desk/dist/learn/' : 'http://127.0.0.1:4175/learn/')
   if (card.id === 'ai-rag' || card.id === 'ai-agent-bounds') return { href: base + 'project-evaluation.html', label: '去书桌看《EchoMindJava 评测与排障》' }
+  const direct = {
+    'java-hashmap': ['interview-map.html?question=hashmap', '去考点地图练《HashMap 冲突与并发》'],
+    'redis-caffeine-l2': ['interview-map.html?question=caffeine-l2', '去考点地图练《二级缓存与多节点失效》'],
+    'redis-rate-limit': ['interview-map.html?question=rate-limit', '去考点地图练《限流四大算法选型》'],
+    'mq-kafka-zerocopy': ['interview-map.html?question=kafka-fast', '去考点地图练《Kafka 高吞吐与异步选型》']
+  }
+  if (direct[card.id]) return { href: base + direct[card.id][0], label: direct[card.id][1] }
   const map = {
     'Java 与并发': ['tea-backend.html', '去书桌看《后端核心图解课》'],
     'JVM': ['tea-backend.html', '去书桌看《后端核心图解课》'],

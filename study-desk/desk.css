@@ -154,6 +154,9 @@ footer { display:flex; justify-content:flex-end; border-top:1px solid var(--line
 .core-card:hover { border-color:var(--accent); transform:translateY(-1px); }
 .core-primary { border-color:var(--accent); background:var(--soft); }
 .core-badge { display:inline-block; margin-bottom:8px; font-size:.78rem; font-weight:700; color:var(--accent); }
+.practice-link { margin-top:16px; padding:14px 18px; border:1px solid var(--line); border-left:4px solid var(--accent); background:var(--paper); border-radius:10px; align-items:center; flex-wrap:wrap; }
+.practice-link:hover { border-color:var(--accent); }
+.practice-link .arrow { white-space:nowrap; font-size:.9rem; font-weight:600; }
 .archive-drawer { margin-top:20px; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
 .archive-drawer > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; font-size:.94rem; font-weight:600; color:var(--sub); }
 .archive-drawer > summary::-webkit-details-marker { display:none; }

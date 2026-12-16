@@ -1038,7 +1038,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
 <script src="../desk-progress.js"></script>
 </head>
 <body>
-<div class="desk-homebar"><a href="../index.html#catalog">← 返回书桌</a></div>
+<div class="desk-homebar"><a href="../index.html#catalog">← 返回书桌</a><a href="practice.html">工业实践对照</a></div>
   <a class="skip-link" href="#main-content">跳到学习内容</a>
   <div id="chain-app"><p>正在载入本地学习内容……</p></div>
   <noscript>请允许此本地页面运行JavaScript，以使用链路切换和练习功能。</noscript>
@@ -6944,6 +6944,8 @@ SELECT shop_id, user_id, cnt FROM (
       example: '用户问「退款多久审核，审核通过后多久到账？」。检索要尽量同时找到审核时限和到账时限的材料，最终回答还要把两个起算点讲清楚。',
       boundary: '重排只在已经召回的候选里挑片段。一个正确片段如果一开始就没进候选池，重排也选不到它。',
       links: [
+        ['对照工业实践，从切分到评测','rag-compare.html#chunk'],
+        ['试一试重排的 180 字符窗口','rag-compare.html#rerank'],
         ['看重排算法与失败回退','#algorithm-rerank'],
         ['知识入库和检索源码','echo:src/main/java/com/echomind/knowledge/KnowledgeBaseService.java'],
         ['改写、召回和重排源码','echo:src/main/java/com/echomind/tool/KnowledgeToolManager.java']
@@ -6958,6 +6960,7 @@ SELECT shop_id, user_id, cnt FROM (
       example: '用户说「应用频繁闪退，而且昨天多扣了一笔钱」。技术分支处理闪退问题，账务分支处理扣款。汇总时需要覆盖两个诉求，也要保留「昨天」属于扣款的事实。',
       boundary: '雅鉴的工具循环允许模型在拿到工具结果后再选下一步，框架限制连续调用。NexusOps 这条业务主线由应用决定检索、领域执行、汇总和审校的阶段顺序。',
       links: [
+        ['对照 Agent 路由和并行预算','practice.html?topic=agent#parallel'],
         ['看真实回答和内容复核','project-evaluation.html?case=compound_crash_charge&run=second#cases'],
         ['客服请求入口源码','echo:src/main/java/com/echomind/api/EchoMindController.java'],
         ['Agent 分工与汇总源码','echo:src/main/java/com/echomind/agent/AgentOrchestrator.java']
