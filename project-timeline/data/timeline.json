@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-16T18:01:44.704Z",
+  "syncedAt": "2026-12-18T12:20:11.312Z",
   "projects": [
     {
       "id": "study-desk",
@@ -7,9 +7,9 @@
       "color": "#117857",
       "description": "后端知识整理与面试复习",
       "icon": "book",
-      "commitCount": 47,
+      "commitCount": 48,
       "chainCount": 10,
-      "updated": "2026-12-17"
+      "updated": "2026-12-18"
     },
     {
       "id": "rijian",
@@ -849,6 +849,23 @@
     }
   ],
   "entries": [
+    {
+      "kind": "raw",
+      "id": "4a5bdb51ca17ed8c0d5fe65817c65a6eed3ee6a2",
+      "projectId": "study-desk",
+      "date": "2026-12-18",
+      "timestamp": 1797596308000,
+      "commits": [
+        {
+          "hash": "4a5bdb51ca17ed8c0d5fe65817c65a6eed3ee6a2",
+          "shortHash": "4a5bdb5",
+          "date": "2026-12-18",
+          "timestamp": 1797596308000,
+          "subject": "feat: sync 2026-12-18 RAG upgrades, add dynamic evidence window lab and 21 oral answer cards",
+          "body": ""
+        }
+      ]
+    },
     {
       "kind": "chain",
       "id": "desk-practice-and-map",

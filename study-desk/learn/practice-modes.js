@@ -7,7 +7,7 @@
     const data=scenes[id],max=data.steps.length-1;
     let cursor=Number.isInteger(start)?Math.min(max,Math.max(0,start)):0,timer=0;
     host.innerHTML=`<div class="player">
-      <div class="caption"><strong></strong><span>原理示意 · 非实测</span></div>
+      <div class="caption"><strong></strong><span>${data.label||'原理示意 · 非实测'}</span></div>
       <div class="tracks"></div>
       <div class="transport">
         <button type="button" data-do="toggle"></button>
@@ -47,7 +47,7 @@
           for(const item of card.querySelectorAll('[data-key]')){
             const before=old[k]?.get(item.dataset.key),after=item.getBoundingClientRect();
             const from=before?`translate(${before.left-after.left}px,${before.top-after.top}px)`:'scale(.75)';
-            item.animate([{transform:from},{transform:'none'}],{duration:410,easing:'ease-out'});
+            item.animate([{transform:from},{transform:'none'}],{duration:id==='evidence'?740:410,easing:'ease-out'});
           }
           card.querySelectorAll('.run i').forEach((bar,j)=>{
             const width=bar.getBoundingClientRect().width;
@@ -89,7 +89,7 @@
       <td data-label="当前选型"><strong>${current}</strong><p>${reason}</p></td>
       <td data-label="备选方案">${other}</td>
       <td data-label="切换条件">${when}</td>
-    </tr>`).join('')).join('');
+    </tr>`).join('') + `<tr class="oral-row"><td colspan="4">${window.practiceOral(t)}</td></tr>`).join('');
     return `<section id="${id}" class="decision-section">
       <div class="choice-head"><h2 tabindex="-1" id="question">${heading}怎么选？</h2>
         <a class="start-demo" href="#demo-${selected.id}">▶ 演示${selected.name}</a>
@@ -108,11 +108,12 @@
     const demo=scenes[t.id],links=[...(window.ChoiceSources[t.id]||[]),...t.refs.map(key=>refs[key])];
     return `<section class="decision-section" id="${id}">
       <h2 tabindex="-1" id="question">${demo.title}</h2><p>${demo.intro}</p>
-      <div class="movie"></div>
+      <div class="movie"></div>${demo.supplement||''}
       <details class="proof"><summary>选型理由与验证方法</summary>
         ${choices[t.id].map(([item,current,reason,other,when])=>`<div><h3>${item} · ${current}</h3><p>${reason}</p><p>可对照 ${other}。${when}</p></div>`).join('')}
         <div><h3>怎么验证</h3><p>${t.check}</p></div>
       </details>
+      ${window.practiceOral(t)}
       <details class="proof"><summary>面试追问　${t.quiz}</summary><p>${t.answer}</p></details>
       <section class="sources"><h3>源码与资料</h3><p>${t.source}</p><div><a href="${href}">项目源码链路 →</a>
         ${links.map(([name,url])=>`<a target="_blank" rel="noopener noreferrer" href="${url}">${name} ↗</a>`).join('')}</div>

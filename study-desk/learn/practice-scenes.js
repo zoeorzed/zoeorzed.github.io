@@ -21,7 +21,7 @@
       return [false,true].map(split=>{
         const separate=split&&i>=1;
         const cells=names.map((s,j)=>`<span class="${i>1&&(j===1||!split)?'hot':i===3?'faded':''}">${s}</span>`).join('');
-        return stat(split?'按版本拆分 · 候选':'当前 D22 · 整块索引',`<div class="segments ${separate?'split':''}">${cells}</div>`,
+        return stat(split?'当前 · 分支索引':'旧版 · 整块索引',`<div class="segments ${separate?'split':''}">${cells}</div>`,
           (split?['先识别每条说明的适用版本。','形成三个可独立召回的块。','只匹配 Google TV 分支。','带回本版本的条件、步骤与风险。']:['同一个解析块。','320 小于 500，单靠长度不会再切。','命中其中一句，取回整块。','三个分支都在，模型还要辨认版本。'])[i]);
       }).join('');
     },'结构划分解决适用范围，长度上限控制单块体积。短 FAQ 已自洽时可以直接保留。');
@@ -67,8 +67,8 @@
         const rows=list.slice();
         if(i>2)rows.sort((x,y)=>y[2]-x[2]);
         const board=ranks(rows.slice(0,i===4?2:3).map(([a,b,c])=>[a,i<1?b:i===1?(whole?'组内编号 '+(a.charCodeAt(0)-65):'问题 × '+a):whole?'原编号 '+(a.charCodeAt(0)-65):c.toFixed(2),!whole&&i>1?100*c:0]));
-        return stat(whole?'当前 · LLM Listwise':'备选 · Cross-Encoder',board,(whole?
-          ['候选多于 K，触发整组排序。','一个提示包含问题及三段编号文本。','假设模型输出 [1, 2, 0]。','按零基编号映射，并排除越界与重复项。','选 B、C。无有效编号时回退混合分。']:
+        return stat(whole?'当前 · LLM Listwise':'可切换 · Cross-Encoder',board,(whole?
+          ['候选多于 K，触发整组排序。','一个提示包含问题及三段编号文本。','假设模型输出 [1, 2, 0]。','按零基编号映射，并排除越界与重复项。','选 B、C。有效编号不足 K 时回退混合分。']:
           ['使用相同候选。','构造三个问题与片段对，可批量推理。','分别得到相关性分数。','按分数从高到低排序。','同样选 B、C，代价要实测。'])[i]);
       }).join('');
     },'Listwise 描述候选如何共同参与排序，Cross-Encoder 描述成对输入如何编码。这里比较两种具体用法，批量打分不等于逐条网络调用。');

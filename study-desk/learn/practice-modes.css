@@ -117,3 +117,26 @@
 }
 @media(prefers-reduced-motion:reduce){ .picture * { transition:none!important; } }
 
+
+/* One folded question per knowledge point, shared by all three views. */
+.practice-oral { padding:0; overflow-wrap:anywhere; }
+.practice-oral summary { padding:13px 16px; line-height:1.65; font-size:15px; }
+.practice-oral summary span { color:var(--accent); margin-inline:5px 14px; white-space:nowrap; }
+.practice-oral summary::marker { color:var(--accent); }
+.practice-oral summary:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; border-radius:7px; }
+.practice-oral[open] summary { border-bottom:1px solid var(--line); }
+.practice-oral .oral-answer { padding:4px 18px 14px; max-width:58rem; font-size:15px; line-height:1.85; }
+.practice-oral .oral-answer p { margin:10px 0; color:var(--ink); }
+.practice-oral .oral-lead { font-weight:600; }
+.practice-oral .oral-answer b { margin-right:.75em; color:var(--accent); }
+.practice-oral small { display:block; border-top:1px solid var(--line); padding-top:10px; color:var(--sub); font-size:13px; }
+.choice-table .oral-row td { display:table-cell; padding:0; }
+.choice-table .oral-row td::before { display:none; }
+.oral-row .practice-oral { margin:0; background:var(--soft); border:0; border-radius:0; }
+.oral-row .practice-oral summary { font-size:14px; padding:10px 13px; }
+.oral-row .practice-oral[open] { background:var(--paper); }
+@media(max-width:680px){
+  .choice-table .oral-row td { display:block; }
+  .practice-oral .oral-answer { padding:3px 12px 12px; }
+  .practice-oral summary { padding:12px; }
+}

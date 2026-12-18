@@ -75,7 +75,7 @@
     parallel:v=>bar('技术',300,1400,'300 ms')+bar('账务',v,1400,v+' ms',v>800)+bar('共享预算',800,1400,'800 ms')+
       `<p>模拟两路同时启动，无排队。${v>800?'账务超时，保留技术回答并提示账务未完成。':'两路均按时完成，汇总两份结果。'} 预算是本例设定值。</p>`,
     ttl:v=>bar('写入后',v,420,v+' 秒',v>120&&v<=300)+bar('缓存期限',300,420,'300 秒')+
-      `<p>假设同进程、同键且没有容量淘汰。${v<120?'更新尚未发生，命中原始候选。':v<=300?'知识库已更新，缓存仍可能返回旧候选。命中不会延长有效期。':'已超过写入后 300 秒，下一次读取重新检索，再写入新结果。'}</p>`,
+      `<p>假设同一进程，第 120 秒发布新索引。${v<120?'更新尚未发生，命中原始候选。':v<=300?'代次已经切换，旧条目虽未过期，新查询也不会再使用它。':'初始条目已超时。新代次条目的有效期从各自写入时算起。'}</p>`,
     pool:v=>{
       const running=Math.min(v,8),queued=Math.max(0,Math.min(v-8,32)),rejected=v-running-queued;
       return bar('执行',running,8,running+' / 8')+bar('排队',queued,32,queued+' / 32')+bar('被拒绝',rejected,15,rejected+' 项',true)+
@@ -107,7 +107,7 @@
       const href=`project-flows.html?project=${owner}&module=${part.module}#technology-modules`;
       byId('flow-link').href=href;
       byId('project-name').textContent=names[owner]+'　·　案例';
-      byId('footnote').textContent=names[owner]+' · 2026-12-16 源码核对　/　演示不修改项目或业务数据';
+      byId('footnote').textContent=names[owner]+' · 2026-12-18 源码与评测核对　/　演示不修改项目或业务数据';
       return {owner:names[owner],href};
     }
   });

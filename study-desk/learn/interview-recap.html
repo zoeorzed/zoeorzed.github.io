@@ -340,7 +340,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我讲了入库、查询改写、去重和最终三条。把候选上限二十说成固定二十，混合打分和召回的顺序也讲反了。回答生成、校验和记忆写回没讲。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 先把知识切片入库，请求中按意图触发检索，再用证据组织和校验回答。</p><ol class="ref-points"><li><strong>知识入库：</strong>正文切片后生成片段 ID、元数据和字符哈希向量。片段保存在内存，本地 JSON 持久化正文和元数据，启动时重算向量。</li><li><strong>检索路由与查询改写：</strong>先读取当前会话、识别意图并补齐实体，需要检索时保留原问，并让模型最多改写 3 条查询，补足口语与文档术语的差异。改写失败就搜原问。</li><li><strong>召回与重排：</strong>最多 4 条查询各按 BM25 与哈希余弦融合分取 5 条以内，合并后按片段 ID 去重。候选过多时模型重排，最终最多用 3 条证据。</li><li><strong>回答与写回：</strong>按业务域生成、合并和校验回答，再把结果写回当前会话。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 先把知识切片入库，请求中按意图触发检索，再用证据组织和校验回答。</p><ol class="ref-points"><li><strong>知识入库：</strong>正文切片后生成片段 ID、元数据并拆分型号与版本，构建倒排表与向量。片段保存在内存，本地 JSON 持久化正文和元数据，启动时重算向量。</li><li><strong>检索路由与查询改写：</strong>先读取当前会话、识别意图并补齐实体，需要检索时保留原问，并让模型最多改写 3 条查询，补足口语与文档术语的差异。改写失败就搜原问。</li><li><strong>召回与重排：</strong>最多 4 条查询各按 BM25 与向量余弦融合分取 5 条以内，合并后按片段 ID 去重。候选过多时模型重排，最终最多用 3 条证据。</li><li><strong>回答与写回：</strong>按业务域生成、合并和校验回答，再把结果写回当前会话。</li></ol></div>
         </div>
       </details>
       <details class="question" id="N07" data-interview="nov">
@@ -350,7 +350,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我如实说项目主要处理客服文本，没有遇到 PDF 表格。没继续回答设计题。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">PDF 表格不能当纯文本硬切，我在 NexusOps 里按“Marker 版面解析 → Python 清洗补表头 → 表格整块保留向量化”处理，超大表再补双表示演进。</p><ol class="ref-points"><li><strong>版面提取与清洗：</strong>本地用 Marker 识别正文、标题和表格块，再用 Python 过滤页眉、页脚和图片，保留章节路径与 PDF 页码，并对能唯一确认的跨页续表补回已验证的表头。</li><li><strong>切片与向量化：</strong>长正文走 500/80 递归切片，表格按完整块直接传到入库阶段避免拆散表头与行含义，附带章节与页码后走统一的 embed() 向量化并配合 BM25 混合检索。</li><li><strong>解析异常兜底：</strong>Marker 进程超时返回 504、本地依赖不可用或任务正忙返回 503、未提取到有效正文返回 422，异常均在入库前拦截，不写入脏块。</li><li><strong>超大表演进：</strong>若遇到几百行塞不进单块的超大表，会准备两份表示——按行补齐表头转成自然语言用于召回（如“套餐 A，月费 29 元”），同时保留结构化原表用于精确比价或计算回查。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">PDF 表格不能当纯文本硬切，我在 NexusOps 里按“Marker 版面解析 → Python 清洗补表头 → 表格整块保留向量化”处理，超大表再补双表示演进。</p><ol class="ref-points"><li><strong>版面提取与清洗：</strong>本地用 Marker 识别正文、标题和表格块，再用 Python 过滤页眉、页脚和图片，保留章节路径与 PDF 页码，并对能唯一确认的跨页续表补回已验证的表头。</li><li><strong>切片与向量化：</strong>长正文走 500/80 递归切片，表格按完整块直接传到入库阶段避免拆散表头与行含义，附带章节与页码后走本地 BGE 或哈希向量化并配合 BM25 混合检索。</li><li><strong>解析异常兜底：</strong>Marker 进程超时返回 504、本地依赖不可用或任务正忙返回 503、未提取到有效正文返回 422，异常均在入库前拦截，不写入脏块。</li><li><strong>超大表演进：</strong>若遇到几百行塞不进单块的超大表，会准备两份表示——按行补齐表头转成自然语言用于召回（如“套餐 A，月费 29 元”），同时保留结构化原表用于精确比价或计算回查。</li></ol></div>
         </div>
       </details>
       <details class="question" id="N08" data-interview="nov">
@@ -380,7 +380,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>转写里我说了 BERT 加本地哈希，还讲了本地方案成本低、容易复现。当前源码用的是 Java 特征哈希。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">主链路用轻量无依赖的本地 256 维特征哈希，生产需要更强语义理解时可切换稠密语义模型。</p><ol class="ref-points"><li><strong>当前实现：</strong>从文本提取词项和 2–3 字字符特征，去重后按 hashCode 映射到 256 维并按奇偶累加 ±1，再用余弦相似度打分；它轻量易复现，但偏表面字面匹配，对同义改写和跨语言较弱。</li><li><strong>模型协同与隔离实验：</strong>当前靠大模型做查询改写和重排补位；我另做过 multilingual-e5-small（384 维）隔离对照实验，96 道题上 BM25＋E5 将宏 Recall@3 从 91.32% 提升到 94.70%。</li><li><strong>生产升级方向：</strong>文档规模和同义诉求上升时，向量化可切到 BGE-M3 或 E5 等稠密语义模型（文档向量入库预计算，查询按请求编码）。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">本机在 auto 模式下用 BGE-small-zh-v1.5 生成语义向量。启动时如果缺少本地模型或 Python 解释器，就回退到 256 维字符哈希基线。</p><ol class="ref-points"><li><strong>怎么编码：</strong>建索引时先编码文档片段。查询时，我在原问题或改写前加上中文检索指令，再用同一模型编码。两端都取 512 维 CLS 向量并做 L2 归一化。</li><li><strong>怎么检索：</strong>按型号和版本筛选后，逐段算余弦相似度，再和 BM25 分数分别归一化、加权融合。当前 20 道开发题上，BM25＋哈希和 BM25＋BGE 的混合召回 Recall@5 分别为 19/20 和 20/20。</li><li><strong>历史对照：</strong>另一次隔离实验用的是 multilingual-e5-small（384 维）。在 96 道有答案的题上，BM25＋哈希和 BM25＋E5 的宏 Recall@3 分别为 91.32% 和 94.70%。两次实验的题集和 K 值都不同，不能直接比较。</li></ol></div>
         </div>
       </details>
       <details class="question" id="N11" data-interview="nov">
@@ -390,7 +390,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我答出了词频、文档长度、256 维和余弦相似度，没讲逆文档频率和两路各自擅长什么。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">BM25 擅长抓精确词项，字符哈希擅长抓局部文本重合，两路能补到不同的候选。</p><ol class="ref-points"><li><strong>BM25：</strong>得分很依赖分词后的词项和 IDF，同时考虑词频饱和及文档长度。像少见错误码这种低文档频率的词，精确命中时区分度高。</li><li><strong>字符哈希：</strong>把词项和字符 2–3 gram 投到同一个空间，再用余弦比较重合度。它不强依赖分词边界，对口语变体、未登录词和部分子串重合有容错，主要利用字面信号，也会有哈希碰撞。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">BM25 擅长抓精确词项，字符哈希擅长抓局部文本重合，两路能补到不同的候选。</p><ol class="ref-points"><li><strong>BM25：</strong>得分很依赖分词后的词项和 IDF，同时考虑词频饱和及文档长度。像少见错误码这种低文档频率的词，精确命中时区分度高。</li><li><strong>字符哈希：</strong>把词项和字符 2–3 gram 投到同一个空间，再用余弦比较重合度。它不强依赖分词边界，对口语变体、未登录词和部分子串重合有容错，主要利用字面信号，也会有哈希碰撞。</li><li><strong>当前配置：</strong>本机 auto 模式下，和 BM25 一起召回的是本地 BGE 语义向量，字符哈希保留为无模型时的基线。</li></ol></div>
         </div>
       </details>
       <details class="question" id="N12" data-interview="nov">
@@ -400,7 +400,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我答对了分别除以最大正分数再加权，把向量权重说成了 0.50。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 在每条查询内把两路分数分别按最大正分归一化，然后按 0.45 和 0.55 加权。</p><ol class="ref-points"><li><strong>归一化与除零保护：</strong>BM25 和哈希余弦各除以本路的最大正分数。某一路的最大分小于等于 0，就把该路分数置 0，避免除零。</li><li><strong>候选与 RRF：</strong>先按融合分选候选，再跨查询合并去重。RRF 是可对照的替代方案，用名次的倒数贡献融合，减少对分数尺度的依赖。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 在每条查询内把两路分数分别按最大正分归一化，然后按 0.45 和 0.55 加权。</p><ol class="ref-points"><li><strong>归一化与除零保护：</strong>BM25 和向量余弦各除以本路的最大正分数。某一路的最大分小于等于 0，就把该路分数置 0，避免除零。</li><li><strong>候选与 RRF：</strong>先按融合分选候选，再跨查询合并去重。RRF 是可对照的替代方案，用名次的倒数贡献融合，减少对分数尺度的依赖。</li></ol></div>
         </div>
       </details>
       <details class="question" id="N13" data-interview="nov">
@@ -410,7 +410,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我说记不起来，没有答出实现。现场主要问重排算法，失败回退是参考答法里补充的工程边界。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">当前用基于 Prompt 的 LLM 列表式重排（listwise reranking），高并发低延迟场景可换专用 Cross-Encoder。</p><ol class="ref-points"><li><strong>列表输入与校验：</strong>把原问题和整组编号候选一次交给模型，每条带标题和最多 180 字符正文，模型返回如 [2,0,1] 的相关性顺序；Java 校验索引、去重并取前 N 条。</li><li><strong>失败回退：</strong>模型调用或解析失败，或没有有效索引时，直接回退到初筛的 BM25 和哈希余弦混合分排序。</li><li><strong>生产演进对照：</strong>LLM 重排延迟在秒级且受 180 字截断限制；我另做过 BGE Cross-Encoder 对照实验（固定候选下召回略高于 LLM，GPU 单并发延迟远低于秒级 LLM），线上降延迟可切到 BGE-Reranker 等专用重排模型。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">当前默认用 LLM 做列表式重排，证据窗口为动态 256，也能切换到本地 Cross-Encoder。</p><ol class="ref-points"><li><strong>准备输入：</strong>候选超过 K 条才重排。每条保留标题，正文按不同查询词项的覆盖选取连续区间，短段全文保留。</li><li><strong>处理失败：</strong>模型返回 [2,0,1] 这样的零基编号。Java 去重并校验范围，有效编号不足 K 或调用异常就回退到融合排序。</li><li><strong>同候选验证：</strong>20 道开发题、每题 5 条候选，动态 256 下 LLM 首位 19/20，含 4 次回退。本地模型首位 18/20，无回退。最终生成读取入选段完整正文。</li></ol></div>
         </div>
       </details>
       <details class="question" id="N14" data-interview="nov">
@@ -420,7 +420,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我说这部分主要让 AI 做，没答出查询怎么取候选。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 当前主查询在 Java 内存集合里做 Flat 线性精确扫描，没有用向量索引；扩到百万级文档再迁专业向量库与倒排索引。</p><ol class="ref-points"><li><strong>当前轻量实现：</strong>逐条计算 256 维本地哈希余弦相似度并与 BM25 归一化融合，内存数据可从本地 JSON 恢复；代码虽预留了 Spring AI VectorStore/Chroma 写入扩展口，主查询仍走本地内存。</li><li><strong>百万级瓶颈：</strong>扩到百万文档有两个硬瓶颈——一是本地哈希偏字面重叠、缺乏语义理解，二是内存 O(N·d) 线性全扫会超时且引发 OOM。</li><li><strong>四步生产演进：</strong>① 向量化换 BGE-M3 或 E5 稠密语义模型；② 接入 Milvus/Qdrant/ES，向量索引用 HNSW（类跳表分层图，查快召回高但占内存）或超大规模省内存用 IVF-PQ（聚类分桶加乘积量化），BM25 交由 ES 倒排索引；③ 融合可对照 RRF 避免单路高分拉偏；④ 重排从秒级 LLM 换 BGE-Reranker 压低延迟。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">向量侧仍用 Java 内存全量扫描，词项侧已经建了 BM25 倒排索引。</p><ol class="ref-points"><li><strong>当前实现：</strong>按范围过滤后逐段计算余弦，融合 BM25 分数。BGE 生成 512 维向量，缺资源时 auto 可以使用哈希。Chroma 可选写入。</li><li><strong>规模变化：</strong>先拆分查询编码、倒排查找、向量扫描、融合排序和重排耗时，再定位瓶颈。</li><li><strong>比较索引：</strong>保留精确结果作基准，对照 HNSW 的近邻召回率、P95、图内存和更新成本。当前未启用 HNSW。</li></ol></div>
         </div>
       </details>
       <details class="question" id="A04b" data-interview="oct">
@@ -430,7 +430,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我说上传、解析、清洗、切片、标 ID 和元数据。客服 Chunk 300–500、重叠 80，技术文档可以 800–1200。把建议区间混进了当前配置。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">当前入库按“Marker 解析清洗 → 递归切片/表格整块保留 → 生成 ID、元数据与哈希向量”落到内存和本地 JSON。</p><ol class="ref-points"><li><strong>解析与清洗：</strong>TXT/Markdown 直接读取；PDF 和 DOCX 用本地 Marker 识别正文、标题与表格块，Python 过滤页眉页脚和图片、保留章节路径与页码，并对可唯一确认的跨页续表补回表头。</li><li><strong>切分与保留策略：</strong>长正文用 DocumentSplitters.recursive(500, 80) 递归切分（500 字符上限、80 字符重叠），表格按完整块传到入库阶段避免拆散表头与行含义。</li><li><strong>索引与改进方向：</strong>为片段生成 ID、元数据和 256 维本地哈希向量并写入内存与本地 JSON；后续按文档类型调不同 chunk 大小，属于基于评测集对照的改进方向。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">当前入库按“Marker 解析清洗 → 递归切片/表格整块保留 → 生成 ID 和元数据，构建分支索引与向量”落到内存和本地 JSON。</p><ol class="ref-points"><li><strong>解析与清洗：</strong>TXT/Markdown 直接读取；PDF 和 DOCX 用本地 Marker 识别正文、标题与表格块，Python 过滤页眉页脚和图片、保留章节路径与页码，并对可唯一确认的跨页续表补回表头。</li><li><strong>切分与保留策略：</strong>长正文用 DocumentSplitters.recursive(500, 80) 递归切分（500 字符上限、80 字符重叠），表格按完整块传到入库阶段避免拆散表头与行含义。</li><li><strong>索引与改进方向：</strong>JSON 保存正文和元数据，索引段按需计算 BGE 或哈希向量；后续按文档类型调不同 chunk 大小，属于基于评测集对照的改进方向。</li></ol></div>
         </div>
       </details>
       <details class="question" id="A04c" data-interview="oct">
@@ -450,7 +450,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我答本地方案成本低、依赖少，承认哈希碰撞和语义、跨语言能力有限。选型取舍基本答对，缺效果验证。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">初始目标是在小规模语料上低成本复现链路，先用 BM25 加字符哈希做基线。</p><ol class="ref-points"><li><strong>模型与索引分工：</strong>Embedding 模型决定表示方式，向量库和索引决定怎么存和查。</li><li><strong>选型验证：</strong>换方案时固定问题和证据标注，对比关键词、混合和语义向量的命中、排序、延迟与成本，以结果判断是否值得替换。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">初始目标是在小规模语料上低成本复现链路，先用 BM25 加字符哈希做基线。后来加入可切换的本地 BGE，向量侧仍保留精确扫描。</p><ol class="ref-points"><li><strong>模型与索引分工：</strong>Embedding 模型决定表示方式，向量库和索引决定怎么存和查。</li><li><strong>选型验证：</strong>换方案时固定问题和证据标注，对比关键词、混合和语义向量的命中、排序、延迟与成本，以结果判断是否值得替换。</li></ol></div>
         </div>
       </details>
       <details class="question" id="A10" data-interview="oct">
@@ -460,7 +460,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我怀疑检索，提到切片和重排候选缺失，也觉得有 Redis 的记忆环节压力小。没有指明真实计算路径。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我先拆指标测本地召回。</p><ol class="ref-points"><li><strong>扫描与排序成本：</strong>当前 BM25 对命中词会重复扫描片段统计文档频率，哈希向量也扫描全库，并对融合结果全排序。多查询放大这部分，最终 Top3 只限制输出。</li><li><strong>验证与优化：</strong>先测召回 P95、CPU、堆与 GC，再预计算词频、建倒排索引和优化 TopK，按需要评估向量索引。</li><li><strong>实测边界：</strong>我没有十万片段实测。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">先把查询编码、BM25 倒排查找、向量扫描、排序和重排分开计时。</p><ol class="ref-points"><li><strong>已做优化：</strong>词频、文档频率和长度在建索引时统计，新快照按代次隔离旧缓存。</li><li><strong>仍有开销：</strong>向量仍全量扫描，候选排序和模型调用也有开销，最终只取 3 条不会消除前面的计算。</li><li><strong>验证：</strong>用同一语料和负载比较召回率、P95、CPU 与内存，十万片段尚未压测。</li></ol></div>
         </div>
       </details>
     </section>
@@ -1019,7 +1019,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我介绍了学习方向和两个项目，提到 EchoMind 的复合诉求与证据支持、雅鉴的工具调用与预约草稿。中间重复报了模块名称，对同类客服的概括也太宽。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">您好，我是广东工业大学 2027 届计算机专业学生，主要学习 Java 后端和 AI 应用，做过两个个人项目。</p><ol class="ref-points"><li><strong>NexusOps 智能客服：</strong>比如用户同时问闪退和重复扣款，我用查询改写、BM25 和字符哈希找依据。技术和账务分支并行，共享截止时间，最后合并并校验回答。</li><li><strong>雅鉴生活志：</strong>秒杀用 Redis Lua 预扣和查重，经 Kafka 异步落 MySQL。预约用模型调用工具生成草稿，用户确认后再校验并幂等写库。</li><li><strong>实习方向：</strong>我想在实际业务里继续做 Java 后端和 AI 应用。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">您好，我是广东工业大学 2027 届计算机专业学生，主要学习 Java 后端和 AI 应用，做过两个个人项目。</p><ol class="ref-points"><li><strong>NexusOps 智能客服：</strong>比如用户同时问闪退和重复扣款，我用查询改写、BM25 和本地向量找依据。技术和账务分支并行，共享截止时间，最后合并并校验回答。</li><li><strong>雅鉴生活志：</strong>秒杀用 Redis Lua 预扣和查重，经 Kafka 异步落 MySQL。预约用模型调用工具生成草稿，用户确认后再校验并幂等写库。</li><li><strong>实习方向：</strong>我想在实际业务里继续做 Java 后端和 AI 应用。</li></ol></div>
         </div>
       </details>
       <details class="question" id="A01" data-interview="oct">
@@ -1029,7 +1029,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我介绍了 2027 届计科、Java 和 AI 方向，以及智能问答和本地生活项目，并提到复合诉求、证据和执行边界。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">您好，我是广东工业大学 2027 届计科学生，主要学习 Java 后端和 AI 应用，目前做过两个个人项目。</p><ol class="ref-points"><li><strong>NexusOps 智能客服：</strong>我把复合客服问题分给不同领域，用查询改写和 BM25、字符哈希找证据。分支在有界线程池内并行，共享截止时间，最后汇总并校验回答。</li><li><strong>雅鉴生活志：</strong>秒杀用 Redis Lua 预扣，经 Kafka 异步落 MySQL。预约用 LangChain4j 调工具生成草稿，用户确认后才校验并幂等写库。</li><li><strong>实习方向：</strong>我想继续做 Java 后端，把异步链路和模型功能做稳定。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">您好，我是广东工业大学 2027 届计科学生，主要学习 Java 后端和 AI 应用，目前做过两个个人项目。</p><ol class="ref-points"><li><strong>NexusOps 智能客服：</strong>我把复合客服问题分给不同领域，用查询改写和 BM25、本地向量找证据。分支在有界线程池内并行，共享截止时间，最后汇总并校验回答。</li><li><strong>雅鉴生活志：</strong>秒杀用 Redis Lua 预扣，经 Kafka 异步落 MySQL。预约用 LangChain4j 调工具生成草稿，用户确认后才校验并幂等写库。</li><li><strong>实习方向：</strong>我想继续做 Java 后端，把异步链路和模型功能做稳定。</li></ol></div>
         </div>
       </details>
       <details class="question" id="A02" data-interview="oct">

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T18:01:45.942Z",
+  "generatedAt": "2026-12-18T12:20:12.565Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -92,14 +92,14 @@
       "role": "project",
       "timelineProjectId": "study-desk",
       "stats": {
-        "commitCount": 47,
+        "commitCount": 48,
         "chainCount": 10,
-        "rawCount": 0,
-        "updated": "2026-12-17",
+        "rawCount": 1,
+        "updated": "2026-12-18",
         "latestCommit": {
-          "date": "2026-12-17",
-          "timestamp": 1797444082000,
-          "title": "fix: refine interview-map mobile 390px horizontal filter rails, 3-col rating bar, and collapsible chart"
+          "date": "2026-12-18",
+          "timestamp": 1797596308000,
+          "title": "feat: sync 2026-12-18 RAG upgrades, add dynamic evidence window lab and 21 oral answer cards"
         },
         "chains": [
           {
@@ -632,25 +632,13 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 104,
+    "commitCount": 105,
     "chainCount": 28,
-    "rawCount": 0,
-    "syncedAt": "2026-12-16T18:01:44.704Z",
+    "rawCount": 1,
+    "syncedAt": "2026-12-18T12:20:11.312Z",
     "timeZone": "Asia/Shanghai",
-    "streak": 8,
+    "streak": 9,
     "activity": [
-      {
-        "date": "2026-11-18",
-        "count": 5,
-        "projects": [
-          {
-            "id": "study-desk",
-            "name": "我的学习书桌",
-            "color": "#117857",
-            "count": 5
-          }
-        ]
-      },
       {
         "date": "2026-11-19",
         "count": 3,
@@ -962,6 +950,18 @@
             "count": 1
           }
         ]
+      },
+      {
+        "date": "2026-12-18",
+        "count": 1,
+        "projects": [
+          {
+            "id": "study-desk",
+            "name": "我的学习书桌",
+            "color": "#117857",
+            "count": 1
+          }
+        ]
       }
     ]
   },
@@ -1033,8 +1033,8 @@
     }
   ],
   "weeklyDigest": {
-    "startDate": "2026-12-11",
-    "endDate": "2026-12-17",
+    "startDate": "2026-12-12",
+    "endDate": "2026-12-18",
     "timeZone": "Asia/Shanghai",
     "chains": [
       {
@@ -1216,46 +1216,6 @@
         "date": "2026-12-12",
         "version": "",
         "motivation": "静止时需要细微的陪伴感，拖动和翻转时也要让角色动作与点击位置保持一致。"
-      },
-      {
-        "id": "desk-review-skill",
-        "projectId": "study-desk",
-        "name": "我的学习书桌",
-        "color": "#117857",
-        "title": "补齐幂等/简历缺口题与面试答法评审技能",
-        "date": "2026-12-11",
-        "version": "",
-        "motivation": "真题背诵容易只停留在概念，需要针对简历缺口、幂等设计与口述结构建立系统审校标准。"
-      },
-      {
-        "id": "echo-drill",
-        "projectId": "echomind",
-        "name": "EchoMindJava",
-        "color": "#6553c4",
-        "title": "用监控看板验证 Agent 过载与恢复",
-        "date": "2026-12-11",
-        "version": "",
-        "motivation": "即使聊天接口返回 200，内部任务仍可能超时或被拒绝，需要独立观察执行情况。"
-      },
-      {
-        "id": "echo-marker",
-        "projectId": "echomind",
-        "name": "EchoMindJava",
-        "color": "#6553c4",
-        "title": "接入 Marker PDF/DOCX 解析并收敛仓内回归基线",
-        "date": "2026-12-11",
-        "version": "",
-        "motivation": "复杂排版 PDF 与 DOCX 直接纯文本抽取容易丢失表格和标题结构，需要更稳的解析链路与意图路由回归保障。"
-      },
-      {
-        "id": "desk-drill",
-        "projectId": "study-desk",
-        "name": "我的学习书桌",
-        "color": "#117857",
-        "title": "把真实故障演练带进面试复盘",
-        "date": "2026-12-11",
-        "version": "",
-        "motivation": "讲项目时只说接入了监控，很难说明故障如何定位、恢复后还有哪些问题。"
       }
     ]
   }

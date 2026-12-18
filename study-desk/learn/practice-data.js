@@ -60,7 +60,7 @@ window.PracticeData = {
   ]
 },
   chapters:[
-    {id:'rag', name:'RAG 检索',area:0, parts:['文档切分','检索索引','混合召回','候选重排','上下文组装','效果评测'].map(name=>({name}))},
+    {id:'rag', name:'RAG 检索',area:0, parts:['文档切分','检索索引','混合召回','候选重排','证据窗口','上下文组装','效果评测'].map(name=>({name}))},
     {
       id:'agent', name:'Agent 编排', area:0, example:'“登录时一直闪退，昨天还重复扣款了，两个问题都能帮我看看吗？”',
       parts:[
@@ -156,13 +156,13 @@ window.PracticeData = {
           lead:'缓存放在子查询的检索层。它可以省掉重复搜索，前面的查询改写和后面的候选重排仍可能发生。',
           figure:'缓存的是候选列表，还是最终答案？',labels:['当前实现','可选改进'],
           lanes:[
-            [['改写问题','原问和多个子查询'],['查询词 + TopK','命中时复用本地候选'],['合并和重排','仍可能调用 LLM']],
-            [['增加知识版本','隔离不同版本结果'],['同键合并加载','避免多个线程重复查'],['统计命中与新鲜度','按请求和子查询分别看']]
+            [['改写问题','原问和多个子查询'],['索引代次 + 查询词 + TopK','命中时复用本地候选'],['合并和重排','仍可能调用 LLM']],
+            [['同步多实例版本','隔离不同版本结果'],['同键合并加载','避免多个线程重复查'],['统计命中与新鲜度','按请求和子查询分别看']]
           ],
           rows:[
             ['容量与淘汰','有','同步包装的访问序 LinkedHashMap，最多 512 条，写入后有效 300 秒。','Caffeine 提供容量和过期策略，淘汰行为与纯 LRU 有区别。','先看访问分布和淘汰率，再考虑换库。'],
             ['同键并发','部分','单次 get 和 put 同步，未命中后的查库与写回并非一个原子操作。','Caffeine 的 get(key, loader) 可合并同键计算。','并发请求同一冷键，记录真实搜索次数。'],
-            ['更新失效','无','当前键没有知识库版本。旧候选可能一直复用到过期或淘汰。','多实例本地缓存可能各自保留不同版本。','入库成功后递增版本，或主动失效，并处理跨实例传播。']
+            ['更新失效','部分','索引发布时切换代次。新查询不再命中旧代次，旧项仍可能占用容量。','多实例本地缓存可能各自保留不同版本。','补齐跨实例传播，并发请求要区分新旧快照。']
           ],
           lab:{kind:'ttl',title:'知识库在第 120 秒更新',range:['距写入 / 秒',0,420,170]},
           source:'KnowledgeToolManager.java · cache、search、searchWithRewrite、CacheEntry | KnowledgeBaseService.java · addDocuments',
@@ -210,7 +210,7 @@ window.PracticeData = {
           lab:{kind:'pool',title:'同时到达，暂时没有任务完成',range:['任务数',1,55,44]},
           source:'AgentExecutionConfig.java · newExecutor | AgentOrchestrator.java · executeWithinDeadline | application.yml · agent-execution',
           terms:'令牌桶 QPS 限流 隔离 舱壁 线程池 拒绝 AbortPolicy 过载保护',check:'分别改变到达速率和单次服务时间，记录入口拒绝、排队、执行超时和下游在途数。区分请求数与分支数。',
-          quiz:'8 个线程加 32 个队列位，等于每秒处理 40 个请求吗？',answer:'40 是没有任务完成时最多容纳的任务数。吞吐还取决于任务耗时、分支数量、排队与外部服务。'
+          quiz:'线程池满了会拒绝任务，为什么还要考虑在入口加令牌桶？',answer:'等到线程池拒绝时，请求已经消耗了路由等环节的资源。入口可以按租户发令牌，用补充速率控制长期流量，用桶容量限制突发。放行后仍要靠有界线程池限制并发和排队。'
         },
         {
           id:'breaker',name:'熔断与降级',module:'retrieval',refs:['breaker'],
@@ -227,7 +227,7 @@ window.PracticeData = {
             ['回退可见性','有','重排回退计数与工具错误字段可辅助判断。正常跳过也会产生 reranked=false。','应区分无需执行、失败降级和熔断短路。','分别看结果质量和调用成功率，避免回退掩盖问题。']
           ],
           lab:['选择一次串行故障过程',['5 次召回失败','5 次重排回退','冷却后成功'],['CLOSED','OPEN','HALF_OPEN','恢复 CLOSED'],[[0,1],[0],[0,1,2,3]],['连续五次外层失败后打开，冷却期间直接回退。','假设每次召回正常，只有重排回退。外层仍记成功，熔断器保持关闭。','从连续失败开始，冷却满 60 秒后的下一次调用触发试探，成功后清零。']],
-          source:'CircuitBreaker.java · allow、recordFailure、recordSuccess | KnowledgeToolManager.java · searchWithRewrite、rerank',
+          source:'CircuitBreaker.java · allow、recordFailure、recordSuccess | KnowledgeToolManager.java · searchWithRewrite | CandidateRanker.java · rank',
           terms:'CircuitBreaker 熔断 降级 半开 探测 Resilience4j 连续失败',check:'用可控时间分别注入召回异常、重排异常和慢调用。记录状态、实际下游次数、半开最大并发和恢复耗时。',
           quiz:'allow 方法加了 synchronized，为什么还可能放进多个探测请求？',answer:'锁只串行化状态检查。第一个请求正在调用下游时，下一次检查已经可以看到 HALF_OPEN，当前实现没有扣减探测名额。'
         }

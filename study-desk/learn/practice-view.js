@@ -5,6 +5,7 @@ window.showPractice = function({topics, refs, heading, buildLabs, more, describe
   const from=new URLSearchParams(location.search).get('from');
   const directory=['nexus','yajian'].includes(from)?'practice.html#'+from:'practice.html';
   document.querySelector('.homebar a[href="practice.html"]').href=directory;
+  const firstFromProject = topics.findIndex(t => (t.owner || 'nexus') === from);
   const steps = document.querySelector('#steps');
   const lesson = document.querySelector('#lesson');
   const number = n => String(n+1).padStart(2,'0');
@@ -88,6 +89,8 @@ window.showPractice = function({topics, refs, heading, buildLabs, more, describe
       dispose=window.PracticeModes.player(lesson.querySelector('.movie'),t.id,remember,start);
       return;
     }
+    const previous = i === firstFromProject ? null : topics[i-1];
+    const next = topics[i+1];
     lesson.innerHTML=`
       <section class="chapter" id="${t.id}">
         <h2 id="question" tabindex="-1">${t.question}</h2><p>${t.lead}</p>
@@ -103,6 +106,7 @@ window.showPractice = function({topics, refs, heading, buildLabs, more, describe
           <tbody>${t.rows.map(row).join('')}</tbody>
         </table>
         <div class="verify"><h3>怎么验证</h3><p>${t.check}</p></div>
+        ${window.practiceOral(t)}
         <details><summary>面试追问　${t.quiz}</summary><p>${t.answer}</p></details>
       </section>
       <section class="sources">
@@ -112,8 +116,8 @@ window.showPractice = function({topics, refs, heading, buildLabs, more, describe
         <h3>公开资料</h3><div>${t.refs.map(key=>`<a href="${refs[key][1]}" target="_blank" rel="noopener noreferrer">${refs[key][0]} ↗</a>`).join('')}</div>
       </section>
       <nav class="paging" aria-label="相邻环节">
-        ${i?`<a href="${link(topics[i-1])}">← ${topics[i-1].name}</a>`:'<a href="${directory}">← 专题目录</a>'}
-        ${i+1<topics.length?`<a href="${link(topics[i+1])}">下一步 · ${topics[i+1].name} →</a>`:`<a href="${directory}">专题目录 →</a>`}
+        ${previous?`<a href="${link(previous)}">← ${previous.name}</a>`:`<a href="${directory}">← 专题目录</a>`}
+        ${next?`<a href="${link(next)}">下一步 · ${next.name} →</a>`:previous?`<a href="${directory}">专题目录 →</a>`:''}
       </nav>`;
     activateLab(t.id);
     remember(0);
