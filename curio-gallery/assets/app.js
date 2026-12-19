@@ -69,14 +69,33 @@ window.addEventListener('storage', event => {
     applyPalette()
   }
 })
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return
+  try {
+    const savedTheme = localStorage.getItem('hub-theme')
+    if (savedTheme === 'dark' || savedTheme === 'light') { themeChoice = savedTheme; applyTheme() }
+    const savedPal = localStorage.getItem('hub-palette')
+    if (palettes.some(p => p.id === savedPal)) { paletteId = savedPal; applyPalette() }
+  } catch {}
+})
 document.addEventListener('click', event => {
   const a = event.target.closest('a[href]')
   if (!a) return
   const raw = a.getAttribute('href')
-  if (raw && /^http:\/\/(?:127\.0\.0\.1|localhost):417[3-8](?:\/|$)/i.test(raw)) {
+  if (!raw || raw.startsWith('#')) return
+  if (/^http:\/\/(?:127\.0\.0\.1|localhost):417[3-9](?:\/|$)/i.test(raw)) {
     try {
       const u = new URL(raw)
       if (u.origin !== location.origin) {
+        u.searchParams.set('theme', html.dataset.theme || 'light')
+        u.searchParams.set('palette', paletteId)
+        a.href = u.href
+      }
+    } catch {}
+  } else if (location.protocol === 'file:' && !/^(?:https?|mailto|javascript):/i.test(raw)) {
+    try {
+      const u = new URL(raw, location.href)
+      if (u.protocol === 'file:' && u.pathname !== location.pathname && /\.html?$/i.test(u.pathname)) {
         u.searchParams.set('theme', html.dataset.theme || 'light')
         u.searchParams.set('palette', paletteId)
         a.href = u.href

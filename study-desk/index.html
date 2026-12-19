@@ -6,21 +6,25 @@
   <meta name="description" content="以真实面试复盘为主线，配合后端核心图解与项目源码链路，清爽高效备战 Java 后端与 AI 应用实习面试。">
   <title>我的学习书桌</title><link rel="icon" href="favicon.ico">
   <script>
-    try {
+    (() => {
       const sp = new URLSearchParams(location.search);
       const qt = sp.get('theme'), qp = sp.get('palette');
-      if (qt === 'dark' || qt === 'light') localStorage.setItem('hub-theme', qt);
-      if (['forest', 'warm', 'geek'].includes(qp)) localStorage.setItem('hub-palette', qp);
+      let m = qt === 'dark' || qt === 'light' ? qt : '';
+      let p = ['forest', 'warm', 'geek'].includes(qp) ? qp : '';
+      try {
+        if (m) localStorage.setItem('hub-theme', m);
+        else m = localStorage.getItem('hub-theme') || '';
+        if (p) localStorage.setItem('hub-palette', p);
+        else p = localStorage.getItem('hub-palette') || '';
+      } catch {}
+      if (m === 'dark' || m === 'light') document.documentElement.dataset.theme = m;
+      if (['forest', 'warm', 'geek'].includes(p)) document.documentElement.dataset.palette = p;
       if (qt || qp) {
         sp.delete('theme'); sp.delete('palette');
         const qs = sp.toString();
-        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+        try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch {}
       }
-      const m = localStorage.getItem('hub-theme');
-      if (m === 'dark' || m === 'light') document.documentElement.dataset.theme = m;
-      const p = localStorage.getItem('hub-palette');
-      if (['forest', 'warm', 'geek'].includes(p)) document.documentElement.dataset.palette = p;
-    } catch {}
+    })();
   </script>
   <script defer src="desk-progress.js"></script><link rel="stylesheet" href="desk-study.css"><script defer src="desk-study-index.js"></script><script defer src="desk-course-index.js"></script><script defer src="desk-study.js"></script>
   <link rel="stylesheet" href="desk.css">

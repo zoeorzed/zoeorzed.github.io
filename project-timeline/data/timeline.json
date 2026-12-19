@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-19T12:22:56.040Z",
+  "syncedAt": "2026-12-19T13:03:44.154Z",
   "projects": [
     {
       "id": "study-desk",
@@ -7,7 +7,7 @@
       "color": "#117857",
       "description": "后端知识整理与面试复习",
       "icon": "book",
-      "commitCount": 51,
+      "commitCount": 52,
       "chainCount": 11,
       "updated": "2026-12-19"
     },
@@ -47,7 +47,7 @@
       "color": "#b84a62",
       "description": "个人兴趣陈列馆与灵感卡片墙",
       "icon": "curio",
-      "commitCount": 8,
+      "commitCount": 9,
       "chainCount": 3,
       "updated": "2026-12-19"
     },
@@ -57,7 +57,7 @@
       "color": "#1d5fd1",
       "description": "后端与 AI 高频概念微图解速查卡",
       "icon": "cards",
-      "commitCount": 10,
+      "commitCount": 11,
       "chainCount": 5,
       "updated": "2026-12-19"
     }
@@ -949,6 +949,57 @@
     }
   ],
   "entries": [
+    {
+      "kind": "raw",
+      "id": "f2d2c07ebd6d229a092732b7f82609ec5ea60125",
+      "projectId": "study-desk",
+      "date": "2026-12-19",
+      "timestamp": 1797685390000,
+      "commits": [
+        {
+          "hash": "f2d2c07ebd6d229a092732b7f82609ec5ea60125",
+          "shortHash": "f2d2c07",
+          "date": "2026-12-19",
+          "timestamp": 1797685390000,
+          "subject": "fix: sync theme and palette across offline links and pageshow",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "b3a1cdf6456d5d7cb3efcb67abb87a753c90eae1",
+      "projectId": "curio-gallery",
+      "date": "2026-12-19",
+      "timestamp": 1797685389000,
+      "commits": [
+        {
+          "hash": "b3a1cdf6456d5d7cb3efcb67abb87a753c90eae1",
+          "shortHash": "b3a1cdf",
+          "date": "2026-12-19",
+          "timestamp": 1797685389000,
+          "subject": "fix: sync theme and palette across offline links and pageshow",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "c2c765a88c3c4777c3b0d27cd85fa0e98e49ffdc",
+      "projectId": "backend-cards",
+      "date": "2026-12-19",
+      "timestamp": 1797685389000,
+      "commits": [
+        {
+          "hash": "c2c765a88c3c4777c3b0d27cd85fa0e98e49ffdc",
+          "shortHash": "c2c765a",
+          "date": "2026-12-19",
+          "timestamp": 1797685389000,
+          "subject": "fix: sync theme and palette across offline links and pageshow",
+          "body": ""
+        }
+      ]
+    },
     {
       "kind": "chain",
       "id": "desk-resume-evidence",

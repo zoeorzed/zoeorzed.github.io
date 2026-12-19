@@ -7,21 +7,25 @@
   <title>项目更新日志 · Project Timeline</title>
   <link rel="icon" href="assets/mark.svg">
   <script>
-    try {
+    (() => {
       const sp = new URLSearchParams(location.search)
       const qTheme = sp.get('theme'), qPal = sp.get('palette')
-      if (qTheme === 'light' || qTheme === 'dark') localStorage.setItem('hub-theme', qTheme)
-      if (['forest', 'warm', 'geek'].includes(qPal)) localStorage.setItem('hub-palette', qPal)
+      let theme = qTheme === 'light' || qTheme === 'dark' ? qTheme : ''
+      let palette = ['forest', 'warm', 'geek'].includes(qPal) ? qPal : ''
+      try {
+        if (theme) localStorage.setItem('hub-theme', theme)
+        else theme = localStorage.getItem('hub-theme') || localStorage.getItem('timeline-theme') || ''
+        if (palette) localStorage.setItem('hub-palette', palette)
+        else palette = localStorage.getItem('hub-palette') || ''
+      } catch {}
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      if (['forest', 'warm', 'geek'].includes(palette)) document.documentElement.dataset.palette = palette
       if (qTheme || qPal) {
         sp.delete('theme'); sp.delete('palette')
         const qs = sp.toString()
-        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash)
+        try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash) } catch {}
       }
-      const theme = localStorage.getItem('hub-theme') || localStorage.getItem('timeline-theme')
-      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
-      const palette = localStorage.getItem('hub-palette')
-      if (['forest', 'warm', 'geek'].includes(palette)) document.documentElement.dataset.palette = palette
-    } catch {}
+    })()
   </script>
   <link rel="stylesheet" href="assets/styles.css">
   <script defer src="data/timeline.js"></script>

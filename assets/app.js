@@ -119,23 +119,44 @@ window.addEventListener('storage', event => {
     applyPalette()
   }
 })
-function withThemeParams(href) {
-  if (!href || !/^http:\/\/(?:127\.0\.0\.1|localhost):417[3-9](?:\/|$)/i.test(href)) return href
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return
   try {
-    const u = new URL(href)
-    if (u.origin === location.origin) return href
-    u.searchParams.set('theme', html.dataset.theme || 'light')
-    u.searchParams.set('palette', paletteId)
-    return u.href
-  } catch { return href }
+    const savedTheme = localStorage.getItem('hub-theme')
+    if (savedTheme === 'dark' || savedTheme === 'light') { choice = savedTheme; theme() }
+    const savedPal = localStorage.getItem('hub-palette')
+    if (palettes.some(p => p.id === savedPal)) { paletteId = savedPal; applyPalette() }
+  } catch {}
+})
+function withThemeParams(href) {
+  if (!href || href.startsWith('#')) return href
+  if (/^http:\/\/(?:127\.0\.0\.1|localhost):417[3-9](?:\/|$)/i.test(href)) {
+    try {
+      const u = new URL(href)
+      if (u.origin === location.origin) return href
+      u.searchParams.set('theme', html.dataset.theme || 'light')
+      u.searchParams.set('palette', paletteId)
+      return u.href
+    } catch { return href }
+  }
+  if (location.protocol === 'file:' && !/^(?:https?|mailto|javascript):/i.test(href)) {
+    try {
+      const u = new URL(href, location.href)
+      if (u.protocol === 'file:' && u.pathname !== location.pathname && /\.html?$/i.test(u.pathname)) {
+        u.searchParams.set('theme', html.dataset.theme || 'light')
+        u.searchParams.set('palette', paletteId)
+        return u.href
+      }
+    } catch {}
+  }
+  return href
 }
 document.addEventListener('click', event => {
   const a = event.target.closest('a[href]')
   if (!a) return
   const raw = a.getAttribute('href')
-  if (raw && /^http:\/\/(?:127\.0\.0\.1|localhost):417[3-9](?:\/|$)/i.test(raw)) {
-    a.href = withThemeParams(raw)
-  }
+  const next = withThemeParams(raw)
+  if (next && next !== raw) a.href = next
 }, true)
 function greetingText(name) {
   const h = new Date().getHours()

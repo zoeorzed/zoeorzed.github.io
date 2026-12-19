@@ -8,21 +8,25 @@
   <link rel="icon" href="assets/mark.svg">
   <script src="assets/hub-view.js"></script>
   <script>
-    try {
+    (() => {
       const sp=new URLSearchParams(location.search)
       const qTheme=sp.get('theme'), qPal=sp.get('palette')
-      if (qTheme==='dark'||qTheme==='light') localStorage.setItem('hub-theme',qTheme)
-      if (['forest','warm','geek'].includes(qPal)) localStorage.setItem('hub-palette',qPal)
+      let mode=qTheme==='dark'||qTheme==='light'?qTheme:''
+      let palette=['forest','warm','geek'].includes(qPal)?qPal:''
+      try {
+        if (mode) localStorage.setItem('hub-theme',mode)
+        else mode=localStorage.getItem('hub-theme')||''
+        if (palette) localStorage.setItem('hub-palette',palette)
+        else palette=localStorage.getItem('hub-palette')||''
+      } catch {}
+      if (mode==='dark'||mode==='light') document.documentElement.dataset.theme=mode
+      if (['forest','warm','geek'].includes(palette)) document.documentElement.dataset.palette=palette
       if (qTheme||qPal) {
         sp.delete('theme'); sp.delete('palette')
         const qs=sp.toString()
-        history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)
+        try { history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash) } catch {}
       }
-      const mode=localStorage.getItem('hub-theme')
-      if (mode==='dark'||mode==='light') document.documentElement.dataset.theme=mode
-      const palette=localStorage.getItem('hub-palette')
-      if (['forest','warm','geek'].includes(palette)) document.documentElement.dataset.palette=palette
-    } catch {}
+    })()
   </script>
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/home.css">

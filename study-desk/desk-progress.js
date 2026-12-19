@@ -12,27 +12,29 @@
     sun: '<svg class="desk-hub-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg>'
   };
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const sp = new URLSearchParams(location.search);
+  const qt = sp.get("theme"), qp = sp.get("palette");
+  let themeChoice = (qt === "dark" || qt === "light") ? qt : "";
+  let paletteId = palettes.some(p => p.id === qp) ? qp : "";
   try {
-    const sp = new URLSearchParams(location.search);
-    const qt = sp.get("theme"), qp = sp.get("palette");
-    if (qt === "dark" || qt === "light") localStorage.setItem("hub-theme", qt);
-    if (palettes.some(p => p.id === qp)) localStorage.setItem("hub-palette", qp);
-    if (qt || qp) {
-      sp.delete("theme");
-      sp.delete("palette");
-      const qs = sp.toString();
-      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    if (themeChoice) localStorage.setItem("hub-theme", themeChoice);
+    else {
+      const savedTheme = localStorage.getItem("hub-theme");
+      if (savedTheme === "dark" || savedTheme === "light") themeChoice = savedTheme;
+    }
+    if (paletteId) localStorage.setItem("hub-palette", paletteId);
+    else {
+      const savedPal = localStorage.getItem("hub-palette");
+      if (palettes.some(p => p.id === savedPal)) paletteId = savedPal;
     }
   } catch {}
-
-  let themeChoice = "";
-  let paletteId = "forest";
-  try {
-    const savedTheme = localStorage.getItem("hub-theme");
-    if (savedTheme === "dark" || savedTheme === "light") themeChoice = savedTheme;
-    const savedPal = localStorage.getItem("hub-palette");
-    if (palettes.some(p => p.id === savedPal)) paletteId = savedPal;
-  } catch {}
+  if (!paletteId) paletteId = "forest";
+  if (qt || qp) {
+    sp.delete("theme");
+    sp.delete("palette");
+    const qs = sp.toString();
+    try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch {}
+  }
 
   function applyHubTheme() {
     const dark = themeChoice ? themeChoice === "dark" : systemDark.matches;
@@ -60,6 +62,16 @@
       paletteId = event.newValue;
       applyHubTheme();
     }
+  });
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    try {
+      const savedTheme = localStorage.getItem("hub-theme");
+      if (savedTheme === "dark" || savedTheme === "light") themeChoice = savedTheme;
+      const savedPal = localStorage.getItem("hub-palette");
+      if (palettes.some(p => p.id === savedPal)) paletteId = savedPal;
+      applyHubTheme();
+    } catch {}
   });
 
   function mountHubChrome() {
@@ -173,10 +185,21 @@
     const a = event.target.closest?.("a[href]");
     if (a) {
       const raw = a.getAttribute("href");
-      if (raw && /^http:\/\/(?:127\.0\.0\.1|localhost):417[3-8](?:\/|$)/i.test(raw)) {
+      if (!raw || raw.startsWith("#")) return;
+      if (/^http:\/\/(?:127\.0\.0\.1|localhost):417[3-9](?:\/|$)/i.test(raw)) {
         try {
           const u = new URL(raw);
           if (u.origin !== location.origin) {
+            const dark = themeChoice ? themeChoice === "dark" : systemDark.matches;
+            u.searchParams.set("theme", dark ? "dark" : "light");
+            u.searchParams.set("palette", paletteId);
+            a.href = u.href;
+          }
+        } catch {}
+      } else if (location.protocol === "file:" && !/^(?:https?|mailto|javascript):/i.test(raw)) {
+        try {
+          const u = new URL(raw, location.href);
+          if (u.protocol === "file:" && u.pathname !== location.pathname && /\.html?$/i.test(u.pathname)) {
             const dark = themeChoice ? themeChoice === "dark" : systemDark.matches;
             u.searchParams.set("theme", dark ? "dark" : "light");
             u.searchParams.set("palette", paletteId);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T12:22:59.892Z",
+  "generatedAt": "2026-12-19T13:03:45.476Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -114,14 +114,14 @@
       "role": "project",
       "timelineProjectId": "study-desk",
       "stats": {
-        "commitCount": 51,
+        "commitCount": 52,
         "chainCount": 11,
-        "rawCount": 0,
+        "rawCount": 1,
         "updated": "2026-12-19",
         "latestCommit": {
           "date": "2026-12-19",
-          "timestamp": 1797682932000,
-          "title": "docs: align interview cards and evaluation evidence with NexusOps 486f156"
+          "timestamp": 1797685390000,
+          "title": "fix: sync theme and palette across offline links and pageshow"
         },
         "chains": [
           {
@@ -414,14 +414,14 @@
       "role": "project",
       "timelineProjectId": "curio-gallery",
       "stats": {
-        "commitCount": 8,
+        "commitCount": 9,
         "chainCount": 3,
-        "rawCount": 1,
+        "rawCount": 2,
         "updated": "2026-12-19",
         "latestCommit": {
           "date": "2026-12-19",
-          "timestamp": 1797682210000,
-          "title": "feat: add gallery intro banner, hash stroll trigger, and collapsible tag bar"
+          "timestamp": 1797685389000,
+          "title": "fix: sync theme and palette across offline links and pageshow"
         },
         "chains": [
           {
@@ -531,14 +531,14 @@
       "role": "project",
       "timelineProjectId": "backend-cards",
       "stats": {
-        "commitCount": 10,
+        "commitCount": 11,
         "chainCount": 5,
-        "rawCount": 1,
+        "rawCount": 2,
         "updated": "2026-12-19",
         "latestCommit": {
           "date": "2026-12-19",
-          "timestamp": 1797682210000,
-          "title": "feat: add concept-card intro banner, random draw, and mobile topic jump"
+          "timestamp": 1797685389000,
+          "title": "fix: sync theme and palette across offline links and pageshow"
         },
         "chains": [
           {
@@ -652,10 +652,10 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 111,
+    "commitCount": 114,
     "chainCount": 32,
-    "rawCount": 2,
-    "syncedAt": "2026-12-19T12:22:56.040Z",
+    "rawCount": 5,
+    "syncedAt": "2026-12-19T13:03:44.154Z",
     "timeZone": "Asia/Shanghai",
     "streak": 10,
     "activity": [
@@ -973,25 +973,25 @@
       },
       {
         "date": "2026-12-19",
-        "count": 6,
+        "count": 9,
         "projects": [
           {
             "id": "study-desk",
             "name": "我的学习书桌",
             "color": "#117857",
-            "count": 3
+            "count": 4
           },
           {
             "id": "backend-cards",
             "name": "Backend Cards",
             "color": "#1d5fd1",
-            "count": 1
+            "count": 2
           },
           {
             "id": "curio-gallery",
             "name": "Karen's Curio",
             "color": "#b84a62",
-            "count": 1
+            "count": 2
           },
           {
             "id": "echomind",
