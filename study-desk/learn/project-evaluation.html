@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="EchoMindJava 的客服回归、检索诊断和证据复核工作台。">
+  <meta name="description" content="NexusOps 的客服回归、检索诊断和证据复核工作台。">
   <title>NexusOps 评测台</title>
   <style>:root {
   color-scheme: light dark;
@@ -328,7 +328,7 @@ dialog::backdrop { background: #0b1a1f88; }
     <section id="content" class="content" aria-label="当前视图"></section>
     <footer class="footer">
       <a href="interview-recap.html#eval">去真题复盘 · 评测、指标与运行追踪 →</a>
-      <p>数据来自 EchoMindJava 的合成业务回归及本机导入记录。</p>
+      <p>数据来自 NexusOps 的合成业务回归及本机导入记录。</p>
     </footer>
   </main>
   <input id="import-file" type="file" accept=".json,application/json" hidden>
@@ -652,7 +652,7 @@ dialog::backdrop { background: #0b1a1f88; }
     const focusId = 'compound_crash_charge';
     const focus = dataset.chat_cases.find(item => item.id === focusId);
     const partial = selected.collectionState === 'interrupted' || (selected.kind === 'live' && !selected.report.completed_at);
-    return `${pageTitle('NexusOps 评测台', '对照 EchoMindJava 历史回答、发布验证和单次请求 Trace。')}${pairControls()}
+    return `${pageTitle('NexusOps 评测台', '对照历史回答、发布验证和单次请求 Trace。')}${pairControls()}
       ${partial ? '<p class="notice warning">当前选中的是部分采集结果。检查比例只覆盖已有记录。</p>' : ''}
       <div class="metrics">${signals.join('')}</div>
       <div class="overview">
@@ -841,7 +841,7 @@ dialog::backdrop { background: #0b1a1f88; }
         <p class="guide-note">${esc(guide.expected)}</p><div class="guide-command"><code>${esc(command)}</code><button type="button" class="button compact" data-action="copy-source" data-id="${esc(command)}">复制测试命令</button></div>
         ${guide.redis ? '<p class="muted small guide-note">在项目根目录运行。先启动本机无密码的专用测试 Redis，把 16379 换成实际端口。未传端口时，测试会跳过。</p>' : '<p class="muted small guide-note">在项目根目录运行。</p>'}
         <h3 class="guide-note">面试复述</h3><p>${esc(guide.interview)}</p></details>
-      ${archive.desk ? `<div class="button-row"><a class="button compact" href="${esc(archive.desk.flowHref)}">回看 EchoMindJava 请求链路 →</a></div>` : ''}</section>`;
+      ${archive.desk ? `<div class="button-row"><a class="button compact" href="${esc(archive.desk.flowHref)}">回看 NexusOps 请求链路 →</a></div>` : ''}</section>`;
   }
 
   function reviewReferences(run, caseId, fallbackReview) {
