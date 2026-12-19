@@ -2714,7 +2714,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   window.ChainData.interview = {
     nexus: [
       question('n-intro', '项目与选型', '开场', '用一分钟介绍 NexusOps。你负责了什么，最值得展开哪项技术判断？', 'entry',
-        {"lead":"我做的是 NexusOps，一个用 Java 串起知识检索、分域处理和回答校验的 AI 客服项目。","points":[["请求链路","一次请求进来，我先用当前会话补齐实体，再按意图决定是否检索知识。复合问题交给对应的技术或账务分支，合并并校验后再写回会话。"],["我展开的取舍","我重点展开检索降级。重排失败时我会保留按混合分排序的候选，并在 Trace 标记降级，这样还能用已找到的证据回答，也能区分资料没命中和模型调用失败。（面试时按本人实际主导改动替换，不编造线上数据）"]]},
+        {"lead":"我做的是 NexusOps，一个处理订单咨询、技术故障和账务问题的 Java 问答服务。","points":[["场景","用户说“应用闪退，昨天还被多扣了一笔”，系统识别两类诉求，按需查资料，拆给技术和账务分支。"],["工程取舍","有界线程池控制并发，排队也算入统一预算。一路超时，按时完成的结果仍能进入汇总和校验。"],["怎么验证","172 次受控请求检查编排行为，另外用 HTTP 故障演练观察超时与拒绝。两个实验的入口和配置不同。"]]},
         ['先用一句话说明用户问题', '讲一个亲自参与的取舍与验证', '区分演示问答与真实业务操作'],
         ["你怎么区分检索失败和正常没有命中？","我先看知识工具的成功标志，再看候选数量和降级字段。正常空结果是查询成功但证据为空，检索失败有错误信息。重排失败时召回还在，Trace 会记录回退。"],
         [[echo+'api/EchoMindController.java','chat']]),
@@ -2737,7 +2737,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
         {"lead":"改写、重排、召回失败各有自己的退路。","points":[["改写回退","查询改写解析失败时回退到原问题。"],["重排回退","重排不可用时按本地分数排序，并保留未重排和错误信息。"],["召回失败与熔断","召回异常或等待超时则返回失败和降级信息，连续失败触发熔断。"],["不同状态的排查","排查时结合工具轨迹和结果内容区分这几种状态。"]]},
         ['逐个说出失败阶段与回退行为', '区分正常空结果和依赖异常', '保留错误信息与可追踪状态'],
         ['怎么验证重排回退？', '让模型替身返回非法 JSON，断言结果仍按本地分数返回、reranked 为 false，并检查错误标记。'],
-        [[echo+'tool/KnowledgeToolManager.java','searchWithRewrite / rewriteQuery / rerank'],['src/test/java/com/echomind/tool/KnowledgeToolManagerTest.java','测试代码，未在本轮执行']]),
+        [[echo+'tool/KnowledgeToolManager.java','searchWithRewrite / rewriteQuery / rerank'],['src/test/java/com/echomind/tool/KnowledgeToolManagerTest.java','测试覆盖范围与断言，运行结果见发布验证']]),
       question('n-memory-race', '状态与可靠性', '追问', '生成会话摘要期间又写入了一条新消息，会发生什么？', 'memory',
         {"lead":"模型在快照外生成摘要，提交时再核对列表。","points":[["读快照与生成","压缩先读一份 Redis List 快照，再让模型生成摘要。"],["Lua 校验后写回","模型调用结束后，Lua 会检查当前列表是否仍与快照一致，一致才写摘要并截断旧消息，保留近期消息。"],["新增消息冲突","如果期间有新消息，快照检查不通过，这次压缩就不应用。"]]},
         ['模型调用在 Redis 脚本之外', '校验快照再原子应用写入和截断', '失败时保留原消息'],
@@ -2752,21 +2752,21 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
         {"lead":"候选覆盖、证据入模和正文覆盖是三个检查点，最早缺项的位置决定排查方向。","points":[["查找最早偏差","先找最早偏差。看候选里有没有适用重复扣款的资料，再看它是否进入最终上下文，最后看领域草稿和校验有没有套错范围。"],["引用范围","即使答复能找到引用，也要核对政策适用对象与当前诉求。"],["保留错例","保留错例，分别检查召回、排序和生成结果。"]]},
         ['按候选、最终证据、回答拆开排查', '检查资料的适用范围', '保留失败样例做回归'],
         ['校验模型不可用还能把回答标成已验证吗？', '看校验异常分支，保留未验证状态，并按现有保守分支返回。'],
-        [[echo+'agent/AnswerVerifier.java','review / verify'],['src/test/java/com/echomind/agent/AnswerVerifierFailureTest.java','测试代码，未在本轮执行']]),
-      question('n-dataset', '评测与证据', '追问', '19 类意图每类 5 道题是怎么选的？为什么选 5 条？', 'evaluation',
-        {"lead":"这是按意图标签约束构造并冻结的合成候选集。","points":[["题集来源","这套 95 条是按现有意图枚举及标签边界，用 AI 辅助编写的合成候选。"],["去重与固定标签","编写时检查了旧样本和代码示例，避免直接重复，再固定题目和预期标签运行。"],["每类覆盖取舍","每类 5 条是初步覆盖各类别的取舍，样本量没有经过统计推导。"],["盲审限制","报告明确样本未经独立人工盲审。"]]},
+        [[echo+'agent/AnswerVerifier.java','review / verify'],['src/test/java/com/echomind/agent/AnswerVerifierFailureTest.java','测试覆盖范围与断言，运行结果见发布验证']]),
+      question('n-dataset', '评测与证据', '追问', '投递版的 190 道意图题怎么构成？和早期 95 题有什么关系？', 'evaluation',
+        {"lead":"投递版采用 19 类各 10 条的合成单标签题。历史 95 题是每类 5 条的早期候选集。","points":[["主评测","190 题含 other，35 道边界题和 5 道历史承接题另计。固定同一批模型输出回放，可以比较本地决策策略。"],["早期题集","95 题按意图枚举、标签边界用 AI 辅助编写，排查直接重复并冻结预期标签。没有独立人工盲审。"],["外推限制","等量覆盖便于逐类看错例，样本比例不代表线上分布。下一轮要用未参与调参的新题，补充单标签之外的多诉求场景。"]]},
         ['说明候选来源、标签和固定方式', '解释每类等量覆盖的目的', '说明小样本与独立性限制'],
         ['退款到账与一笔支付扣了两次，怎么标？', '按题集标签边界，问退款进度属于 refund，重复扣款属于 payment_issue。这样能检验是否只看到“钱”就误归到同一类。'],
-        [['evaluation/README.md','候选来源与标签边界'],['evaluation/intent-holdout-candidate-v1.json','题目和预期标签']]),
-      question('n-metric', '评测与证据', '追问', '项目记录里的 97.89% 测了什么，分母是多少？', 'evaluation',
-        {"lead":"这个结果对应一轮历史单标签分类验证。","points":[["验证时间","这个数字来自 2026-09-19 的历史验证。"],["样本与正确率","真实 DeepSeek 在冻结的 95 条合成意图候选上预测正确 93 条，按预测标签是否等于预期标签计算 Accuracy。"],["对照和结论范围","同集保存了逐题结果和离线降级方法对照，这个数字只用于描述该批单标签分类。"]]},
+        [['evaluation/README.md','候选来源与标签边界'],['evaluation/intent-holdout-candidate-v1.json','题目和预期标签'],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/intent-evaluation.md","intent-evaluation.md"]]),
+      question('n-metric', '评测与证据', '追问', '184/190 与历史 93/95 分别测了什么？能说效果退步了吗？', 'evaluation',
+        {"lead":"184/190 是投递版的意图分类成绩，93/95 是更早一批单标签验证。换了样本，不能用两个百分比直接判断退步。","points":[["当前口径","10 月 23 日记录的 190 条预测中，184 条正确，Accuracy 96.84%，Macro-F1 0.9689。11 月 1 日回放固定模型输出，复核决策层差异。"],["历史口径","9 月 19 日 DeepSeek 在 95 条冻结合成题上对了 93 条，Accuracy 97.89%。两批都只测单标签分类。"],["公平比较","同一题集、同一条件、固定模型输出再比较规则，另外用新题检验泛化。"]]},
         ['交代日期、样本、分子和分母', '区分历史记录和当前版本验证', '将意图分类与 RAG 或整条链路指标分开'],
         ['如果拿这批错题调规则，再跑能说明什么？', '能检查已知题的回归表现。若要评估泛化，需要用没参与调整的新题，并记录标签复核方式。'],
-        [['docs/verification-2026-09-19.md','历史方法对照及限制'],['evaluation/results/2026-09-19/intent-live.json','历史逐题预测']])
+        [['docs/verification-2026-09-19.md','历史方法对照及限制'],['evaluation/results/2026-09-19/intent-live.json','历史逐题预测'],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/intent-evaluation.md","intent-evaluation.md"]])
     ],
     yajian: [
       question('y-intro', '项目与选型', '开场', '怎样介绍雅鉴生活志，让面试官听到你的技术贡献？', 'assistant',
-        {"lead":"我做的是雅鉴生活志，本地生活业务主服务处理交易和预约，独立的 AI 助手负责查询和生成预约草稿。","points":[["工具边界","我让助手通过受限工具读取真实数据。用户确认草稿后，由独立提交接口拿可信用户身份、校验内容，再交给业务服务写入。"],["我展开的取舍","我重点展开预约幂等。客户端重试沿用同一个 requestId，服务端按用户和请求号查原单，并用联合唯一约束兜住并发插入。（面试时按本人实际主导改动替换，不编造线上数据）"]]},
+        {"lead":"雅鉴生活志提供商铺查询、优惠券秒杀和智能预约。主服务处理交易与写入，AI 助手做查询和草稿。","points":[["交易链路","Redis Lua 同时预扣并记录待投递事件，Kafka 确认后清理待发记录。消费侧在数据库事务中扣库存并保存订单。"],["用户确认","助手只生成预约草稿，用户确认后由独立接口校验登录身份。重试按用户和请求号查原单，联合唯一约束兜底。"],["验证范围","本地限速压测的 HTTP 受理 P95 是 9 ms。异步消费结束后再核对订单数量和两边库存。"]]},
         ['区分两套服务的职责', '挑一条链路讲个人决策', '用实际代码或测试说明参与范围'],
         ['为什么把预约创建作为例子？', '它能直接讲出模型工具权限、可信用户身份、数据库唯一键和重复提交的处理方式。'],
         [[assistant+'ChatController.java','chat / confirm'],[main+'assistant/ReservationService.java','create']]),
@@ -2871,10 +2871,10 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     [[echo+'api/EchoMindController.java', 'chat'], [echo+'memory/MemoryManager.java', 'updateProfile 的 @Async']],
     '不看资料画出主线，并指出一处异步和一处失败边界。', '画 8 个以内的方框，每个只写职责和输入输出。');
   add('nexus', 'n-intent', 'RAG 与 Agent', 'p0', '意图识别怎样结合模型、相似度和规则？模型失败后怎么办？', 'intent',
-    {"lead":"我用模型、字符相似度和关键词规则三路判断意图，模型不可用时仍能靠本地信号给出结果。","points":[["三路投票","把模型分类、基于示例的字符 N-gram Jaccard、关键词规则各自的置信度按 0.7/0.2/0.1 加权，再按类别累加取最高分。实体提取另行处理。"],["细类修正","如果投票只得到泛类且得分低于 0.8，具体规则的置信度达到 0.5 时可以细化为规则对应的类别。其他低置信情形走阈值判断，必要时归为 OTHER。"],["模型失败回退","模型解析或调用失败后，优先用有效的具体类别规则，其次用有效字符相似度，再尝试一般规则，最后回到 OTHER。"],["分数含义","sourceScores 记录各路的打分，实际可信度要靠带标注的错例和独立样本验证。"]]},
+    {"lead":"19 类各 10 条合成单标签样本，完整方案命中 184/190（96.8%）。固定模型输出回放，比原始模型多对两道闪退题。","points":[["三路投票","把模型分类、基于示例的字符 N-gram Jaccard、关键词规则各自的置信度按 0.7/0.2/0.1 加权，再按类别累加取最高分。实体提取另行处理。"],["细类修正","如果投票只得到泛类且得分低于 0.8，具体规则的置信度达到 0.5 时可以细化为规则对应的类别。其他低置信情形走阈值判断，必要时归为 OTHER。"],["模型失败回退","模型解析或调用失败后，优先用有效的具体类别规则，其次用有效字符相似度，再尝试一般规则，最后回到 OTHER。"],["分数含义","sourceScores 记录各路的打分，实际可信度要靠带标注的错例和独立样本验证。"]]},
     ['分类与实体提取分开', '区分模型正常和失败的决策分支', '分数含义以实现和评测为准'],
     ['是否只要模型 confidence 高就一定可信？', '模型自报分数不能直接证明预测正确。需要标注题集、逐类错例和独立样本验证。'],
-    [[echo+'intent/IntentRecognizer.java', 'recognize / llmRecognize / vote']],
+    [[echo+'intent/IntentRecognizer.java', 'recognize / llmRecognize / vote'],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/intent-evaluation.md","intent-evaluation.md"]],
     '讲清输入、三路结果和失败后的选择，能找到对应方法。', '选一条支付与退款容易混淆的问题，沿 vote 分支手工推演。');
   add('nexus', 'n-hybrid', 'RAG 与 Agent', 'p0', '项目的混合检索具体怎么融合？是语义 Embedding 或 RRF 吗？', 'retrieval',
     {"lead":"NexusOps 的主查询用本地 BM25 与向量余弦归一化加权，RRF 是可以对照的另一种融合方式。","points":[["两路信号","BM25 匹配词项，BGE 余弦比较语义向量，也可切回字符哈希。可选向量库写入独立于这条主查询。"],["分数尺度","BM25 没有跨查询、语料通用的固定上界，余弦相似度有界。两路分数直接相加会被数值尺度主导，所以每个查询里先按各路最大正分归一化，再按配置权重融合。"],["RRF 的取舍","RRF 在每路给排名为 rank 的片段加上 1/(k+rank)，把各路贡献相加即可，无需跨路校准分数。它对分数尺度变化更稳，代价是舍弃同一路相邻名次的分数差。"],["本地 BGE 不可用怎么办？","auto 在本地模型或解释器缺失时选哈希，显式 bge 配置要求模型可用，不能把两种向量混算。标准镜像使用哈希，RAG 镜像可挂载权重。通过 /knowledge/stats 核实。"],["为什么还没上 HNSW？","实验知识库只有 39 个父块、45 个检索段，全量余弦扫描适合作为精确基线。扩容时在相同过滤条件下对照 HNSW 的 Recall@K、P95、索引构建和内存开销。"]]},
@@ -2931,25 +2931,25 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     [[echo+'knowledge/KnowledgeBaseService.java', 'documents / 文件持久化'], [echo+'memory/MemoryManager.java', '本地长期记忆'], [echo+'trace/RequestTraceStore.java', '进程内轨迹']],
     '列出三处本地状态，并说明双实例下一个具体冲突。', '推演 A 入库、B 查询，以及两个实例同时更新画像。', '改进设计');
   add('nexus', 'n-observe', '状态与可靠性', 'p1', '用户说一次聊天很慢，怎样判断慢在检索、模型还是排队？', 'telemetry',
-    {"lead":"NexusOps 用 requestId 串起阶段耗时、队列等待和依赖调用，便于定位哪个环节拖慢请求。","points":[["从现象到各环节","先用请求标识对齐现象，比较端到端耗时与各阶段观测，再查领域池活跃数、队列、拒绝和模型调用耗时。"],["已有观测边界","当前已有工具轨迹和统计，但要核对字段覆盖，不能把领域阶段耗时当成整次请求。"],["补观测并复现","发现观测缺口时，先补最小计时和错误分类，再用相同输入复现验证。"],["先看业务失败，再看延迟","本地故障批次 24 个 HTTP 200 中有 9 次超时、9 次拒绝，另 6 条无工具错误。恢复线程池和预算后，两项错误归零，但 P95 仍为 4.110 秒。用 request_id 追到 agent_execution 确认失败原因。"]]},
+    {"lead":"我用请求 ID 对照聊天耗时、编排耗时和工具结果，结合队列长度与拒绝计数判断是否饱和。","points":[["先分计时范围","故障批次中，76f961f1 的拒绝条目为 0 ms，编排耗时 3 ms，Controller 耗时 5,218 ms。意图、检索、校验和写回都需要单独排查。"],["排队要另测","队列 Gauge 表示采样时的等待任务数。精确分开某个任务的排队与执行，需要补提交、开工、完成时间，并单独记录未开工的任务。"],["核对恢复","24 个 HTTP 200 中，逐条记录有 9 次超时、9 次拒绝、6 条无工具错误。恢复配置后两项归零，但响应 P95 仍为 4.110 秒。"]]},
     ['先按阶段拆耗时', '同时观察等待与执行', '结论对应实际日志与统计范围'],
     ['一次超时就增加线程数合理吗？', '先辨认瓶颈；若模型端限流，增加线程可能扩大等待和失败。需要可比较的负载与资源数据。'],
-    [[echo+'api/EchoMindController.java', 'chat 的总耗时'], [echo+'agent/AgentOrchestrator.java', '阶段执行与轨迹'], [echo+'monitor/PerformanceMonitor.java', 'summary']],
+    [[echo+'api/EchoMindController.java', 'chat 的总耗时'], [echo+'agent/AgentOrchestrator.java', '阶段执行与轨迹'], [echo+'monitor/PerformanceMonitor.java', 'summary'],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/observability-drill-report.md","observability-drill-report.md"]],
     '能提出两个互相可区分的假设和对应观测。', '写一条排查记录：现象、假设、需要的证据、排除条件。');
   add('nexus', 'n-rag-eval', '评测与证据', 'p0', '怎样证明 RAG 改动有效？召回命中、排序和回答质量怎么分开测？', 'evaluation',
-    {"lead":"RAG 评测固定对照条件，分别看候选、排序和回答。","points":[["冻结条件","先固定知识版本、问题、可接受证据和实验配置。"],["分层指标","候选覆盖看正确证据是否进入候选，最终排序可看 Hit@K、Recall@K 或 MRR，但指标定义要匹配标注粒度；回答再看正确性、依据充分性和无答案处理。"],["保留集与开销","调参集与保留评测集分开，记录延迟、成本及错例。"],["分类指标边界","意图分类 Accuracy 不能替代 RAG 或端到端质量。"],["固定 180 也命中 19/20，为什么不选它？","每题冻结 5 条候选。固定 180 只用 10,690 个输入 Token，但完整看到标注原文的只有 12 题。动态 256 用 13,603 个，完整看到 18 题。强调低成本可选前者，强调证据覆盖要另看后者或固定 512。"],["动态 256 为什么比固定 256 多用 340 个 Token？","两者限制字符数，实际片段的长度、位置和分词都可能不同。输入分别为 13,603 和 13,263 Token。需要逐题对照分词才能确定原因。20.5% 的降幅是相对固定 512 的 17,117 算的。"],["为什么看全原文的题变少，排名还能更高？","固定 512 的完整可见和首位命中分别是 20/20、18/20，动态 256 是 18/20、19/20。模型也可利用标题和附近词判相关。只差 1 题，不能据此断言长期更优。"],["回退后算谁的成绩？","80 次 HTTP 都成功，18 次校验去重后有效编号不足 3 个，整组回退。动态 256 的 19/20 是含 4 次回退的最终排名。四组都真正使用 LLM 排序的交集只有 11 题。"]]},
+    {"lead":"我固定问题、知识版本和候选，分开测召回、排序和最终回答。","points":[["实验条件","20 题各冻结 5 条有序候选，四种窗口只改变重排器读到的正文。召回覆盖要在冻结候选前另测。"],["观察结果","融合排序有 16 题排第一，固定 512 为 18 题，动态 256 为 19 题。动态组含 4 次回退，重排输入比固定 512 少 20.5%。"],["结论边界","标注原文完整可见从 20 题降至 18 题。首位命中看最终整段排名，最终答复还要按事实、适用范围和无答案场景另行验证。"]]},
     ['给每个指标写清分母与标注单位', '检索、生成、分类分开', '固定条件并保留未参与调参的题'],
     ['只标了一个可接受片段，还能声称测了全部相关片段的 Recall 吗？', '不能据此断定找齐所有相关片段。应说明标注范围，选择匹配的命中指标，或完善相关片段集合。'],
     [["https://github.com/zoeorzed/NexusOps/blob/main/docs/rag-windows.md","四组窗口对照与逐题数据"],["https://github.com/zoeorzed/NexusOps/blob/main/docs/rag-ranking.md","召回、排序与成本"],["docs/business-validation.md","回答验证"]],
     '能为一条问题列出标注、候选、最终证据与答案的分层检查。', '为 3 条问题建立小表：可接受证据、候选排名、最终答案、失败原因。');
   add('nexus', 'n-benchmark-tradeoffs', '评测与证据', 'p0', '你做过切片、Embedding、BM25、专用重排和单/多角色对照，核心结论与选型取舍是什么？', 'evaluation',
-    {"lead":"我借助 AI 对切片、召回、重排和角色编排做过受控对照，不凭“更专业、角色更多”直接替换默认方案，而是同时看任务通过、延迟、Token 和维护成本。","points":[["切片与知识上限","固定 BM25 测 36 组离线组合及 7 组 12 问回答，500/80/最多 3 条达 12/12；扩到 800 字符或上限 5 条未增加通过数，实调用 Token 反升约 9.6%–9.9%，暂留基线。"],["Embedding 与 BM25","96 问离线召回里 BM25+E5（94.70%）高于当时的哈希混合（91.32%），但仅比纯 BM25（93.66%）多约 1.04 个百分点且增加模型常驻成本；96 次完整 /chat 对照中 BM25 候选（45/48）的 P95 和 Token 未下降且受意图波动影响，暂未切默认。"],["专用重排 CPU 与 GPU","BGE-v2-m3 在 CPU 上重排 P95 从 1.31 秒升至 5.54 秒；换 RTX3060 FP16 后单并发降至 147 ms，但 136 次受控回答仅同题多通过 2 次，小流量下每千请求 API 仅差约 0.135 元却多出 GPU 常驻运维，暂作大流量候选。"],["单/多角色与口径边界","48 次受控任务里测试用统一单角色（48/48，均值 5492 Token）比修复后领域并行（45/48，6760 Token）更轻，目前仅证明规则修复有效、未证明多角色优胜；各批次入口与分母不同，不混成一个总准确率。"],["怎么验证多 Agent 是否值得？","对相同的单域和复合请求，固定模型、工具、上下文与预算，分别测任务完成率、部分失败时保留的答案、P95 和 Token。现有数据支持隔离与部分成功机制，未证明多角色整体优于单角色。"]]},
+    {"lead":"我先看问题卡在召回、排序还是回答，再在同一入口、同一批样本上做选择。","points":[["切片与召回","切片看标注是否被截断，向量方案用相同问句和过滤条件与 BM25 对照，分别记录目标覆盖和成本。旧 E5 对照与当前 BGE 配置分开。"],["重排","固定候选后，动态 256 在 DeepSeek 组减少输入，但没有降低这批排序 P95。CPU、GPU 和远程模型必须说明机器、批量与计时范围。"],["角色编排","受控请求能验证失败隔离和保留部分结果。若要证明多角色更合算，还要在相同模型、工具和预算下比较任务完成率、P95 和总 Token。"]]},
     ['先说结论，再报各对照的关键数字与分母', '区分纯召回、受控链路和完整 /chat 入口', '不把小样本工程对照说成真实商业收益'],
-    ['样本扩充到 230 题后意图准确率从 97.89% 降到 96.52%，这是退化吗？', '不同测试集不能直接横比。97.89% 是历史 95 题回归集，新增 230 题补入 35 道边界与否定题（33/35）来暴露短板；固定同一批 230 条 LLM 输出回放本地融合规则，修复后从 222/230 提到 223/230，才能隔离规则影响。'],
-    [['evaluation/README.md', '评测框架与分母口径'], ['docs/business-validation.md', '历史检索与业务验证记录']],
-    '能用一分钟把切片、Embedding、重排和角色四组对照的取舍与边界讲顺。', '挑重排或角色对照，分别列出样本分母、收益、代价和仍未验证项。');
+    ['为什么旧的 GPU 或 E5 成绩不能直接用于今天的选型？','当时的语料、模型、硬件和计时范围不同。先核对原始逐题输出与配置，缺少记录时只谈比较方法。'],
+    [['evaluation/README.md', '评测框架与分母口径'], ['docs/business-validation.md', '历史检索与业务验证记录'],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/rag-ranking.md","rag-ranking.md"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/rag-windows.md","rag-windows.md"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/load-testing.md","load-testing.md"]],
+    '能说清切片、向量、重排和角色编排的比较条件与证据范围。', '挑重排或角色对照，分别列出样本分母、收益、代价和仍未验证项。');
   add('nexus', 'n-ci-verification', '评测与证据', 'p1', "简历中的 147 项 Java 自动化测试覆盖什么？GitHub Actions 如何验证 Redis？", 'evaluation',
-    {"lead":"2026 年 12 月 19 日，提交 486f156 的 Java CI 第 12 次运行通过 147 项 Java 自动化测试，失败、错误、跳过均为 0。","points":[["数清三组验证","147 项含 10 项真实 Redis 集成测试，覆盖并发编排、会话、检索和路由等模块。本地另跑 28 项 Python 演示校验、5 项解析测试和 172 次进程内受控请求。172 是请求数，15 项行为检查通过，同池恢复 40/40。"],["隔离与清理","MemoryManagerRedisTest 用 redis.test.port 按需启用，Lettuce 连接 127.0.0.1 的真实 Redis。每例用随机用户前缀和 @TempDir 隔离数据，用可控模型替身触发摘要、TTL 和并发变化。@AfterEach 删除本例键并关闭连接工厂。"],["CI 实际步骤","main 推送、PR 或手动触发。用 Temurin JDK 21 和 Redis 7.4.2 service，verify.ps1 跑 Maven clean verify，校验可执行 JAR 和 Surefire 无失败、错误或跳过。另跑演示证据的 Python 单测及 Agent 受控负载脚本，并上传报告。"],["结论边界","172 请求用可控模型替身验证饱和、超时和同池恢复，不包含 HTTP、真实模型或整链路生产吞吐。运行中用 Prometheus 看聚合指标，按 requestId 下钻业务 Trace。"],["历史对照","9 月 21 日的报告记录 76 项通过，含 4 项 Redis 集成。早期本地 136 项的统计含跳过记录。复述投递版时引用 12 月 19 日的 CI，不能把历史数字累加。"]]},
+    {"lead":"2026 年 12 月 19 日，提交 486f156 的 Java CI 第 12 次运行通过 147 项 Java 自动化测试，失败、错误、跳过均为 0。","points":[["数清三组验证","147 项含 10 项真实 Redis 集成测试，覆盖并发编排、会话、检索和路由等模块。本地另跑 28 项 Python 演示校验、5 项解析测试和 172 次进程内受控请求。172 是请求数，15 项行为检查通过，同池恢复 40/40。"],["隔离与清理","MemoryManagerRedisTest 用 redis.test.port 按需启用，Lettuce 连接 127.0.0.1 的真实 Redis。每例用随机用户前缀和 @TempDir 隔离数据，用可控模型替身触发摘要、TTL 和并发变化。@AfterEach 删除本例键并关闭连接工厂。"],["CI 实际步骤","main 推送、PR 或手动触发。用 Temurin JDK 21 和 Redis 7.4.2 service，verify.ps1 跑 Maven clean verify，校验可执行 JAR 和 Surefire 无失败、错误或跳过。另跑演示证据的 Python 单测及 Agent 受控负载脚本，并上传报告。"],["统计边界","172 次请求使用模型替身，未经过 HTTP 或真实模型。9 月报告中的 76 项和早期含跳过记录的 136 项均为历史口径，不与当前结果相加。"]]},
     ["说清 147 项含 10 项 Redis 测试，另跑 172 次请求","解释 Redis 端口开关、随机键与清理","区分 CI、172 请求受控压测和生产观测"],
     ["为什么普通 mvn test 绿了，仍不能说 Redis 集成通过？","Redis 测试类受 redis.test.port 控制，没传端口时会跳过。CI 用 Redis 服务容器和 verify.ps1，单独检查 Redis 套件存在且无跳过。"],
     [["https://github.com/zoeorzed/NexusOps/blob/main/docs/release-verification.md","12 月 19 日发布验证与复现命令"],[".github/workflows/ci.yml","触发条件、Redis 7.4.2 服务与证据上传"],["scripts/verify.ps1","clean verify、JAR 与 Redis 跳过门禁"],["src/test/java/com/echomind/memory/MemoryManagerRedisTest.java","10 项 Redis 用例与隔离清理"],["https://github.com/zoeorzed/NexusOps/actions/runs/50484133131","Java CI #12 · 147 项通过，零跳过"],["evaluation/results/2026-09-21-answer-quality/verification-summary.json","历史 76 项通过、含 4 项 Redis 集成"],["scripts/run-load-test.ps1","单独运行受控 Agent 负载"]],
@@ -2961,7 +2961,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     [["src/main/java/com/echomind/tool/CircuitBreaker.java","三态、连续失败与半开并发"],["src/main/java/com/echomind/tool/KnowledgeToolManager.java","缓存、等待和三类失败处理"],["src/main/java/com/echomind/llm/SpringAiLlmGateway.java","主模型回退与异常路径"],["https://resilience4j.readme.io/docs/circuitbreaker","生产演进的滑动窗口与半开许可"]],
     "能画出工具层状态转换和错误出口，并指出两个生产缺口。", "分别输入改写失败、召回超时和重排错误，口述返回结果、计数与下一次请求的行为。");
   add('nexus', 'n-badcase', '项目与选型', 'p0', '讲一个你亲自定位并验证的失败案例，怎样证明改动有效？', 'evaluation',
-    {"lead":"我用一句同时包含闪退和多扣款的问题，定位了日期被带进错误 Agent 分支的情况。","points":[["复现与定位","我用“应用频繁闪退，而且昨天多扣了一笔”复现，再对照技术和账务分支的 Prompt。早期共享实体时，日期可能被带进技术侧，让回答误说是昨天开始闪退。"],["子句隔离","我按标点和连接词拆子句，用领域关键词决定分支文本，日期槽位只从能明确归属当前领域的子句复制，歧义日期不硬分配。"],["验证依据","我用分支 Prompt 的回归断言核对技术侧没有“昨天”、账务侧保留“昨天”。这个断言覆盖的是字段归属。（面试时按本人实际主导改动替换，不编造线上数据）"]]},
+    {"lead":"我用一句同时包含闪退和多扣款的问题，定位了日期被带进错误 Agent 分支的情况。","points":[["复现与定位","我用“应用频繁闪退，而且昨天多扣了一笔”复现，再对照技术和账务分支的 Prompt。早期共享实体时，日期可能被带进技术侧，让回答误说是昨天开始闪退。"],["子句隔离","我按标点和连接词拆子句，用领域关键词决定分支文本，日期槽位只从能明确归属当前领域的子句复制，歧义日期不硬分配。"],["验证依据","我用分支 Prompt 的回归断言核对技术侧没有“昨天”、账务侧保留“昨天”。这个断言覆盖的是字段归属。"]]},
     ['复合问题与日期归属', '分支 Prompt 和日期槽位', '一条双分支回归断言'],
     ["还能加哪条反例验证日期归属？","我会加“今天开始闪退，昨天多扣款”，看技术与账务各自保留自己的日期。再用同一句同时出现两域信号的样例，检查歧义日期不会被硬塞进任何一个结构化槽位。"],
     [[echo+'agent/AgentOrchestrator.java', '业务子句与日期过滤'], ['src/test/java/com/echomind/agent/AgentRoutingRegressionTest.java', '日期归属回归断言']],
@@ -3046,7 +3046,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     [['src/main/resources/db/migration/yajian-reservation.sql', '索引定义'], [main+'assistant/ReservationService.java', 'byRequest / mine']],
     '能把两个索引分别对应到 SQL 和约束目标。', '为查重和我的预约写出 SQL，手工标注筛选与排序列。');
   add('yajian', 'y-badcase', '项目与选型', 'p0', '选一个你实际做过的并发或故障案例，讲清问题、取舍和验证。', 'reservation',
-    {"lead":"我用同一用户并发提交同一个预约 requestId，复现了两次请求都可能先查不到预约的竞态。","points":[["定位窗口","我把时序拆成查已有预约和写预约。两次请求在第一步都可能读空，所以去重的最终落点是 MySQL 的 (user_id, request_id) 联合唯一约束。"],["冲突收敛","我把重复键分支接回按用户和 requestId 查原单，查到就返回同一个预约。没有查到就把异常继续抛出。"],["验证依据","我用本地并发集成用例核对两次响应对应同一预约，同时确认表里只有一行。（面试时按本人实际主导改动替换，不编造线上数据）"]]},
+    {"lead":"我用同一用户并发提交同一个预约 requestId，复现了两次请求都可能先查不到预约的竞态。","points":[["定位窗口","我把时序拆成查已有预约和写预约。两次请求在第一步都可能读空，所以去重的最终落点是 MySQL 的 (user_id, request_id) 联合唯一约束。"],["冲突收敛","我把重复键分支接回按用户和 requestId 查原单，查到就返回同一个预约。没有查到就把异常继续抛出。"],["验证依据","我用本地并发集成用例核对两次响应对应同一预约，同时确认表里只有一行。"]]},
     ['有具体输入和时间线', '解释选择与代价', '结果对应真实验证记录'],
     ["这个结论来自线上还是本地测试？","我说的是同一用户、同一 requestId 的本地并发验证，结论是最终只写一条并返回同一预约。线上吞吐和延迟需要单独测。"],
     [[main+'assistant/ReservationService.java', '唯一键冲突后重查'], ['src/test/java/com/hmdp/AssistantBusinessTest.java', '并发预约集成用例']],
@@ -3278,6 +3278,128 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     [['evaluation/README.md', '评测入口与指标口径', 'nexus'], [echo+'agent/AnswerVerifier.java', '校验与最多一次修订', 'nexus'], ['assistant/src/main/java/com/yajian/assistant/BusinessTools.java', '查询与草稿工具边界', 'yajian']],
     '能面对二/三面评测与迭代追问，讲清指标拆解、样本分层、灰度回滚和项目当前边界。', '把一个 Bad case 写成“输入/版本 → 最早偏差 → 最小修复 → 原例+相邻反例回归”记录。');
 
+  // 简历追问沿用题库的作答、自评和复习记录。
+  add("nexus", "n-reject-latency", "状态与可靠性", "p0", "Agent 拒绝只耗了 0 ms，为什么用户还等了 5 秒？", "telemetry",
+    {"lead":"我会先区分工具事件、编排阶段和聊天响应的计时范围。","points":[["分开计时","以故障批次的 76f961f1 为例，拒绝条目的耗时是 0 ms，编排阶段约 3 ms，Controller 记录 5,218 ms（5.218 秒）。"],["排查顺序","进入编排之前还有意图识别、检索，之后还有答复校验和记忆处理。只看拒绝事件没法确定其余时间花在哪一步。"]]},
+    ["读懂 76f961f1 的三个耗时","区分 Gauge 与单请求等待","设计提交、开工和完成三个时间点"],
+    ["怎么量排队？","记录提交、任务真正开始和任务完成三个时刻，分别算等待和执行。单独标记未开始就被拒绝或取消的任务。现有 Gauge 是队列长度，不能倒推出这一条等了多久。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/assets/observability/drill-evidence.json","drill-evidence.json"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/api/EchoMindController.java#L143-L198","EchoMindController.java · 143-198"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/agent/AgentOrchestrator.java#L686-L703","AgentOrchestrator.java · 686-703"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/trace/ToolCallTrace.java#L3-L10","ToolCallTrace.java · 3-10"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/observability-drill-report.md","observability-drill-report.md"]],
+    "读懂 76f961f1 的三个耗时，区分 Gauge 与单请求等待。", "闭卷推演，再对照证据，设计提交、开工和完成三个时间点。", "简历追问");
+  add("nexus", "n-rerank-baseline", "评测与证据", "p0", "去掉重排模型，原来的融合排序能有多少题排第一？", "evaluation",
+    {"lead":"同一批 20 道题，融合排序、固定 512 和动态 256 的首位命中分别是 16、18 和 19 题。","points":[["冻结候选","我从逐题记录核对四组候选 ID 和顺序，每题相同。按重排前的 recall_rank 统计，第 7、8、16、19 题的目标段原本分别排第 3、2、2、4 位。"],["逐题对照","相对原排序，动态组把第 7、8、19 题提到了第一。和固定 512 比，差异只有第 8 题。每题每种策略只跑一轮，不能断言长期稳定提升。"]]},
+    ["比较同一组候选的原始名次和最终名次","指出第 8 题和第 16 题的差异","拆开 16 道应用排序与 4 道回退"],
+    ["那 19 题都是模型排对的吗？","动态组有 16 题实际应用了模型排序，16 题都排第一。另 4 题回退，3 题本来就是第一，第 16 题仍是第二。不能挑出成功应用的 16 题宣称模型准确率 100%。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/evaluation/results/2026-12-18-rag-windows-deepseek.json","2026-12-18-rag-windows-deepseek.json"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/rag-windows.md","rag-windows.md"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/tool/CandidateRanker.java#L37-L65","CandidateRanker.java · 37-65"]],
+    "比较同一组候选的原始名次和最终名次，指出第 8 题和第 16 题的差异。", "闭卷推演，再对照证据，拆开 16 道应用排序与 4 道回退。", "简历追问");
+  add("nexus", "n-intent-ablation", "评测与证据", "p0", "96.8% 比纯模型多答对哪两题？能都归功于 n-gram 吗？", "intent",
+    {"lead":"我用同一批模型输出回放，发现两道闪退题从泛技术标签纠正到具体类别。","points":[["样本与分母","19 类各 10 道合成单标签题。固定同一批模型输出回放，原始标签 182/190，完整方案 184/190。"],["细类覆盖","H166、H170 都把闪退判成了泛技术问题，细类规则纠偏。去掉 n-gram 后还有 183/190 正确，因为权重重新归一化，不能把两个增益都归给字符匹配。"]]},
+    ["交代 19 类和 190 道合成单标签题","复述 H166 与 H170 的纠偏过程","解释权重归一化与 0.8 阈值的关系"],
+    ["去掉 n-gram 后为什么还会影响规则？","模型权重从 0.7 变成 0.875，H170 的泛类分数越过了 0.8 这道门槛，细类覆盖没有触发。六个剩余错例有三个误入物流类，下一批优先补订单状态和物流进度的对照题。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/intent-evaluation.md","intent-evaluation.md"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/intent/IntentRecognizer.java#L243-L259","IntentRecognizer.java · 243-259"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/evaluation/results/2026-11-01-intent-190.csv","2026-11-01-intent-190.csv"]],
+    "交代 19 类和 190 道合成单标签题，复述 H166 与 H170 的纠偏过程。", "闭卷推演，再对照证据，解释权重归一化与 0.8 阈值的关系。", "简历追问");
+  add("nexus", "n-load-rejection", "评测与证据", "p0", "172 次请求如何稳定制造拒绝？和 147 项测试是什么关系？", "evaluation",
+    {"lead":"我把 Java 回归和编排负载分开跑，靠闸门控制任务什么时候完成。","points":[["执行边界","147 项是 Maven 的 Java 测试，含 10 项真实 Redis 集成。172 次是单独执行的进程内编排回归，替换模型网关。"],["制造饱和","默认 4 线程、8 个等待位、1 秒预算，用闸门卡住执行中的模型调用，再让 20 个单域请求集中到达。前 12 个能运行或排队，预期另 8 个触发拒绝。"]]},
+    ["区分 Java 测试数与受控请求数","用 4 个线程和 8 个等待位解释预期拒绝数","列出同一执行器恢复的断言"],
+    ["你怎么证明能恢复？","七阶段是 40 单域、40 双域、20 突发、8 慢请求、12 部分失败、12 全失败、40 恢复。另有 8 次预热不计入。15 项检查还核对同一执行器、成功分支内容、恢复后队列空和活跃数归零。HTTP 故障演练的 9 次拒绝属于另一批。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/load-testing.md","load-testing.md"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/test/java/com/echomind/agent/AgentLoadBenchmark.java#L54-L96","AgentLoadBenchmark.java · 54-96"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/release-verification.md","release-verification.md"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/observability-drill-report.md","observability-drill-report.md"]],
+    "区分 Java 测试数与受控请求数，用 4 个线程和 8 个等待位解释预期拒绝数。", "闭卷推演，再对照证据，列出同一执行器恢复的断言。", "简历追问");
+  add("nexus", "n-deadline-sibling", "状态与可靠性", "p0", "第一个 Future 耗尽预算，为什么第二个结果还能保留？", "agents",
+    {"lead":"共享截止时间限制的是完成时刻，收集顺序只能决定还要等多久。","points":[["剩余等待","每个任务共用同一个基于 nanoTime 的截止时间。即使轮到第二个任务时剩余等待是零，已完成的 Future 仍能立即取到结果。"],["校验与取消","编排器再按任务记录的完成时刻判断是否在截止前完成，避免只看收集顺序。超时会请求取消，仍在队列里的任务会尝试移除。"]]},
+    ["说清零等待读取已完成任务","比较任务完成时刻与共同截止时间","区分本地取消和远端停止"],
+    ["有证据表明取消不等于远端停止吗？","AgentHttpTimeoutTest 用本地 HTTP 服务让技术分支变慢，验证调用方在预算后返回，账务结果仍保留，而服务端处理尚未结束。这是受控测试，不能据此推断真实模型供应商已经停止计算或计费。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/agent/AgentOrchestrator.java#L226-L298","AgentOrchestrator.java · 226-298"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/test/java/com/echomind/agent/AgentHttpTimeoutTest.java#L23-L60","AgentHttpTimeoutTest.java · 23-60"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/test/java/com/echomind/agent/AgentOrchestratorConcurrencyTest.java#L182-L211","AgentOrchestratorConcurrencyTest.java · 182-211"]],
+    "说清零等待读取已完成任务，比较任务完成时刻与共同截止时间。", "闭卷推演，再对照证据，区分本地取消和远端停止。", "简历追问");
+  add("nexus", "n-turn-order", "状态与可靠性", "p0", "Lua 保证摘要原子提交后，同一会话两轮请求还会乱序吗？", "memory",
+    {"lead":"仍可能交错。这里保护的是摘要提交，整轮请求还包含读取、推理和两次写入。","points":[["脚本保护范围","Lua 核对列表长度和每条原始消息，只有快照一致才追加摘要并裁剪。"],["轮次交错","Controller 分两次写入用户消息和助手回答。两个请求可能先后读到同一份旧历史，写回时也可能交错。"]]},
+    ["区分摘要提交和整轮串行","画出两个请求读到同一旧上下文的时序","给出延迟和重试的验收方法"],
+    ["如果业务强制按发送顺序回答呢？","我会按会话分配轮次序号，对同一会话串行处理或按版本提交，重复请求按请求号去重。验收时故意让第一轮变慢，检查第二轮读到的上下文、最终顺序及重试行为。这部分属于改进方案。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/api/EchoMindController.java#L175-L183","EchoMindController.java · 175-183"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/memory/MemoryManager.java#L65-L76","MemoryManager.java · 65-76"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/resources/memory-compress.lua","memory-compress.lua"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/test/java/com/echomind/memory/MemoryManagerRedisTest.java#L78-L137","MemoryManagerRedisTest.java · 78-137"]],
+    "区分摘要提交和整轮串行，画出两个请求读到同一旧上下文的时序。", "闭卷推演，再对照证据，给出延迟和重试的验收方法。", "简历追问");
+  add("yajian", "y-producer-repeat", "秒杀与事务", "p0", "Kafka 已开启生产者幂等，为什么还要订单号和数据库唯一键？", "kafka",
+    {"lead":"同一次发送的协议重试与发布器再次发起业务发送，防重范围不同。","points":[["等待超时","发布器等待发送结果最多 10 秒，生产者的 delivery.timeout.ms 配置是 120 秒。等待超时不证明 Broker 没收到。"],["业务重投","保留 Outbox 并按原订单号重新发送属于业务再次调用 send，生产者幂等不能替业务合并这两次调用。消费侧先查订单 ID 并验证用户和券，再靠联合唯一键和本地事务兜底。"]]},
+    ["解释 10 秒与 120 秒各自的含义","按原订单号推演发送结果未知","区分正常重放和购买记录冲突"],
+    ["同一用户同一张券，订单号却不同，能直接当成功吗？","当前代码会报购买记录冲突，需要核对预扣。若原订单号也相同且用户和券一致，才按重放返回。异常长期重试可能挡住后续消费，处置前要保留订单、预扣和消息证据。"],
+    [["src/main/java/com/hmdp/messaging/OrderOutboxPublisher.java","雅鉴生活志 · OrderOutboxPublisher.java 第 29-46 行"],["src/main/resources/application.yaml","雅鉴生活志 · application.yaml 第 9-25 行"],["src/main/java/com/hmdp/service/impl/VoucherOrderServiceImpl.java","雅鉴生活志 · VoucherOrderServiceImpl.java 第 60-76 行"],["src/main/java/com/hmdp/config/KafkaOrderConfig.java","雅鉴生活志 · KafkaOrderConfig.java 第 24-30 行"]],
+    "解释 10 秒与 120 秒各自的含义，按原订单号推演发送结果未知。", "闭卷推演，再对照证据，区分正常重放和购买记录冲突。", "简历追问");
+  add("yajian", "y-order-reconcile", "秒杀与事务", "p0", "5,399 笔受理和落库数量一致，足以证明没丢单吗？", "orders",
+    {"lead":"总数相等仍可能有一笔缺失和一笔多余互相抵消，逐笔验证要对订单号。","points":[["已验证的结果","历史记录能支持限速约 90 RPS、受理 P95 为 9 ms、最终订单数和库存核对一致。初始 100,000，减去 5,399 后两边都是 94,601。"],["逐笔验收","要进一步证明逐笔一致，我会按批次保存受理订单号，对数据库订单做双向差集，还要按用户和券查重复、核对未投递记录和消费积压。"]]},
+    ["说明 9 ms 的计时边界","算出两侧剩余库存 94,601","设计受理单与落库单的双向差集"],
+    ["为什么不把突发 1,120.3 写成 TPS？","那一轮只测到了受理速率，180 秒还没排空，应用重启后才核对完 33,312 笔。若要报持续处理能力，要看固定负载下积压是否持续增长，并测受理到提交的逐单延迟。现有汇总表只能支持总量核对。"],
+    [["docs/interview-audit.md","雅鉴生活志 · interview-audit.md 第 18-29 行"],["src/main/java/com/hmdp/service/impl/VoucherOrderServiceImpl.java","雅鉴生活志 · VoucherOrderServiceImpl.java 第 45-56 行"],["src/main/java/com/hmdp/messaging/OrderConsumer.java","雅鉴生活志 · OrderConsumer.java 第 19-31 行"]],
+    "说明 9 ms 的计时边界，算出两侧剩余库存 94,601。", "闭卷推演，再对照证据，设计受理单与落库单的双向差集。", "简历追问");
+  add("nexus", "n-routing-scope", "项目与选型", "p1", "订单、技术、账务三类问题一定会并行启动三个 Agent 吗？", "agents",
+    {"lead":"业务覆盖三类问题，实际参与的角色由本次请求的路由决定。","points":[["场景与输入","我做的是多领域问答。比如用户说登录闪退、昨天又被重复扣款，我会先识别诉求和实体，再由应用选择技术和账务分支，分别带入相关信息，共享执行预算，最后汇总和校验。"],["路由边界","订单咨询通常由通用角色处理。覆盖三个业务方向，不等于每次都创建三个并行任务。"]]},
+    ["举例解释技术和账务怎样拆分","说明通用角色的实际职责","设计单角色与多角色的公平比较"],
+    ["为什么不直接一个模型回答？","拆开后能分别约束不同领域的证据，单个分支出错时还能保留其他结果。代价是调用量和路由误差。要证明值得，应固定模型、题集、工具和预算，对比任务完成率、部分成功率、P95 和 Token。当前并发测试没有证明多角色普遍更好。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/agent/AgentOrchestrator.java#L484-L508","AgentOrchestrator.java · 484-508"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/agent/AgentOrchestrator.java#L182-L221","AgentOrchestrator.java · 182-221"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/api/EchoMindController.java#L143-L182","EchoMindController.java · 143-182"]],
+    "举例解释技术和账务怎样拆分，说明通用角色的实际职责。", "闭卷推演，再对照证据，设计单角色与多角色的公平比较。", "简历追问");
+  add("nexus", "n-recall-merge", "RAG 与 Agent", "p1", "每个子查询取 5 条，合并后真是全局最好的 5 条吗？", "retrieval",
+    {"lead":"每路最多取 5 条，合并后还要看范围过滤、重复片段和可用候选数。","points":[["数量边界","聊天最终最多留 3 条。每个子查询最多取 5 条，先按产品范围过滤，再按片段 ID 去重。合并池可能大于 5，也可能不足 3。"],["重复片段","合并用的是 putIfAbsent，同一个片段保留先加入的对象，并没有在这里对多路得分再求最大值。"]]},
+    ["区分每路上限与合并池大小","解释 putIfAbsent 的顺序影响","设计交换改写顺序的验证"],
+    ["每路都高分，为什么还要重排？","不同改写的归一化分数受各自候选影响。重排能用原查询统一比较。要验证去重策略，可以固定候选只调换子查询顺序，对比回退时的前三和目标排名，不能先假设一定有提升。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/tool/KnowledgeToolManager.java#L72-L92","KnowledgeToolManager.java · 72-92"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/tool/CandidateRanker.java#L37-L65","CandidateRanker.java · 37-65"]],
+    "区分每路上限与合并池大小，解释 putIfAbsent 的顺序影响。", "闭卷推演，再对照证据，设计交换改写顺序的验证。", "简历追问");
+  add("nexus", "n-budget-scope", "RAG 与 Agent", "p1", "Agent 和知识检索都提到 30 秒，整次聊天有硬上限吗？", "retrieval",
+    {"lead":"这两处 30 秒作用于不同阶段，当前不能据此承诺端到端时限。","points":[["两种等待方式","Agent 阶段共享一个截止时间。检索用没有显式传执行器的 supplyAsync 提交子查询，再逐个 get，单次等待上限 30 秒。"],["整条链路","它们并发运行，不能把次数乘以 30 当实际耗时，也不能把 30 秒说成全链路硬上限。改写、重排、回答校验还各自耗时。"]]},
+    ["说明领域任务共享时限","说明逐个 get 的等待边界","提出入口截止时间和超时治理方案"],
+    ["如果产品要求总耗时有上限呢？","入口建立统一截止时间，各阶段只领取剩余预算，给返回和必要校验留时间。给依赖配置调用超时、隔离执行资源，跟踪调用方已放弃但工作仍在继续的数量。以上是改进建议。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/tool/KnowledgeToolManager.java#L65-L103","KnowledgeToolManager.java · 65-103"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/agent/AgentOrchestrator.java#L226-L274","AgentOrchestrator.java · 226-274"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/api/EchoMindController.java#L143-L196","EchoMindController.java · 143-196"]],
+    "说明领域任务共享时限，说明逐个 get 的等待边界。", "闭卷推演，再对照证据，提出入口截止时间和超时治理方案。", "简历追问");
+  add("nexus", "n-trace-evidence", "评测与证据", "p1", "Trace 的 knowledgeUsed 为真，能证明答复用对证据吗？", "telemetry",
+    {"lead":"我会分别检查是否调用、是否拿到内容、回答是否有证据支持。","points":[["同名字段","Trace 根据工具名列表判断是否出现知识搜索，聊天响应看的是工具成功且有非空数据。"],["空结果与校验","正常空召回时，前者可以为真，后者为假。即使两者都为真，也只能说明查过且有数据。我还要核对最终上下文、具体主张、证据适用范围和校验结果。"]]},
+    ["指出 Trace 和响应的判定条件","举出同一请求两个标志不同的情况","说明二次校验怎样改变用户看到的结果"],
+    ["技术分支保住了，用户一定看到原文吗？","编排结果还要经过 AnswerVerifier。首轮未通过会尝试修订并复核，仍不满足条件时可能返回保守答复。要分别检查编排输出与最终用户可见内容。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/agent/AgentOrchestrator.java#L686-L734","AgentOrchestrator.java · 686-734"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/api/EchoMindController.java#L156-L199","EchoMindController.java · 156-199"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/agent/AnswerVerifier.java#L123-L147","AnswerVerifier.java · 123-147"]],
+    "指出 Trace 和响应的判定条件，举出同一请求两个标志不同的情况。", "闭卷推演，再对照证据，说明二次校验怎样改变用户看到的结果。", "简历追问");
+  add("nexus", "n-window-cost", "评测与证据", "p1", "重排输入 Token 减少 20.5%，费用和延迟也各降了 20.5% 吗？", "evaluation",
+    {"lead":"这次能明确量化的是重排输入量，计费和时延要分别测。","points":[["统计范围","这次只统计 DeepSeek 重排输入，从 17,117 到 13,603 Token。"],["时延与可见性","单轮排序 P95 反而从 591 到 616 ms，标注原文完整可见从 20 题降到 18 题。这个结果支持节省重排输入，不能直接推算整次聊天延迟或账单。固定 512 与动态 256 对比时，只有第 8 题的首位命中发生变化。"]]},
+    ["以固定 512 为降幅分母","对照 591 与 616 毫秒","解释为何仍要看固定 180 和证据可见性"],
+    ["为什么不用更便宜的固定 180？","固定 180 也是 19 题排第一，只用 10,690 个输入 Token，但完整看到标注证据的只有 12 题。我会结合多条件题和实际成本选择。要评估费用还得算改写、生成、校验、输出和重试。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/rag-windows.md","rag-windows.md"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/evaluation/results/2026-12-18-rag-windows-deepseek.json","2026-12-18-rag-windows-deepseek.json"]],
+    "以固定 512 为降幅分母，对照 591 与 616 毫秒。", "闭卷推演，再对照证据，解释为何仍要看固定 180 和证据可见性。", "简历追问");
+  add("yajian", "y-backlog-source", "秒杀与事务", "p1", "如何判断积压卡在 Outbox 发布还是 Kafka 消费？", "kafka",
+    {"lead":"在同一个时间窗里沿发布、消费和落库逐段排查。","points":[["观测信号","我先对齐同一时间窗的待发条数、最老待发事件年龄、发送耗时、各分区 lag 和数据库提交速率。"],["定位瓶颈","Outbox 持续增长而 lag 低，先看发布器和 Broker 确认。Outbox 在排空而某个分区 lag 增长，就查该分区重复失败的订单、锁等待和慢 SQL。"]]},
+    ["对照待发年龄和分区 lag","识别持续失败的消费记录","解释 fixedDelay 与吞吐的区别"],
+    ["每次 100 条、间隔 200 ms，就是每秒 500 条吗？","这是 fixedDelay，上轮结束后才等 200 ms。发送逐条等待确认，某次抛异常还会提前结束本轮。100 是循环上限，不能据此算出稳定吞吐。这些是排查时需要的信号，现有项目还需补齐监控。"],
+    [["src/main/java/com/hmdp/messaging/OrderOutboxPublisher.java","雅鉴生活志 · OrderOutboxPublisher.java 第 29-46 行"],["src/main/java/com/hmdp/messaging/OrderConsumer.java","雅鉴生活志 · OrderConsumer.java 第 19-31 行"],["src/main/java/com/hmdp/config/KafkaOrderConfig.java","雅鉴生活志 · KafkaOrderConfig.java 第 24-30 行"]],
+    "对照待发年龄和分区 lag，识别持续失败的消费记录。", "闭卷推演，再对照证据，解释 fixedDelay 与吞吐的区别。", "简历追问");
+  add("yajian", "y-rebuild-order", "登录与缓存", "p1", "更新提交后删了缓存，旧的重建任务还能回填吗？", "shops",
+    {"lead":"我会按谁先拿到同一把商铺锁，分别画出两种顺序。","points":[["重建先拿锁","若重建先拿锁，读库和回填都在锁内，更新者要等它结束再提交并删缓存。"],["更新先拿锁","若更新先拿锁，重建拿锁后再检查缓存并按需查库，能看到提交后的状态。前提是同一把锁有效，更新和重建都遵循这条路径。普通读仍可能返回旧值。"]]},
+    ["说明读库和回填的临界区","推演两种拿锁顺序","区分逻辑过期与物理 TTL"],
+    ["删缓存失败后多久一定会好？","正常对象写的是逻辑过期时间，写 Redis 时没设置物理过期。空值才有单独 TTL。如果重建持续失败，不能承诺固定时间后自动恢复。可补可靠失效重试、最大陈旧时间和告警。"],
+    [["src/main/java/com/hmdp/service/impl/ShopServiceImpl.java","雅鉴生活志 · ShopServiceImpl.java 第 32-44 行"],["src/main/java/com/hmdp/utils/CacheClient.java","雅鉴生活志 · CacheClient.java 第 31-40 行"],["src/main/java/com/hmdp/utils/CacheClient.java","雅鉴生活志 · CacheClient.java 第 61-105 行"]],
+    "说明读库和回填的临界区，推演两种拿锁顺序。", "闭卷推演，再对照证据，区分逻辑过期与物理 TTL。", "简历追问");
+  add("yajian", "y-res-payload", "AI 工具与预约", "p1", "同一个 requestId 换了预约时间，系统应该怎样处理？", "reservation",
+    {"lead":"现有预约接口按用户和请求号识别重复操作，同一请求号不承担修改预约的职责。","points":[["当前行为","现有逻辑先做基本校验，同一用户和请求号命中就返回原预约，不按新时间改写。并发时依靠联合唯一约束，捕获重复键后重查。"],["冲突策略","若业务要求同键异参报冲突，我会保存规范化请求摘要，原样重试返回原结果，不同参数明确报冲突。"]]},
+    ["说明先查和并发唯一键兜底","区分重试与修改预约","列出同参、异参、跨用户验证"],
+    ["验收用什么例子？","同用户同键同参并发只产生一条，同用户同键异参验证约定的冲突行为，不同用户复用请求号相互隔离。修改预约应走单独的业务接口，不依赖重放。"],
+    [["src/main/java/com/hmdp/assistant/ReservationService.java","雅鉴生活志 · ReservationService.java 第 15-36 行"],["src/main/resources/db/migration/yajian-reservation.sql","雅鉴生活志 · yajian-reservation.sql"]],
+    "说明先查和并发唯一键兜底，区分重试与修改预约。", "闭卷推演，再对照证据，列出同参、异参、跨用户验证。", "简历追问");
+  add("common", "c-future-jmm", "并发与线程池", "p1", "JMM 和 JVM 内存结构怎么区分？用 Agent 代码举例。", null,
+    {"lead":"我用运行时区域解释数据放在哪里，用 JMM 解释并发时能看到哪些写入。","points":[["两个概念","堆、栈和元空间描述运行时数据区域。JMM 描述线程间的可见性、原子性和有序性。"],["先行发生","任务提交前的操作先行发生于任务执行，异步计算中的操作先行发生于通过 Future.get 取得结果之后的操作。"]]},
+    ["区分运行时内存与内存模型","解释任务提交和 Future.get 的可见性","说明共享可变对象的风险"],
+    ["所以提交后随便改共享 Map 也安全吗？","不能这样推。提交后的并发修改仍需单独协调。我倾向于传不可变快照，让任务返回独立结果，最后统一合并。volatile 引用也不能把整个 Map 的复合操作变成原子操作。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/agent/AgentOrchestrator.java#L226-L274","AgentOrchestrator.java · 226-274"]],
+    "区分运行时内存与内存模型，解释任务提交和 Future.get 的可见性。", "闭卷推演，再对照证据，说明共享可变对象的风险。", "简历追问", {"nexus":"agents"});
+  add("yajian", "y-tx-unlock", "秒杀与事务", "p1", "为什么消费者要调用另一个 Spring Bean，回来后再释放 Redisson 锁？", "orders",
+    {"lead":"我希望数据库事务在用户锁保护下完成，成功返回监听器后才进入消费确认。","points":[["代理调用","监听器按用户拿锁，调用单独的订单服务 Bean，让事务代理包住条件扣库存和保存订单。"],["提交与解锁","正常情况下事务提交后代理调用才返回，监听器随后在 finally 解锁。监听器正常返回后才进入按记录确认的流程。提交后宕机仍可能重放。"]]},
+    ["画出加锁、代理调用、提交、解锁、确认顺序","说明同类调用可能绕过事务","设计回滚与重放两项验收"],
+    ["改成同类内部调用会怎样？","默认代理模式下，同类直接调用可能绕开被调用方法上的事务增强。即使另有外层事务，也要检查锁释放时外层是否已提交。我会做保存失败后库存回滚、提交后重放不重扣两组验证。"],
+    [["src/main/java/com/hmdp/messaging/OrderConsumer.java","雅鉴生活志 · OrderConsumer.java 第 19-31 行"],["src/main/java/com/hmdp/service/impl/VoucherOrderServiceImpl.java","雅鉴生活志 · VoucherOrderServiceImpl.java 第 60-76 行"],["src/main/resources/application.yaml","雅鉴生活志 · application.yaml 第 18-25 行"]],
+    "画出加锁、代理调用、提交、解锁、确认顺序，说明同类调用可能绕过事务。", "闭卷推演，再对照证据，设计回滚与重放两项验收。", "简历追问");
+  add("yajian", "y-stock-constraints", "秒杀与事务", "p2", "MyBatis-Plus 扣库存为什么还要 stock > 0？唯一键能替代吗？", "orders",
+    {"lead":"库存、购买资格和消息重放对应三种不同约束。","points":[["并发扣减","条件更新让数据库在写入时判断库存，多个不同用户抢最后一份也只有符合条件的更新能扣减。代码检查 update() 的结果，未更新成功会抛异常。"],["唯一约束","用户和券联合唯一键防同一个用户重复买，订单主键识别同笔重放。三者保护的对象不同。保存失败抛异常，数据库库存和订单由同一个事务回滚。"]]},
+    ["解释条件更新和受影响行数","分别说明订单主键与联合唯一键","区分数据库回滚与 Redis 预扣"],
+    ["更新没成功就能断定售罄吗？","要查券记录是否存在、预扣与数据库库存是否一致、订单是否已经处理。当前服务会抛错让上层处理，不能在这里直接给 Redis 加库存。"],
+    [["src/main/java/com/hmdp/service/impl/VoucherOrderServiceImpl.java","雅鉴生活志 · VoucherOrderServiceImpl.java 第 60-76 行"],["src/main/resources/db/migration/V20260908__voucher_order_unique.sql","雅鉴生活志 · V20260908__voucher_order_unique.sql"]],
+    "解释条件更新和受影响行数，分别说明订单主键与联合唯一键。", "闭卷推演，再对照证据，区分数据库回滚与 Redis 预扣。", "简历追问");
+  add("nexus", "n-runtime-models", "项目与选型", "p2", "标准容器启动后一定在用 BGE、Cross-Encoder 和 Marker 吗？", "model",
+    {"lead":"要分开核对依赖、实际配置和一次真实调用。","points":[["框架职责","Spring AI 负责接模型，LangChain4j 负责文本切分，Marker 用于本地 PDF 和 DOCX 解析。"],["运行配置","标准镜像可用哈希向量，RAG 镜像按配置挂载本地模型。启动成功并不能证明每个组件实际工作。我会核对 /knowledge/stats 的实际配置和一次检索轨迹。"]]},
+    ["区分 Spring AI 与 LangChain4j 的职责","说明标准和 RAG 镜像差异","列出推理和解析的独立验收"],
+    ["你验证过什么？","发布报告验证了两类镜像的健康和知识统计接口，也单独跑过本地嵌入与交叉编码器推理。Marker 文档处理要单独检查本地依赖和样例，不能拿容器健康检查代替文档解析验收。"],
+    [["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/release-verification.md","release-verification.md"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/README.md","README.md"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/knowledge/KnowledgeBaseService.java#L42-L55","KnowledgeBaseService.java · 42-55"],["https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/src/main/java/com/echomind/knowledge/MarkerDocumentParser.java#L56-L72","MarkerDocumentParser.java · 56-72"]],
+    "区分 Spring AI 与 LangChain4j 的职责，说明标准和 RAG 镜像差异。", "闭卷推演，再对照证据，列出推理和解析的独立验收。", "简历追问");
+
   const firstOrder = {
     nexus:['n-intro','n-request','n-stack','n-workflow','n-intent','n-hybrid','n-rag-topk','n-memory-types','n-agent-time','n-evidence','n-rag-eval','n-badcase'],
     yajian:['y-intro','y-login','y-auth','y-cache-consistency','y-tool-boundary','y-res-id','y-seckill','y-lua','y-db-stock','y-tx-proxy','y-order-replay','y-badcase']
@@ -3382,6 +3504,26 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     ['https://fullstackdeeplearning.com/llm-bootcamp/spring-2023/','FSDL：项目演练与评测']
   ];
   const prerequisites={
+    "n-reject-latency": ["n-observe"],
+    "n-rerank-baseline": ["n-rag-eval"],
+    "n-intent-ablation": ["n-intent"],
+    "n-load-rejection": ["n-ci-verification"],
+    "n-deadline-sibling": ["n-agent-time"],
+    "n-turn-order": ["n-memory-race"],
+    "y-producer-repeat": ["y-kafka-timeout"],
+    "y-order-reconcile": ["c-engineering-toolchain","y-seckill"],
+    "n-routing-scope": ["n-intro"],
+    "n-recall-merge": ["n-rag-topk"],
+    "n-budget-scope": ["n-tool-resilience"],
+    "n-trace-evidence": ["n-evidence"],
+    "n-window-cost": ["n-rag-eval"],
+    "y-backlog-source": ["y-consumer-fail"],
+    "y-rebuild-order": ["y-cache-consistency"],
+    "y-res-payload": ["y-res-id"],
+    "c-future-jmm": ["c-volatile","c-jvm-memory","c-future"],
+    "y-tx-unlock": ["y-tx-proxy","c-transaction"],
+    "y-stock-constraints": ["y-db-stock"],
+    "n-runtime-models": ["n-stack"],
     'n-ci-verification': ["c-testing","n-observe"],
     'n-benchmark-tradeoffs': ["n-rag-eval","n-metric"],
     'c-ai-collab-debug': ["n-badcase","c-testing"],
@@ -3426,38 +3568,58 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     'c-os-process':[], 'c-os-memory':[], 'c-os-io':['c-os-process']
   };
   const briefs={
+    "n-reject-latency": "我会先区分工具事件、编排阶段和聊天响应的计时范围。 以故障批次的 76f961f1 为例，拒绝条目的耗时是 0 ms，编排阶段约 3 ms，Controller 记录 5,218 ms（5.218 秒）。",
+    "n-rerank-baseline": "同一批 20 道题，融合排序、固定 512 和动态 256 的首位命中分别是 16、18 和 19 题。 我从逐题记录核对四组候选 ID 和顺序，每题相同。按重排前的 recall_rank 统计，第 7、8、16、19 题的目标段原本分别排第 3、2、2、4 位。",
+    "n-intent-ablation": "我用同一批模型输出回放，发现两道闪退题从泛技术标签纠正到具体类别。 19 类各 10 道合成单标签题。固定同一批模型输出回放，原始标签 182/190，完整方案 184/190。",
+    "n-load-rejection": "我把 Java 回归和编排负载分开跑，靠闸门控制任务什么时候完成。 147 项是 Maven 的 Java 测试，含 10 项真实 Redis 集成。172 次是单独执行的进程内编排回归，替换模型网关。",
+    "n-deadline-sibling": "共享截止时间限制的是完成时刻，收集顺序只能决定还要等多久。 每个任务共用同一个基于 nanoTime 的截止时间。即使轮到第二个任务时剩余等待是零，已完成的 Future 仍能立即取到结果。",
+    "n-turn-order": "仍可能交错。这里保护的是摘要提交，整轮请求还包含读取、推理和两次写入。 Lua 核对列表长度和每条原始消息，只有快照一致才追加摘要并裁剪。",
+    "y-producer-repeat": "同一次发送的协议重试与发布器再次发起业务发送，防重范围不同。 发布器等待发送结果最多 10 秒，生产者的 delivery.timeout.ms 配置是 120 秒。等待超时不证明 Broker 没收到。",
+    "y-order-reconcile": "总数相等仍可能有一笔缺失和一笔多余互相抵消，逐笔验证要对订单号。 历史记录能支持限速约 90 RPS、受理 P95 为 9 ms、最终订单数和库存核对一致。初始 100,000，减去 5,399 后两边都是 94,601。",
+    "n-routing-scope": "业务覆盖三类问题，实际参与的角色由本次请求的路由决定。 我做的是多领域问答。比如用户说登录闪退、昨天又被重复扣款，我会先识别诉求和实体，再由应用选择技术和账务分支，分别带入相关信息，共享执行预算，最后汇总和校验。",
+    "n-recall-merge": "每路最多取 5 条，合并后还要看范围过滤、重复片段和可用候选数。 聊天最终最多留 3 条。每个子查询最多取 5 条，先按产品范围过滤，再按片段 ID 去重。合并池可能大于 5，也可能不足 3。",
+    "n-budget-scope": "这两处 30 秒作用于不同阶段，当前不能据此承诺端到端时限。 Agent 阶段共享一个截止时间。检索用没有显式传执行器的 supplyAsync 提交子查询，再逐个 get，单次等待上限 30 秒。",
+    "n-trace-evidence": "我会分别检查是否调用、是否拿到内容、回答是否有证据支持。 Trace 根据工具名列表判断是否出现知识搜索，聊天响应看的是工具成功且有非空数据。",
+    "n-window-cost": "这次能明确量化的是重排输入量，计费和时延要分别测。 这次只统计 DeepSeek 重排输入，从 17,117 到 13,603 Token。",
+    "y-backlog-source": "在同一个时间窗里沿发布、消费和落库逐段排查。 我先对齐同一时间窗的待发条数、最老待发事件年龄、发送耗时、各分区 lag 和数据库提交速率。",
+    "y-rebuild-order": "我会按谁先拿到同一把商铺锁，分别画出两种顺序。 若重建先拿锁，读库和回填都在锁内，更新者要等它结束再提交并删缓存。",
+    "y-res-payload": "现有预约接口按用户和请求号识别重复操作，同一请求号不承担修改预约的职责。 现有逻辑先做基本校验，同一用户和请求号命中就返回原预约，不按新时间改写。并发时依靠联合唯一约束，捕获重复键后重查。",
+    "c-future-jmm": "我用运行时区域解释数据放在哪里，用 JMM 解释并发时能看到哪些写入。 堆、栈和元空间描述运行时数据区域。JMM 描述线程间的可见性、原子性和有序性。",
+    "y-tx-unlock": "我希望数据库事务在用户锁保护下完成，成功返回监听器后才进入消费确认。 监听器按用户拿锁，调用单独的订单服务 Bean，让事务代理包住条件扣库存和保存订单。",
+    "y-stock-constraints": "库存、购买资格和消息重放对应三种不同约束。 条件更新让数据库在写入时判断库存，多个不同用户抢最后一份也只有符合条件的更新能扣减。代码检查 update() 的结果，未更新成功会抛异常。",
+    "n-runtime-models": "要分开核对依赖、实际配置和一次真实调用。 Spring AI 负责接模型，LangChain4j 负责文本切分，Marker 用于本地 PDF 和 DOCX 解析。",
     'n-ci-verification': "147 项 Java 用例含 10 项真实 Redis 集成，全部通过。CI 用 JDK 21 和 Redis 7.4.2。本地另跑 172 次受控请求，验证 15 项编排行为。",
-    'n-benchmark-tradeoffs': "切片 500/80/3 达 12/12，扩大反增约 10% Token；BM25+E5 只比纯 BM25 高约 1%；GPU 重排快但小流量不划算；单角色更轻未证明多角色优胜。各批次分母不同不混谈。",
+    'n-benchmark-tradeoffs':"选择方案先固定样本和比较入口。当前能复核窗口成本、候选排名和部分成功机制。旧硬件、E5 和角色实验仅作历史记录。",
     'c-ai-collab-debug': "给 AI 完整现象、调用链、脱敏日志和已排除项，先分事实、假设与最小验证再改代码；四类主张各自独立核验，断言预期来自需求，不把流畅解释或 HTTP 200 当成功。",
     'c-eval-iteration': "先拆意图、检索、回答和工程指标；200 条看分层覆盖且开发集与未见集分离；Bad case 闭环加离线对比后小流量灰度回滚；写操作和鉴权始终留在业务后端。",
     'c-validation-advice': "NexusOps 用 @Valid 和 Bean Validation；雅鉴预约手工校验，主服务 Advice 宽泛兜底，助手单独映射下游状态。演进时用 DTO 约束和精确异常处理，Service 继续维护业务校验。",
     'n-tool-resilience': "召回结果为本地 LRU，512 条、TTL 300 秒。子查询逐个最多等 30 秒，连续 5 次失败开路、60 秒后半开且可并发探测。主模型目前靠回退，独立熔断属于演进。",
     'c-engineering-toolchain': "Maven 用 dependency:tree 和 effective-pom 定位版本冲突。Compose 复现依赖，Git 追溯，Linux 查端口、线程和响应。雅鉴本机 90 RPS 限 60 秒，5,399 笔受理且最终落库，受理 P95 是 9 ms。",
-    'n-intro':"我做的是 NexusOps，一个 Java AI 客服。重排超时时，我保留混合分候选，并用 Trace 区分重排降级和正常空结果。（面试时按本人实际主导改动替换，不编造线上数据）",
+    'n-intro':"我用 Java 串起意图识别、混合检索、分域处理和回答校验。以闪退和重复扣款为例，我会重点解释怎样拆分证据、保留部分成功，以及如何复现超时。",
     'n-request':'请求依次读取记忆、识别意图与补全实体、条件检索、领域执行、答案校验，再写回会话并触发画像更新。领域阶段的预算只覆盖其中一段。',
     'n-stack':'Spring Boot 组织 HTTP 服务，Spring AI 接模型，LangChain4j 用于文档切分。Redis 存近期消息与摘要，主要召回走本地 BM25 和向量余弦。',
     'n-workflow':'当前大阶段和调用顺序由应用代码控制，领域 Agent 按路由执行。自主 Agent 循环还需要规划、工具选择、终止与预算等执行机制。',
-    'n-intent':'应用汇总模型、相似度和规则的判断，由 vote 分支确定意图；实体提取另行处理。模型解析失败有单独降级逻辑，分数不能直接当成校准概率。',
+    'n-intent':"190 条合成单标签样本中，原始模型对 182 条，去掉字符相似度后对 183 条，完整方案对 184 条。差异受到融合权重和规则阈值共同影响。",
     'n-hybrid':'本地 BM25 与向量余弦归一化后按分加权。语义模型决定向量表示，RRF 则是按名次融合的另一种选择。',
     'n-rag-topk':'聊天入口最终取 3 条，每个子查询最多召回 5 条，合并去重后再重排。更多候选为精排保留空间，也增加处理开销。',
     'n-memory-types':'近期消息保留细节，摘要压缩历史，画像和情节记忆承担长期归纳与回忆。当前回答 Prompt 只用近期消息和本会话摘要。',
     'n-agent-time':'领域任务共享阶段截止时间，排队也消耗预算；按时完成的分支可以保留。超时取消是请求，不能据此断定远端调用已停止。',
     'n-evidence':'先查正确资料是否进入候选、是否进入最终上下文，再查生成与校验。能找到引用，还需核对规则适用对象和用户诉求。',
-    'n-rag-eval':'固定知识、问题、证据标注和配置，分别检查候选覆盖、最终排序与回答质量。指标要说明分母，分类准确率不能替代 RAG 质量。',
-    'n-badcase':"我用闪退加多扣款的复合问题定位分支日期串用。按子句过滤日期槽位后，回归断言覆盖技术侧无日期、账务侧保留日期。（面试时按本人实际主导改动替换，不编造线上数据）",
+    'n-rag-eval':"同候选下融合排序 16/20，固定 512 为 18/20，动态 256 为 19/20，含 4 次回退。成本、证据可见和回答质量分别验证。",
+    'n-badcase':"我用闪退加多扣款的复合问题定位分支日期串用。按子句过滤日期槽位后，回归断言覆盖技术侧无日期、账务侧保留日期。",
     'n-rag-entry':'NexusOps 由应用在领域编排前决定是否检索。雅鉴的受限工具由模型提出调用意图，再由应用执行。',
     'n-rag-fallback':'改写失败回原问题，重排不可用保留本地排序与错误信息，召回异常或超时则标记失败和降级。三个阶段要分别验证。',
     'n-memory-race':'先读消息快照，再在 Redis 外生成摘要；Lua 校验快照仍一致后才应用摘要和截断。期间消息变化时，本次压缩不应用。',
-    'n-metric':'97.89% 对应历史 95 条合成意图题中 93 条预测正确。需要同时交代日期、样本来源和限制，不能推广成当前端到端准确率。',
+    'n-metric':"投递版是合成单标签分类 184/190，历史组 93/95。两批题不能直接比较，也不能推断端到端回答质量。",
     'n-chunk':'当前递归切分使用 500 字符和 80 字符重叠，并有异常回退。参数影响证据完整性、重复和上下文成本，是否合适需要评测。',
     'n-entity':'当前实体优先，历史只从近期 USER 消息补空字段。多订单或指代不清时仍有歧义，需要澄清或更细状态管理。',
     'n-thread-pool':'有界线程池限制领域任务的运行与排队，满载时明确拒绝。让请求线程执行耗时模型调用，会改变请求延迟与隔离效果。',
     'n-cache':'缓存的是单路召回结果，以索引代次、query 和 topK 为键。单进程切代次后旧键不再命中，跨实例更新仍要协调。',
-    'n-observe':'用请求标识对齐端到端和阶段耗时，再看队列、拒绝、模型与依赖等待。先区分执行慢和等待久，再决定修复。',
-    'n-dataset':'历史 95 题是按 19 类意图边界 AI 辅助编写的合成候选，每类 5 题用于初步覆盖。样本量未经统计推导，也没有独立人工盲审。',
+    'n-observe':"先按请求 ID 对齐工具结果、编排与聊天耗时，再看队列长度和拒绝计数。单次排队耗时需要另记提交和开工时间。",
+    'n-dataset':"主答 19 类各 10 题，共 190 条。95 条是每类 5 题的早期对照，边界题、历史承接题也分别计算。",
     'n-security':'会话 key 分组不能证明身份可信或访问已获授权。真实用户服务需要认证、资源归属校验和权限过滤，并验证跨用户访问。',
     'n-scale':'多实例需要盘点本地文件、进程缓存、记忆与轨迹。Redis 共享不等于所有本地状态都共享，扩展设计要明确一致性与并发写。',
-    'y-intro':"我做的是雅鉴生活志，独立助手生成草稿，业务服务在用户确认后用可信身份和幂等键创建预约。（面试时按本人实际主导改动替换，不编造线上数据）",
+    'y-intro':"雅鉴的秒杀链路用 Redis 预扣、Kafka 异步落库，预约链路由助手生成草稿、用户确认、主服务幂等写入。",
     'y-login':"雅鉴签发随机 Token 并存 Redis 有状态会话，拦截器查会话恢复身份并滑动续期，删除会话键可主动失效。",
     'y-auth':'先从 token 恢复用户身份，再对受保护接口检查登录，请求结束清理 ThreadLocal。跨线程业务需要显式传递可信身份。',
     'y-cache-consistency':'当前持与重建相同的锁，先提交数据库更新再删缓存。它仍存在提交后删除失败的窗口，需要另外设计可靠失效或恢复。',
@@ -3468,7 +3630,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     'y-db-stock':'Redis 负责受理预检查，MySQL 在最终写入时仍用 stock > 0 条件保护库存。扣库与建单同事务，失败也不会自动恢复 Redis。',
     'y-tx-proxy':'消费者通过注入的 Service 跨 Bean 调用，经过事务代理。this 自调用通常绕过代理，数据库事务也不自动包含先前 Redis 预扣。',
     'y-order-replay':'用稳定 orderId 找原订单并核验字段，避免重放再次扣库；业务约束和数据库约束继续兜底。消费进度确认与数据库提交有时间差。',
-    'y-badcase':"我用两次并发提交复现先查都为空的窗口，依靠 (user_id, request_id) 保证只写一行，冲突后重查同一预约。（面试时按本人实际主导改动替换，不编造线上数据）",
+    'y-badcase':"我用两次并发提交复现先查都为空的窗口，依靠 (user_id, request_id) 保证只写一行，冲突后重查同一预约。",
     'y-stack':'MySQL 保存业务记录，Redis 承担登录态、缓存与预扣协调，Kafka 交接后台订单。AI 助手经受限工具访问业务服务。',
     'y-shop-cache':'未命中需要受控回源；命中但逻辑过期可先返回旧值，再尝试后台重建。更新与重建共用关联锁协调旧值回填。',
     'y-kafka-timeout':'发送等待超时只说明确认未及时到达，消息仍可能已经投递。当前异常保留 outbox，允许重试，消费端用业务幂等处理重复。',
@@ -3581,7 +3743,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('outline','项目主线与技术选型','先看全貌',
     '分别画清两个项目的一条主请求，说明组件职责，再补一项自己的真实参与。',
     '第一遍先讲清场景、输入输出和服务边界；暂不展开每个框架的内部实现。',
-    'n-intro n-request n-stack y-intro y-stack',[
+    'n-intro n-request n-stack y-intro y-stack n-routing-scope',[
       ask('NexusOps 从收到消息到返回答复，哪些环节同步执行，哪些另行触发？','按当前题库中的调用主线讲：读取记忆、识别与补实体、按需检索、领域执行、汇总校验、写回消息，之后触发画像更新。领域阶段的预算不能代表整次请求的耗时上限。','n-request n-agent-time n-memory-types'),
       ask('为什么两个项目都用 Redis，但不能把它们的存储和事务结论混在一起？','分别说明状态归属：NexusOps 的近期消息与摘要在 Redis，主要知识和长期数据有本地 JSON；雅鉴的用户、预约和订单在 MySQL，Redis 还承担登录态、缓存与预扣协调。再追到具体读写路径。','n-stack y-stack y-seckill')
     ]);
@@ -3595,7 +3757,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('concurrency','并发、线程池与超时','先补基础',
     '推演共享状态交错、线程池饱和、超时等待与取消，并联系领域任务执行。',
     '会画任务进入线程、队列与拒绝分支的过程，再按需要深入锁实现。',
-    'c-volatile c-lock c-thread-pool c-future n-thread-pool n-agent-time y-threadlocal',[
+    'c-volatile c-lock c-thread-pool c-future n-thread-pool n-agent-time y-threadlocal n-load-rejection n-deadline-sibling n-budget-scope c-future-jmm',[
       ask('NexusOps 同时执行多个领域任务，队列等待会消耗预算吗？超时能保证远端模型停止吗？','共享阶段截止时间会约束剩余等待，排队同样消耗预算。停止等待、发出取消与远端执行停止是不同事件，需要核对底层客户端的超时、中断与资源释放。','c-thread-pool c-future n-thread-pool n-agent-time'),
       ask('雅鉴请求中的 UserHolder 为什么不能直接给 Kafka 消费者使用？','它保存在线程关联的 ThreadLocal 中；消费任务不复用原 HTTP 请求上下文。应在消息中携带必要的业务标识并按服务规则处理，请求结束还要清理线程关联值。','c-os-process y-auth y-threadlocal'),
       ask('volatile 能否避免会话整段 JSON 更新时丢消息？','不能仅靠 volatile。读取旧值、修改、写回是复合过程，多个实例也不会共享进程锁；应按会话建立并发更新协议，例如带版本的条件更新或其他受控协调，再验证冲突行为。','c-volatile y-assistant-memory n-memory-race','原理与设计追问')
@@ -3603,7 +3765,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('spring','Spring、代理与事务','先补基础',
     '串起 Bean 注入、代理入口、异常传播和事务提交，找到项目对应调用。',
     '先讲清事务为什么在当前调用处生效，以及它包含哪些资源。',
-    'c-ioc c-aop c-boot c-transaction y-tx-proxy c-validation-advice',[
+    'c-ioc c-aop c-boot c-transaction y-tx-proxy c-validation-advice y-tx-unlock',[
       ask('雅鉴的事务方法为什么能生效？如果改成 this 调用会怎样？','当前消费者通过注入的 Service 跨 Bean 调用，经过事务代理；this 自调用通常绕过该代理增强。还要确认事务管理器、方法可代理性与回滚规则。','c-ioc c-aop c-transaction y-tx-proxy'),
       ask('数据库提交成功，删 Redis 缓存失败，@Transactional 会把两边一起恢复吗？','数据库本地事务不自动包含 Redis 删除。要按提交和删除的时间线说明失败窗口，再设计失效重试或其他恢复措施；这些措施不能冒充已经实现。','c-transaction y-cache-consistency y-db-stock'),
       ask('Bean 生命周期怎么讲，和项目中的初始化、单例有什么关系？','可按实例化、依赖注入、初始化回调、使用和销毁理解；后置处理器可参与处理和包装代理。单例只描述容器中的实例范围，不保证共享可变字段安全。具体扩展点、顺序与循环依赖限制应按项目 Spring 版本和配置核对。','c-ioc c-aop c-boot','基础延伸')
@@ -3611,7 +3773,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('mysql','MySQL、SQL 与并发写入','串业务链路',
     '用预约和订单说明索引、唯一约束、隔离、锁与条件更新的分工。',
     '先能解释实际 SQL 和并发冲突；不能用先查询替代数据库最终约束。',
-    'c-mybatis c-index c-explain c-mvcc c-locks y-sql-index y-res-id y-res-validation y-db-stock',[
+    'c-mybatis c-index c-explain c-mvcc c-locks y-sql-index y-res-id y-res-validation y-db-stock y-res-payload y-stock-constraints',[
       ask('两个预约请求都查不到旧记录，如何最终只写一条？','前置查询是快速返回已有结果的路径，并发窗口由 (user_id, request_id) 唯一约束兜底；插入冲突后重查原记录。同一键换日期重发，当前语义仍是返回原预约。','c-index y-res-id y-res-validation'),
       ask('Redis 已经预扣库存，MySQL 为什么还要 stock > 0 条件更新？','Redis 负责受理前置协调；最终写入仍需数据库约束。条件更新根据受影响行数判断是否成功，并与建单放在同一数据库事务中；数据库回滚不会自动恢复 Redis。','c-mvcc c-locks y-db-stock y-tx-proxy'),
       ask('预约列表变慢，加一个索引就能解决吗？','先拿到 SQL、参数、数据量和访问模式，结合执行计划判断筛选、排序、回表与扫描，也要排除锁等待。按用户查询、排序与唯一查重是不同需求，优化后对比结果和成本。','c-explain y-sql-index c-sql-practice')
@@ -3619,7 +3781,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('redis','Redis、缓存与分布式锁','串业务链路',
     '按状态和时间线讲清缓存读写、锁、Lua、持久性和恢复边界。',
     '先掌握当前用法与失败窗口；高可用和集群只按目标岗位继续展开。',
-    'c-redis-type c-cache-failures c-cache-consistency c-redis-lock c-persistence y-shop-cache y-cache-consistency y-lua y-idgen y-redis-loss',[
+    'c-redis-type c-cache-failures c-cache-consistency c-redis-lock c-persistence y-shop-cache y-cache-consistency y-lua y-idgen y-redis-loss y-rebuild-order',[
       ask('商铺逻辑过期时用户读到什么？完全没有缓存时还能直接返回旧值吗？','已有逻辑过期值时可先返回旧值，再尝试受控后台重建；完全未命中时没有旧值可用，需要受控回源等缺失分支。更新与重建的协调以及删除失败窗口要另外说明。','c-cache-failures y-shop-cache y-cache-consistency'),
       ask('Lua 原子执行、Redisson 锁和 MySQL 事务分别保证什么？','Lua 避免脚本执行中被其他命令插入，但运行时出错不自动回滚先前写入；锁协调持有者；MySQL 事务约束数据库操作。三者不能合并描述成一个跨资源事务。','c-redis-lock y-lua y-db-stock y-tx-proxy'),
       ask('过期删除和内存淘汰有何区别？热点 key 同时过期怎么处理？','过期由 TTL 等规则控制失效和清理，内存淘汰由内存限制与策略决定移除哪些键。热点失效可能集中回源，可比较逻辑过期、互斥重建、预热、过期时间分散等方案，并说明旧值和下游保护的代价。当前项目已有逻辑过期和重建协调，其他措施按设计讨论。','c-cache-failures c-persistence y-shop-cache','基础与设计追问')
@@ -3627,7 +3789,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('kafka','Kafka、异步订单与幂等','串业务链路',
     '从受理编号一路讲到落库，解释重复、丢失、确认不确定性和消费积压。',
     '分别检查生产、Broker、消费与外部数据库，避免笼统承诺只处理一次。',
-    'c-idempotence c-kafka-semantics c-kafka-order y-seckill y-outbox y-kafka-timeout y-order-replay y-consumer-fail',[
+    'c-idempotence c-kafka-semantics c-kafka-order y-seckill y-outbox y-kafka-timeout y-order-replay y-consumer-fail y-producer-repeat y-order-reconcile y-backlog-source',[
       ask('接口幂等的通用方案有哪些？雅鉴为什么没用一次性防重 Token 或乐观锁？','Redis Token + Lua 偏表单防重，响应丢失后无法直接查回首笔结果；分布式锁释放后拦不住重试，乐观锁重读新版本仍会重扣；更新类优先用单向状态机条件更新。雅鉴预约需要响应丢失后查回原预约 ID，因此用 (user_id, request_id) 唯一索引 + 冲突重查；秒杀消费用 orderId 主键判重放、用 (user_id, voucher_id) 守一人一单。','c-idempotence y-res-id y-order-replay','通用与项目对比'),
       ask('秒杀返回 orderId 就表示 MySQL 已有订单吗？为什么要有 outbox？','编号表示已受理。Redis 预扣时记录待投递事件，再由发布者投递 Kafka，消费端事务建单。outbox 减少预扣后缺少交接记录的窗口；当前 outbox 在 Redis，不能套用数据库 outbox 的持久性结论。','y-seckill y-outbox c-persistence'),
       ask('Kafka 发送超时能否立即补库存？数据库已提交又重放怎么办？','发送超时可能只是确认未到，盲目补偿会与迟到消息冲突。当前异常保留 outbox 允许重试；消费端用稳定订单 ID、字段核验和数据库约束防重。','c-kafka-semantics y-kafka-timeout y-order-replay'),
@@ -3644,7 +3806,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('rag','RAG、检索与知识更新','讲清 AI 应用',
     '串起切片、召回、融合、重排和更新，说明当前实现与候选改进的差别。',
     '当前召回方式必须如实描述，先会用错例定位最早偏差。',
-    'c-rag n-rag-entry n-chunk n-hybrid n-rag-topk n-rag-fallback n-cache n-tool-resilience',[
+    'c-rag n-rag-entry n-chunk n-hybrid n-rag-topk n-rag-fallback n-cache n-tool-resilience n-rerank-baseline n-recall-merge',[
       ask('为什么切片有重叠，每路先召回多条，最后只返回三条？','切片需保留适用条件与结论，重叠帮助边界信息但增加重复；多路候选合并去重后精排，为最终证据保留选择空间。参数优劣要固定题集、知识版本和标注后比较。','n-chunk n-hybrid n-rag-topk n-rag-eval'),
       ask('项目已有向量库依赖，为什么不能直接说主要查询就是语义向量检索？','当前主查询按本地 BM25 与可切换向量表示打分加权。依赖或可选写入不证明主查询经过向量库；语义 Embedding 与 RRF 是需要单独理解和验证的候选方案。','n-stack n-hybrid c-rag'),
       ask('知识更新后怎样减少读旧内容？能做到无停服更新吗？','当前本地缓存键带索引代次，已发出的请求仍可能使用原快照。可设计按知识版本构建和验证新索引、切换读取版本、同步缓存版本并保留回退；旧请求读哪个版本也要约定。这是改进设计，当前题库不能将其当成已完成的发布机制。','n-cache n-chunk n-scale','改进设计')
@@ -3652,7 +3814,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('agent','Agent 编排、工具与模型调用','讲清 AI 应用',
     '明确谁决定下一步、模型能调用什么，以及参数、预算和副作用的后端边界。',
     '固定工作流、自主循环、协议与本地 Skill 分开；没有接入的能力按原理讲。',
-    'c-agent n-workflow n-intent y-tool-boundary',[
+    'c-agent n-workflow n-intent y-tool-boundary n-intent-ablation',[
       ask('什么时候选 Workflow，什么时候考虑 ReAct？NexusOps 目前是哪一种？','流程明确、权限和时延约束较强时，可用应用代码控制阶段；动态任务可能需要模型反复选择行动，但要增加停止、步数、费用和工具权限约束。NexusOps 当前属于受控工作流，不能描述为通用自主循环。','c-agent n-workflow n-rag-entry'),
       ask('模型生成预约参数就能直接写库吗？MCP 会替你解决业务授权吗？','雅鉴先生成草稿，正式创建经独立请求由后端认证、校验、幂等并写库。MCP 是交互协议，不替代资源归属与业务授权；不能从类名或工具名推断已接入 MCP。','c-agent y-tool-boundary y-tool-auth'),
       ask('模型给错工具参数，怎样校验、重试并结束？','可设计 Schema 和确定性业务校验，返回可理解的结构化错误，区分可修正参数、权限拒绝和依赖故障；只对合适错误有限重试，并限制步数、时间和成本。副作用重试需稳定幂等键。当前后端已有预约校验，但不能据此宣称已有通用的模型纠错循环。','y-res-validation y-res-id y-tool-auth','原理与设计追问'),
@@ -3661,7 +3823,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('memory','会话记忆与上下文','讲清 AI 应用',
     '区分记忆类型、事实来源、压缩时点、并发写与会话隔离。',
     '说明实际进入本轮提示词的内容，不把所有存储都算作已使用。',
-    'n-memory-types n-entity n-memory-race y-assistant-memory',[
+    'n-memory-types n-entity n-memory-race y-assistant-memory n-turn-order',[
       ask('生成摘要时又来了新消息，会不会被截断掉？','NexusOps 先保存消息快照，在 Redis 外生成摘要，再用 Lua 检查当前列表仍与快照一致才应用摘要与截断；期间发生变化时本次压缩不应用。只检查长度不足以证明内容没变。','n-memory-types n-memory-race c-volatile'),
       ask('旧摘要、助手回答和用户新输入冲突，应该信谁？','区分来源与时效；当前实体优先，历史补空只从近期 USER 消息取值。摘要有损、模型可能编造，多个对象指代不明时应澄清。画像和跨会话片段不能直接当成本轮已确认事实。','n-memory-types n-entity'),
       ask('雅鉴把会话 JSON 存 Redis，多实例就自动不会丢更新吗？','共享存储不等于复合读改写原子。当前进程内分段锁不能协调其他实例；需要设计带版本更新等并发协议并验证冲突，不能迁用 NexusOps 的 List 快照方案当作当前已有实现。','y-assistant-memory n-memory-race','当前行为与设计追问')
@@ -3669,7 +3831,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('quality','评测、故障定位与项目证据','验证与复述',
     '从失败样例找到最早偏差，按样本、指标、运行方法与限制说明改动效果。',
     '分类、检索、回答和端到端分别测；个人贡献与历史结果据实表达。',
-    'c-eval c-testing n-rag-eval n-benchmark-tradeoffs c-ai-collab-debug c-eval-iteration n-evidence n-dataset n-metric n-observe c-prod-debug n-badcase y-badcase n-ci-verification',[
+    'c-eval c-testing n-rag-eval n-benchmark-tradeoffs c-ai-collab-debug c-eval-iteration n-evidence n-dataset n-metric n-observe c-prod-debug n-badcase y-badcase n-ci-verification n-reject-latency n-trace-evidence n-window-cost',[
       ask('有引用仍答错了，怎样判断是检索、重排还是生成的问题？','逐层保存和核对候选、最终上下文、领域草稿与校验结果，找正确证据最早丢失或被误用的位置。相关资料不一定适用于当前诉求，校验失败也不能标为已验证。','n-evidence n-rag-eval n-rag-fallback'),
       ask('项目里的准确率是怎么来的？能证明 RAG 和当前版本整体都好吗？','先说明对应历史题集、标签、样本来源和分子分母。意图分类 Accuracy 不能替代检索命中或答案质量；调参题与保留题分开，真实个人经历题还需补上本人实际改动和验证证据。','n-dataset n-metric n-rag-eval n-benchmark-tradeoffs n-badcase'),
       ask('不熟悉的链路报错时，怎样用 AI 排查又不被它的自信解释带偏？','给 AI 现象、调用链、脱敏日志和已排除项，要求先不要改代码、只列事实/假设/最小验证；行为看实测、规则看文档、副作用看落库，测试断言来自独立需求并补原例与相邻反例回归。','c-ai-collab-debug n-badcase c-testing'),
@@ -3678,7 +3840,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   add('runtime','JVM、操作系统与部署边界','按需补充',
     '把 JVM、进程、线程、内存和 I/O 联系起来，解释运行故障与多实例限制。',
     '先解释最小原理与排查证据；没有做过的线上调优不写成项目经历。',
-    'c-os-process c-os-memory c-os-io c-jvm-memory c-gc n-scale c-engineering-toolchain',[
+    'c-os-process c-os-memory c-os-io c-jvm-memory c-gc n-scale c-engineering-toolchain n-runtime-models',[
       ask('JVM 堆不高，进程为什么仍可能内存不足？','堆只是进程内存的一部分，还需核对线程栈、元空间、直接或其他 native 内存，以及系统或容器限额。先确认实际终止原因，不能仅凭堆曲线调大 Xmx。','c-os-memory c-jvm-memory c-prod-debug','基础延伸'),
       ask('多个 NexusOps 实例共享 Redis，是不是所有状态都已共享？','还要盘点本地 JSON、知识索引、进程缓存和其他状态的读写方。共享 Redis 不会自动协调文件和本地缓存，需要为版本、并发写与恢复确定协议。','n-scale n-cache n-memory-types','改进设计'),
       ask('CompletableFuture 包住 HTTP 调用就变成非阻塞 I/O 了吗？','只把工作交给另一个线程，并不改变客户端调用本身是否阻塞。就绪通知、调用返回、任务完成和业务成功也要区分，按具体 API 与线程观察说明。','c-os-io c-future n-agent-time','基础延伸')
@@ -3703,7 +3865,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   if(assigned.size!==L.byId.size)throw new Error('Unclassified interview questions');
   const all=units.flatMap(unit=>unit.ids.map(id=>L.byId.get(id)));
   const questions=id=>id==='all'?all:(byId.get(id)?.ids||[]).map(key=>L.byId.get(key));
-  D.interviewGuide.reviewDate='2026-12-13';
+  D.interviewGuide.reviewDate='2026-12-19';
   window.ChainTopics={units,byId,questions,all};
 })();
 </script>
@@ -5141,7 +5303,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
         {"lead":"知识库 auto 在本机选择 BGE-small-zh-v1.5，未安装模型时可使用 256 维字符哈希。","points":[["表示","本地 ONNX 模型输出 512 维归一化 CLS 向量，查询增加检索指令。字符哈希基线按词项和字符片段映射到桶。"],["入库","为型号与系统分支生成检索段，在同一快照内使用同一套向量。"],["召回","按范围过滤，逐段计算余弦，再与 BM25 归一化加权。20 个开发题，混合 Recall@5 从 19/20 到 20/20。"]]},
         [['带正负号为什么还会碰撞？','ab 的哈希是 3105，ij 是 3361，都在第 33 桶，也都加 −1。桶号和符号使用同一个哈希值，同桶必同奇偶，因此碰撞特征同向累加。256 是哈希基线的维度，尚无独立的维度寻优结论。'],
          ['历史 E5 实验怎么做的？','隔离实验用 multilingual-e5-small，给查询加 query: 前缀、文档加 passage: 前缀，编码成 384 维并做 L2 归一化。文档向量提前算，查询向量按请求算，小语料先精确搜索，再与 BM25 融合。'],
-         ['语义向量带来了多少收益？','在固定 32 段合成知识、96 道有答案题上，BM25＋哈希、纯 BM25、BM25＋E5 的宏 Recall@3 分别为 91.32%、93.66%、94.70%。这是原问题检索的隔离对照。当前 BGE 评测使用另一套开发题，不能直接比较。']],
+         ['语义向量带来了多少收益？','历史 E5 实验中，在固定 32 段合成知识、96 道有答案题上，BM25＋哈希、纯 BM25、BM25＋E5 的宏 Recall@3 分别为 91.32%、93.66%、94.70%。这是原问题检索的隔离对照。当前 BGE 评测使用另一套开发题，不能直接比较。']],
         [['特征哈希源码',rag],['E5 对照报告',embedReport]]],
       ['fusion','BM25 和向量分数怎么融合？','最大值归一化 · 0.45 / 0.55 加权',
         {"lead":"BM25 和向量余弦的分数尺度不同，我在每个查询内先分别归一化，再加权取候选。","points":[["归一化与权重","两路各除以自己的最大正分，无正分时该路全置 0，避免除零。混合分是 0.45 × BM25 归一化分 ＋ 0.55 × 向量余弦归一化分。"],["候选合并","按混合分在单个查询内选候选，之后再把多条查询的候选合并。"],["与 RRF 的取舍","加权保留路内分差，但会受最高分和权重选择影响。RRF 按名次融合，省去分数校准，也会丢掉名次间的分差。"]]},
@@ -5307,7 +5469,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
         'BM25 保住错误码等字面匹配，本地 BGE 提供语义相似度，也可切回哈希基线，LLM 只对缩小后的候选做精排。这样可以分别对召回、重排和最终回答做实验。',
         'LLM 改写带来最多 4 个查询。每路先融合归一化 BM25 和向量余弦分，最多取 5 条，合并按片段 ID 去重。候选超过 3 条默认用动态 256 和 LLM 列表式重排，异常时按混合分排序，最终最多 3 条。子查询使用有界 LRU 和 TTL。',
         '语义向量对照为什么要保留纯 BM25？',
-        '同批 96 道可回答题中，BM25＋哈希、纯 BM25、BM25＋E5 的宏 Recall@3 分别为 91.32%、93.66%、94.70%。纯 BM25 是实际很强的参照。E5 的数字来自隔离检索实验，现在支持 BGE 与哈希两种模式。',
+        '历史 E5 实验中，同批 96 道可回答题的 BM25＋哈希、纯 BM25、BM25＋E5 的宏 Recall@3 分别为 91.32%、93.66%、94.70%。纯 BM25 是实际很强的参照。E5 的数字来自隔离检索实验，现在支持 BGE 与哈希两种模式。',
         ['rewrite','bm25','vector','fusion','recall','rerank','resilience']
       ],
       agents: [
@@ -5837,6 +5999,14 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   function applyStudyLink(){
     const lesson=aiPrincipleAnchor();
     if(lesson){state.mode='ai-principles';return lesson;}
+    if(location.hash==='#interview' && studyLink?.get('practice')==='resume' && !studyLink.has('question')){
+      state.mode='interview';
+      Object.assign(state.interview,{bank:'topics',unit:'all',priority:'all'});
+      resetInterviewFilter();
+      interviewFilter.query='简历追问';
+      interviewRevealed=false;
+      return 'interview-title';
+    }
     if(location.hash==='#interview'&&L.byId.has(studyLink?.get('question'))){
       openStudyQuestion(studyLink.get('question'),false);
       interviewRevealed=studyLink.get('answer')==='1';
@@ -5887,7 +6057,11 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   const projectId=()=>state.flow==='nexus'?'nexus':'yajian';
   const project=()=>D.atlas.projects[projectId()];
   const interviewBankKey=()=>state.interview.bank==='topics'?'topic:'+state.interview.unit:state.interview.bank==='common'?'common':projectId();
-  const interviewQuestions=()=>state.interview.bank==='topics'?T.questions(state.interview.unit):D.interview[interviewBankKey()];
+  function interviewQuestions(){
+    const questions=state.interview.bank==='topics'?T.questions(state.interview.unit):D.interview[interviewBankKey()];
+    if(interviewFilter.query.trim()!=='简历追问')return questions;
+    return questions.filter(q=>q.kind==='简历追问').sort((a,b)=>a.priority.localeCompare(b.priority));
+  }
   const questionProgress=id=>['review','done'].includes(state.interview.progress[id])?state.interview.progress[id]:'new';
   function visibleInterviewQuestions(){
     const query=interviewFilter.query.trim().toLowerCase();
@@ -6470,7 +6644,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
         const key='interview:'+q.id+':'+i;
         return `<li><label><input type="checkbox" id="interview-check-${i}" data-check="${e(key)}" ${state.checks[key]?'checked':''}><span>${e(point)}</span></label></li>`;
       }).join('')}</ul>
-      <details class="interview-answer-layer"><summary>第三层 · 对照项目、源码与证据</summary><ul class="interview-sources">${sourceItems}</ul><p class="small">项目行为按对应源码核对；官方资料中的具体 API 与默认值需结合项目依赖版本。测试文件说明覆盖范围，实际结果请核对对应版本的验证报告。</p>${related&&D.atlas.projects[targetOwner].modules.some(m=>m.id===related)?button('interview-module','回到项目找例子',`data-value="${e(related)}" data-owner="${e(targetOwner)}"`,'small-action'):''}<p class="small">开场可以从一个可追溯的技术判断说起，例如重排降级保留了哪些证据，Trace 记录了什么。</p></details>
+      <details class="interview-answer-layer"><summary>第三层 · 对照项目、源码与证据</summary><ul class="interview-sources">${sourceItems}</ul><p class="small">项目行为按对应源码核对；官方资料中的具体 API 与默认值需结合项目依赖版本。测试文件说明覆盖范围，实际结果请核对对应版本的验证报告。</p>${q.id==='n-benchmark-tradeoffs'?"<details class=\"interview-answer-layer\"><summary>历史对照 · 切片、E5、GPU 与角色实验</summary><p class=\"small\">以下是早期实验笔记，当前公开材料不足以逐项复算。硬件、模型和题集与本次发布不同，不作当前版本的性能承诺。</p><ul><li><strong>切片与知识上限</strong>　固定 BM25 测 36 组离线组合及 7 组 12 问回答，500/80/最多 3 条达 12/12；扩到 800 字符或上限 5 条未增加通过数，实调用 Token 反升约 9.6%–9.9%，暂留基线。</li><li><strong>Embedding 与 BM25</strong>　96 问离线召回里 BM25+E5（94.70%）高于当时的哈希混合（91.32%），但仅比纯 BM25（93.66%）多约 1.04 个百分点且增加模型常驻成本；96 次完整 /chat 对照中 BM25 候选（45/48）的 P95 和 Token 未下降且受意图波动影响，暂未切默认。</li><li><strong>专用重排 CPU 与 GPU</strong>　BGE-v2-m3 在 CPU 上重排 P95 从 1.31 秒升至 5.54 秒；换 RTX3060 FP16 后单并发降至 147 ms，但 136 次受控回答仅同题多通过 2 次，小流量下每千请求 API 仅差约 0.135 元却多出 GPU 常驻运维，暂作大流量候选。</li><li><strong>单/多角色与口径边界</strong>　48 次受控任务里测试用统一单角色（48/48，均值 5492 Token）比修复后领域并行（45/48，6760 Token）更轻，目前仅证明规则修复有效、未证明多角色优胜；各批次入口与分母不同，不混成一个总准确率。</li></ul></details>":''}${related&&D.atlas.projects[targetOwner].modules.some(m=>m.id===related)?button('interview-module','回到项目找例子',`data-value="${e(related)}" data-owner="${e(targetOwner)}"`,'small-action'):''}<p class="small">开场可以从一个可追溯的技术判断说起，例如重排降级保留了哪些证据，Trace 记录了什么。</p></details>
       ${state.interview.bank==='topics'?'':interviewFollowups(T.byId.get(q.syllabus))}
       ${interviewTask(q)}${interviewFeedback(q)}
     </section>`;
@@ -6478,24 +6652,24 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
 
   const resumeGroups = [
     ["专业技能", [
-      {"label":"Java 基础","quote":"Java 基础　熟悉集合、JUC 与线程池，了解 ThreadLocal、Java 内存模型（JMM）及 JVM 内存结构。","follow":["线程池的排队时间算不算超时？","JMM、JVM 内存结构和 ThreadLocal 分别解决什么问题？"],"speech":"JMM 描述多线程间的可见性和有序性，堆与栈属于 JVM 运行时数据区。ThreadLocal 把值绑定在线程上，线程复用时要在 finally 里清理。NexusOps 通过请求对象显式传递各领域的上下文，并限制并发和排队。","links":[["Agent 并发与超时","project-flows.html?question=n-agent-time&answer=1#interview"],["ThreadLocal 与登录上下文","project-flows.html?question=y-threadlocal&answer=1#interview"]]},
-      {"label":"后端开发","quote":"后端开发　使用 Spring Boot、MyBatis-Plus 开发接口，熟悉 MySQL 索引、事务隔离与锁机制。","follow":["事务代理在自调用时会生效吗？","怎么用执行计划检查联合索引？"],"speech":"我把订单写入和库存扣减放在同一个 MySQL 本地事务里，唯一约束兜住重复下单。排查慢查询时先看 EXPLAIN 的索引、预计扫描行数和回表情况，再按真实过滤条件调整索引。Redis 预扣与 Kafka 发送需要另外处理失败。","links":[["参数校验与统一异常","project-flows.html?question=c-validation-advice&answer=1#interview"],["事务代理与回滚","project-flows.html?question=y-tx-proxy&answer=1#interview"],["联合索引与回表","project-flows.html?question=c-index&answer=1#interview"]]},
+      {"label":"Java 基础","quote":"Java 基础　熟悉集合、JUC 与线程池，了解 ThreadLocal、Java 内存模型（JMM）及 JVM 内存结构。","follow":["线程池的排队时间算不算超时？","JMM、JVM 内存结构和 ThreadLocal 分别解决什么问题？"],"speech":"JMM 描述多线程间的可见性和有序性，堆与栈属于 JVM 运行时数据区。ThreadLocal 把值绑定在线程上，线程复用时要在 finally 里清理。NexusOps 通过请求对象显式传递各领域的上下文，并限制并发和排队。","links":[["Agent 并发与超时","project-flows.html?question=n-agent-time&answer=1#interview"],["ThreadLocal 与登录上下文","project-flows.html?question=y-threadlocal&answer=1#interview"],["Future.get 与 JMM","project-flows.html?question=c-future-jmm#interview"]]},
+      {"label":"后端开发","quote":"后端开发　使用 Spring Boot、MyBatis-Plus 开发接口，熟悉 MySQL 索引、事务隔离与锁机制。","follow":["事务代理在自调用时会生效吗？","怎么用执行计划检查联合索引？"],"speech":"我把订单写入和库存扣减放在同一个 MySQL 本地事务里，唯一约束兜住重复下单。排查慢查询时先看 EXPLAIN 的索引、预计扫描行数和回表情况，再按真实过滤条件调整索引。Redis 预扣与 Kafka 发送需要另外处理失败。","links":[["参数校验与统一异常","project-flows.html?question=c-validation-advice&answer=1#interview"],["事务代理与回滚","project-flows.html?question=y-tx-proxy&answer=1#interview"],["联合索引与回表","project-flows.html?question=c-index&answer=1#interview"],["事务何时提交与解锁","project-flows.html?question=y-tx-unlock#interview"],["库存与唯一键各防什么","project-flows.html?question=y-stock-constraints#interview"]]},
       {"label":"缓存与消息","quote":"缓存与消息　使用 Redis、Lua 和 Redisson 实现缓存与并发控制，基于 Kafka 实现异步下单与失败重试。","follow":["商铺缓存失效时怎么控制回源？","发送结果未知和重复消费各怎么处理？"],"speech":"商铺更新与重建按商铺 ID 共用锁。秒杀时用 Lua 同时预扣并写入待投递记录，Kafka 确认后才删除。发送超时保留原订单号重投，消费端再用唯一约束和本地事务防重。","links":[["商铺缓存三条读路径","project-flows.html?question=y-shop-cache&answer=1#interview"],["Kafka 交付语义","project-flows.html?question=c-kafka-semantics&answer=1#interview"],["重投与幂等","project-flows.html?question=y-kafka-timeout&answer=1#interview"]]},
-      {"label":"AI 应用","quote":"AI 应用　使用 Spring AI、LangChain4j 实现混合检索、工具调用、会话记忆与多 Agent 编排。","follow":["Spring AI 和 LangChain4j 各负责哪里？本地哈希、重排和评测怎么区分？"],"speech":"NexusOps 用 Spring AI 调用大模型，Marker 解析 PDF 和 DOCX，LangChain4j 负责文本切分，Redis 保存会话。技术和账务问题能分开执行，保留部分成功结果。雅鉴把查询与预约确认拆开，让后端决定是否执行写操作。","links":[["NexusOps 混合检索","project-flows.html?question=n-hybrid&answer=1#interview"],["雅鉴工具调用边界","project-flows.html?question=y-tool-boundary&answer=1#interview"],["文档切分与表格","interview-recap.html#N09"],["多角色值得吗","project-flows.html?question=n-benchmark-tradeoffs&answer=1#interview"]]},
-      {"label":"工程实践","quote":"工程实践　熟悉 Git、Maven 和 Linux，使用 Docker Compose 部署服务、GitHub Actions 运行测试。","follow":["CI 怎样避免 Redis 测试被跳过？","标准镜像和 RAG 镜像分别能验证什么？"],"speech":"我用 Maven 构建和测试。GitHub Actions 启动 Redis 7.4.2，检查测试结果和可执行 JAR。标准镜像走哈希向量，RAG 镜像可挂载 BGE 权重并启用本地重排。两种镜像都通过了启动检查，Marker 另需宿主机环境。","links":[["CI 与真实 Redis","project-flows.html?question=n-ci-verification&answer=1#interview"],["构建、联调和压测工具链","project-flows.html?question=c-engineering-toolchain&answer=1#interview"],["发布验证","project-evaluation.html"]]}
+      {"label":"AI 应用","quote":"AI 应用　使用 Spring AI、LangChain4j 实现混合检索、工具调用、会话记忆与多 Agent 编排。","follow":["Spring AI 和 LangChain4j 各负责哪里？本地哈希、重排和评测怎么区分？"],"speech":"NexusOps 用 Spring AI 调用大模型，Marker 解析 PDF 和 DOCX，LangChain4j 负责文本切分，Redis 保存会话。技术和账务问题能分开执行，保留部分成功结果。雅鉴把查询与预约确认拆开，让后端决定是否执行写操作。","links":[["NexusOps 混合检索","project-flows.html?question=n-hybrid&answer=1#interview"],["雅鉴工具调用边界","project-flows.html?question=y-tool-boundary&answer=1#interview"],["文档切分与表格","interview-recap.html#N09"],["多角色值得吗","project-flows.html?question=n-benchmark-tradeoffs&answer=1#interview"],["三类问题与实际分支","project-flows.html?question=n-routing-scope#interview"]]},
+      {"label":"工程实践","quote":"工程实践　熟悉 Git、Maven 和 Linux，使用 Docker Compose 部署服务、GitHub Actions 运行测试。","follow":["CI 怎样避免 Redis 测试被跳过？","标准镜像和 RAG 镜像分别能验证什么？"],"speech":"我用 Maven 构建和测试。GitHub Actions 启动 Redis 7.4.2，检查测试结果和可执行 JAR。标准镜像走哈希向量，RAG 镜像可挂载 BGE 权重并启用本地重排。两种镜像都通过了启动检查，Marker 另需宿主机环境。","links":[["CI 与真实 Redis","project-flows.html?question=n-ci-verification&answer=1#interview"],["构建、联调和压测工具链","project-flows.html?question=c-engineering-toolchain&answer=1#interview"],["发布验证","project-evaluation.html"],["镜像与模型验收","project-flows.html?question=n-runtime-models#interview"]]}
     ]],
     ["NexusOps", [
-      {"label":"意图识别","quote":"意图识别　结合 LLM、字符 n-gram 和规则识别 19 类意图，在 190 条合成单标签样本上准确率为 96.8%。","follow":["96.8% 的样本怎么来？纯 LLM 能答对几题？","为什么不把 95 题、190 题和边界题直接相加？"],"speech":"19 类各 10 条合成单标签题，完整方案对了 184 条，原始模型标签对了 182 条。固定同一批模型输出回放，差异来自两道闪退题的细类纠偏。题集用于开发分析，不能外推线上准确率或复合问题的回答质量。","links":[["分域意图识别","project-flows.html?question=n-intent&answer=1#interview"],["消融实验与取舍","project-flows.html?question=n-benchmark-tradeoffs&answer=1#interview"],["评测统计原题","interview-recap.html#N17"]]},
-      {"label":"并发与测试","quote":"并发与测试　用有界线程池并行调度各领域 Agent，将排队时间计入超时预算，部分任务失败时保留成功结果。用 172 次受控请求验证饱和拒绝、超时与恢复。147 项 Java 自动化测试全部通过。","follow":["147 项测试和 172 次请求会重复计数吗？","任务排队消耗预算后，超时是否一定终止底层 HTTP 调用？"],"speech":"147 项是 Maven 验证通过的 Java 用例，含 10 项真实 Redis 集成测试。172 次请求是单独的编排测试，使用可控模型替身验证 15 项行为，同池恢复 40/40。排队和执行共用截止时间，过期后保留成功分支，底层调用还需要客户端超时。","links":[["Agent 共用截止时间","project-flows.html?question=n-agent-time&answer=1#interview"],["GitHub Actions 与 Redis 测试","project-flows.html?question=n-ci-verification&answer=1#interview"],["可观测性","project-flows.html?question=n-observe&answer=1#interview"]]},
-      {"label":"RAG 检索与重排","quote":"RAG 检索与重排　融合 BM25 与 BGE 向量检索，支持 Cross-Encoder 和 LLM 重排。检索支持超时与熔断，重排失败或有效候选不足时回退至融合排序。在 20 道题的固定候选集上，将 512 字符前缀窗口改为按查询词选取的 256 字符动态窗口，LLM 重排输入 Token 总量减少 20.5%，目标段首位命中 19/20。","follow":["固定 180 更省 Token，为什么用动态 256？","19/20 包含回退吗？80 次调用中为什么回退 18 次？"],"speech":"每题固定 5 条候选。动态窗口按查询词从原文取最多 256 字符，生成时仍读完整入选段。相比固定前缀 512，重排输入从 17,117 降到 13,603 Token。最终首位命中 19/20，含 4 次回退。标注原文完整可见从 20 题降至 18 题。","links":[["播放动态窗口","rag-compare.html#demo-evidence"],["固定候选对照","project-flows.html?question=n-rag-eval&answer=1#interview"],["知识工具熔断与降级","project-flows.html?question=n-tool-resilience&answer=1#interview"],["主链路混合检索","project-flows.html?question=n-hybrid&answer=1#interview"]]},
-      {"label":"会话一致性","quote":"会话一致性　按用户和会话隔离 Redis 对话记录。生成摘要后，用 Lua 原子校验消息快照、保存摘要并裁剪历史记录。若快照已变化则跳过写入，避免覆盖并发新增的消息。","follow":["压摘要时有新消息怎么办？会话 ID 能同时承担鉴权吗？"],"speech":"摘要在 Redis 外生成，写回时用 Lua 原子比对列表长度和每条消息。即使消息总数没变，只要一条被替换，脚本也放弃写入。真实 Redis 测试还覆盖并发追加和两个压缩任务竞争。会话隔离仍需服务端鉴权配合。","links":[["摘要压缩并发","project-flows.html?question=n-memory-race&answer=1#interview"],["会话记忆原题","interview-recap.html#A04a"],["身份与会话边界","project-flows.html?question=n-security&answer=1#interview"]]},
-      {"label":"监控与故障演练","quote":"监控与故障演练　使用 Prometheus 和 Grafana 监控 Agent 执行状态。本地 6 路并发故障演练中，24 个请求均返回 HTTP 200，监控捕获 9 次超时与 9 次拒绝。恢复线程池及超时配置后，两项均归零。","follow":["24 个 HTTP 200 是否都发生了降级？","故障恢复后，为什么延迟告警还可能存在？"],"speech":"我把线程池限制为 1 个线程、1 个排队位和 800 ms 预算。本地 6 路并发下，24 个请求均返回 HTTP 200。逐条 Trace 显示 9 次超时、9 次拒绝，另 6 条没有工具错误。恢复配置后两项归零，Chat P95 仍为 4.110 秒，高于 3 秒告警线。","links":[["故障前后看板","project-evaluation.html#observability"],["从指标到 Trace","project-flows.html?question=n-observe&answer=1#interview"],["运行追踪演练口述","interview-recap.html#N26"]]}
+      {"label":"意图识别","quote":"意图识别　结合 LLM、字符 n-gram 和规则识别 19 类意图，在 190 条合成单标签样本上准确率为 96.8%。","follow":["96.8% 的样本怎么来？纯 LLM 能答对几题？","为什么不把 95 题、190 题和边界题直接相加？"],"speech":"19 类各 10 条合成单标签题，完整方案对了 184 条，原始模型标签对了 182 条。固定同一批模型输出回放，差异来自两道闪退题的细类纠偏。题集用于开发分析，不能外推线上准确率或复合问题的回答质量。","links":[["分域意图识别","project-flows.html?question=n-intent&answer=1#interview"],["消融实验与取舍","project-flows.html?question=n-benchmark-tradeoffs&answer=1#interview"],["评测统计原题","interview-recap.html#N17"],["意图纠偏的两道题","project-flows.html?question=n-intent-ablation#interview"]]},
+      {"label":"并发与测试","quote":"并发与测试　用有界线程池并行调度各领域 Agent，将排队时间计入超时预算，部分任务失败时保留成功结果。用 172 次受控请求验证饱和拒绝、超时与恢复。147 项 Java 自动化测试全部通过。","follow":["147 项测试和 172 次请求会重复计数吗？","任务排队消耗预算后，超时是否一定终止底层 HTTP 调用？"],"speech":"147 项是 Maven 验证通过的 Java 用例，含 10 项真实 Redis 集成测试。172 次请求是单独的编排测试，使用可控模型替身验证 15 项行为，同池恢复 40/40。排队和执行共用截止时间，过期后保留成功分支，底层调用还需要客户端超时。","links":[["Agent 共用截止时间","project-flows.html?question=n-agent-time&answer=1#interview"],["GitHub Actions 与 Redis 测试","project-flows.html?question=n-ci-verification&answer=1#interview"],["可观测性","project-flows.html?question=n-observe&answer=1#interview"],["172 次受控回归","project-flows.html?question=n-load-rejection#interview"],["按完成时刻保留结果","project-flows.html?question=n-deadline-sibling#interview"],["两种 30 秒预算","project-flows.html?question=n-budget-scope#interview"]]},
+      {"label":"RAG 检索与重排","quote":"RAG 检索与重排　融合 BM25 与 BGE 向量检索，支持 Cross-Encoder 和 LLM 重排。检索支持超时与熔断，重排失败或有效候选不足时回退至融合排序。在 20 道题的固定候选集上，将 512 字符前缀窗口改为按查询词选取的 256 字符动态窗口，LLM 重排输入 Token 总量减少 20.5%，目标段首位命中 19/20。","follow":["固定 180 更省 Token，为什么用动态 256？","19/20 包含回退吗？80 次调用中为什么回退 18 次？"],"speech":"每题固定 5 条候选。动态窗口按查询词从原文取最多 256 字符，生成时仍读完整入选段。相比固定前缀 512，重排输入从 17,117 降到 13,603 Token。最终首位命中 19/20，含 4 次回退。标注原文完整可见从 20 题降至 18 题。","links":[["播放动态窗口","rag-compare.html#demo-evidence"],["固定候选对照","project-flows.html?question=n-rag-eval&answer=1#interview"],["知识工具熔断与降级","project-flows.html?question=n-tool-resilience&answer=1#interview"],["主链路混合检索","project-flows.html?question=n-hybrid&answer=1#interview"],["重排的真实增益","project-flows.html?question=n-rerank-baseline#interview"],["多路候选怎样合并","project-flows.html?question=n-recall-merge#interview"],["Token 与实际延迟","project-flows.html?question=n-window-cost#interview"]]},
+      {"label":"会话一致性","quote":"会话一致性　按用户和会话隔离 Redis 对话记录。生成摘要后，用 Lua 原子校验消息快照、保存摘要并裁剪历史记录。若快照已变化则跳过写入，避免覆盖并发新增的消息。","follow":["压摘要时有新消息怎么办？会话 ID 能同时承担鉴权吗？"],"speech":"摘要在 Redis 外生成，写回时用 Lua 原子比对列表长度和每条消息。即使消息总数没变，只要一条被替换，脚本也放弃写入。真实 Redis 测试还覆盖并发追加和两个压缩任务竞争。会话隔离仍需服务端鉴权配合。","links":[["摘要压缩并发","project-flows.html?question=n-memory-race&answer=1#interview"],["会话记忆原题","interview-recap.html#A04a"],["身份与会话边界","project-flows.html?question=n-security&answer=1#interview"],["多轮并发会乱序吗","project-flows.html?question=n-turn-order#interview"]]},
+      {"label":"监控与故障演练","quote":"监控与故障演练　使用 Prometheus 和 Grafana 监控 Agent 执行状态。本地 6 路并发故障演练中，24 个请求均返回 HTTP 200，监控捕获 9 次超时与 9 次拒绝。恢复线程池及超时配置后，两项均归零。","follow":["24 个 HTTP 200 是否都发生了降级？","故障恢复后，为什么延迟告警还可能存在？"],"speech":"我把线程池限制为 1 个线程、1 个排队位和 800 ms 预算。本地 6 路并发下，24 个请求均返回 HTTP 200。逐条 Trace 显示 9 次超时、9 次拒绝，另 6 条没有工具错误。恢复配置后两项归零，Chat P95 仍为 4.110 秒，高于 3 秒告警线。","links":[["故障前后看板","project-evaluation.html#observability"],["从指标到 Trace","project-flows.html?question=n-observe&answer=1#interview"],["运行追踪演练口述","interview-recap.html#N26"],["拒绝后为何仍慢","project-flows.html?question=n-reject-latency#interview"],["调用检索等于用对证据吗","project-flows.html?question=n-trace-evidence#interview"]]}
     ]],
     ["雅鉴生活志", [
-      {"label":"异步下单","quote":"异步下单　使用 Redis Lua 原子校验购买资格、预扣库存并写入 Outbox。Kafka 确认后删除待投递记录，未确认时按原订单号重投。消费端通过唯一约束和 MySQL 本地事务防止重复下单。","follow":["发送超时后为什么能重投？消费确认前进程宕机会重复扣库存吗？"],"speech":"Lua 同步写预扣和 Redis outbox。Kafka 发出但确认未知时保留事件，用原 orderId 重投。消费先查原订单并核对字段，再由一人一券唯一约束和 MySQL 事务兜底。生产还要按 Redis 恢复点对账，并明确异常消息的处置方式。","links":[["接口幂等方案横评","project-flows.html?question=c-idempotence&answer=1#interview"],["发送超时和重投","project-flows.html?question=y-kafka-timeout&answer=1#interview"],["订单消息防重原题","interview-recap.html#N37"],["Outbox 图解","tea-backend.html#kafka@456"]]},
-      {"label":"压测与核对","quote":"压测与核对　在本地容器环境用 JMeter 以约 90 RPS 限速压测 60 秒，HTTP 受理接口 P95 为 9 ms。异步消费完成后核对 MySQL 与 Redis，确认受理的 5,399 笔订单全部落库，两端库存一致。","follow":["5399 笔是受理还是最终完成？9 ms 能算 Kafka 到 MySQL 的完整耗时吗？"],"speech":"那轮 JMeter 本机 32 线程，以约 90 RPS 限速 60 秒。Lua 预扣后异步消费，5,399 笔受理且最终都落库，两侧库存都是 94,601。9 ms 是 HTTP 受理 P95。生产容量还要在固定资源下测积压、排空和失败率。","links":[["秒杀受理主链路","project-flows.html?question=y-seckill&answer=1#interview"],["限速压测与对账","project-flows.html?question=c-engineering-toolchain&answer=1#interview"]]},
-      {"label":"热点缓存","quote":"热点缓存　采用 Cache Aside 模式，商铺更新与缓存重建按商铺 ID 共用分布式锁，数据库提交后在锁内删除缓存，防止旧值回填。通过空值缓存缓解穿透，结合逻辑过期与互斥重建缓解缓存击穿。","follow":["持同一把锁能保证强一致吗？数据库提交后删缓存失败还有什么窗口？"],"speech":"雅鉴走 Cache Aside，商铺更新与缓存重建用相同的商铺锁，提交数据库后仍持锁删除，压住旧重建晚回填。逻辑过期会先返旧值，删缓存失败和锁提前失效仍有窗口。生产可加可靠失效重试，并用 TTL 和对账限制影响。","links":[["雅鉴更新和重建共锁","project-flows.html?question=y-cache-consistency&answer=1#interview"],["Cache Aside 原理","project-flows.html?question=c-cache-consistency&answer=1#interview"],["缓存读写图解","tea-backend.html#redis@129"]]},
-      {"label":"智能客服","quote":"智能客服　基于 LangChain4j 和百炼模型实现工具调用（Function Calling），支持商铺查询与到店预约。按登录身份隔离数据，用户确认预约草稿后再幂等写入 MySQL，避免重复预约。","follow":["模型能直接创建预约吗？重复提交怎样保证只有一条？"],"speech":"助手用 LangChain4j 调用读工具和草稿工具，主服务用登录身份核验归属。用户确认后独立接口提交，Redis 存会话，MySQL 用用户和 requestId 联合唯一键拦并发重复。生产上继续把工具授权、入参和审计固定在后端。","links":[["助手与用户确认","project-flows.html?question=y-tool-boundary&answer=1#interview"],["预约唯一键和重查","project-flows.html?question=y-res-id&answer=1#interview"],["权限与工具题库","interview-map.html#all-questions"]]}
+      {"label":"异步下单","quote":"异步下单　使用 Redis Lua 原子校验购买资格、预扣库存并写入 Outbox。Kafka 确认后删除待投递记录，未确认时按原订单号重投。消费端通过唯一约束和 MySQL 本地事务防止重复下单。","follow":["发送超时后为什么能重投？消费确认前进程宕机会重复扣库存吗？"],"speech":"Lua 同步写预扣和 Redis outbox。Kafka 发出但确认未知时保留事件，用原 orderId 重投。消费先查原订单并核对字段，再由一人一券唯一约束和 MySQL 事务兜底。生产还要按 Redis 恢复点对账，并明确异常消息的处置方式。","links":[["接口幂等方案横评","project-flows.html?question=c-idempotence&answer=1#interview"],["发送超时和重投","project-flows.html?question=y-kafka-timeout&answer=1#interview"],["订单消息防重原题","interview-recap.html#N37"],["Outbox 图解","tea-backend.html#kafka@456"],["幂等生产者仍会重投","project-flows.html?question=y-producer-repeat#interview"],["Outbox 还是消费积压","project-flows.html?question=y-backlog-source#interview"]]},
+      {"label":"压测与核对","quote":"压测与核对　在本地容器环境用 JMeter 以约 90 RPS 限速压测 60 秒，HTTP 受理接口 P95 为 9 ms。异步消费完成后核对 MySQL 与 Redis，确认受理的 5,399 笔订单全部落库，两端库存一致。","follow":["5399 笔是受理还是最终完成？9 ms 能算 Kafka 到 MySQL 的完整耗时吗？"],"speech":"那轮 JMeter 本机 32 线程，以约 90 RPS 限速 60 秒。Lua 预扣后异步消费，5,399 笔受理且最终都落库，两侧库存都是 94,601。9 ms 是 HTTP 受理 P95。生产容量还要在固定资源下测积压、排空和失败率。","links":[["秒杀受理主链路","project-flows.html?question=y-seckill&answer=1#interview"],["限速压测与对账","project-flows.html?question=c-engineering-toolchain&answer=1#interview"],["逐笔核对 5,399 单","project-flows.html?question=y-order-reconcile#interview"]]},
+      {"label":"热点缓存","quote":"热点缓存　采用 Cache Aside 模式，商铺更新与缓存重建按商铺 ID 共用分布式锁，数据库提交后在锁内删除缓存，防止旧值回填。通过空值缓存缓解穿透，结合逻辑过期与互斥重建缓解缓存击穿。","follow":["持同一把锁能保证强一致吗？数据库提交后删缓存失败还有什么窗口？"],"speech":"雅鉴走 Cache Aside，商铺更新与缓存重建用相同的商铺锁，提交数据库后仍持锁删除，压住旧重建晚回填。逻辑过期会先返旧值，删缓存失败和锁提前失效仍有窗口。生产可加可靠失效重试，并用 TTL 和对账限制影响。","links":[["雅鉴更新和重建共锁","project-flows.html?question=y-cache-consistency&answer=1#interview"],["Cache Aside 原理","project-flows.html?question=c-cache-consistency&answer=1#interview"],["缓存读写图解","tea-backend.html#redis@129"],["共锁能防哪些旧值","project-flows.html?question=y-rebuild-order#interview"]]},
+      {"label":"智能客服","quote":"智能客服　基于 LangChain4j 和百炼模型实现工具调用（Function Calling），支持商铺查询与到店预约。按登录身份隔离数据，用户确认预约草稿后再幂等写入 MySQL，避免重复预约。","follow":["模型能直接创建预约吗？重复提交怎样保证只有一条？"],"speech":"助手用 LangChain4j 调用读工具和草稿工具，主服务用登录身份核验归属。用户确认后独立接口提交，Redis 存会话，MySQL 用用户和 requestId 联合唯一键拦并发重复。生产上继续把工具授权、入参和审计固定在后端。","links":[["助手与用户确认","project-flows.html?question=y-tool-boundary&answer=1#interview"],["预约唯一键和重查","project-flows.html?question=y-res-id&answer=1#interview"],["权限与工具题库","interview-map.html#all-questions"],["预约同键异参","project-flows.html?question=y-res-payload#interview"]]}
     ]]
   ];
   function resumeMapView() {
@@ -6516,7 +6690,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
           </article>`).join('')}</div>
       </section>`).join('');
     return `<details class="surface resume-map" id="resume-map"${location.hash==='#resume-map'?' open':''}>
-      <summary>按简历逐条核对（${count} 条）</summary>${parts}
+      <summary>按简历逐条核对（${count} 条）</summary><div class="resume-links"><a href="project-flows.html?practice=resume#interview">闭卷练习 · 20 道简历追问 →</a></div>${parts}
     </details>`;
   }
   const codingPlanDays = [
@@ -6739,8 +6913,8 @@ SELECT shop_id, user_id, cnt FROM (
     const tools= `<div class="interview-banks" aria-label="题库范围">${button('interview-bank','按考点学习（'+T.all.length+'）',`data-value="topics" aria-pressed="${state.interview.bank==='topics'}"`)}${button('interview-bank',project().name+' · 项目深挖（'+D.interview[projectId()].length+'）',`data-value="project" aria-pressed="${state.interview.bank==='project'}"`)}${button('interview-bank','通用基础（'+D.interview.common.length+'）',`data-value="common" aria-pressed="${state.interview.bank==='common'}"`)}</div>
       ${interviewSyllabus()}
       ${interviewDaily()}
-      <details class="surface interview-plan"><summary>${state.interview.bank==='topics'?'学习范围、优先级与资料口径':'第一轮范围与学习说明 · 项目 12 题 ＋ 通用 12 题'}</summary><div class="row between"><div><h3>先完成一轮，再决定往哪里补</h3><p>${state.interview.bank==='topics'?'按上方考点顺序，先答基础题，再对照两个项目与追问。每次处理 1～3 题，达到本类目标后进入下一类。':'第一轮：选一个项目的 12 道先学题，再练通用基础的 12 道。每次只处理 1～3 题。'}</p></div><span class="badge">更新 ${e(guide.reviewDate)}</span></div>
-      <details><summary>学习顺序、分类目标与资料口径</summary><ol class="interview-study-steps"><li>先画项目主线，按“先学”目录逐题复述；卡住时从关联题补必要基础，再返回原题。</li><li>每题先答，再看第一层结论；需要解释时展开第二层原理，最后对照第三层项目证据与小练习。</li><li>按看答案前的表现反馈。连续两次跨日独立回答记为已掌握；到期后继续复述，按薄弱分类进入“再学”。</li></ol><p class="small">这里划定一轮准备范围，覆盖常见基础与两个项目的关键链路。岗位还可能考察其他内容，新反馈按主题增量补充；全部题目无需一次背完。</p><ul class="interview-coverage">${coverage}</ul><p class="small">${e(guide.sourceNote)} 原理以题内官方资料为核对入口，项目实现以源码为准；历史指标注明评测对象与限制。</p><h4>学习方式参考</h4><ul class="small">${(guide.references||[]).map(([url,label])=>`<li><a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)}</a></li>`).join('')}</ul><h4>题目主题线索</h4><ul class="small">${guide.samples.map(([url,label])=>`<li><a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)}</a></li>`).join('')}</ul></details></details>
+      <details class="surface interview-plan"><summary>${state.interview.bank==='topics'?'学习范围、优先级与资料口径':'第一轮范围与学习说明 · 项目与通用基础'}</summary><div class="row between"><div><h3>先完成一轮，再决定往哪里补</h3><p>${state.interview.bank==='topics'?'按上方考点顺序，先答基础题，再对照两个项目与追问。每次处理 1～3 题，达到本类目标后进入下一类。':'第一轮选一个项目，先练 12 道主线题，再练通用基础与简历追问。每次只处理 1～3 题。'}</p></div><span class="badge">更新 ${e(guide.reviewDate)}</span></div>
+      <details><summary>学习顺序、分类目标与资料口径</summary><ol class="interview-study-steps"><li>展开“按简历逐条核对”可集中练 20 道追问。先说自己实际完成的决策、失败案例和验证，再从关联题补基础。</li><li>每题先答，再看第一层结论；需要解释时展开第二层原理，最后对照第三层项目证据与小练习。</li><li>按看答案前的表现反馈。连续两次跨日独立回答记为已掌握；到期后继续复述，按薄弱分类进入“再学”。</li></ol><p class="small">这里划定一轮准备范围，覆盖常见基础与两个项目的关键链路。岗位还可能考察其他内容，新反馈按主题增量补充；全部题目无需一次背完。</p><ul class="interview-coverage">${coverage}</ul><p class="small">${e(guide.sourceNote)} 原理以题内官方资料为核对入口，项目实现以源码为准；历史指标注明评测对象与限制。</p><h4>学习方式参考</h4><ul class="small">${(guide.references||[]).map(([url,label])=>`<li><a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)}</a></li>`).join('')}</ul><h4>题目主题线索</h4><ul class="small">${guide.samples.map(([url,label])=>`<li><a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)}</a></li>`).join('')}</ul></details></details>
       <div class="interview-stages" aria-label="学习阶段">${stageButtons}</div>
       ${round.length&&done===round.length?'<div class="notice good">当前阶段已全部完成自评。可以先闭卷复述一题确认，再切换题库或进入下一阶段。</div>':''}
       <aside class="surface interview-directory" aria-label="面试题目目录">

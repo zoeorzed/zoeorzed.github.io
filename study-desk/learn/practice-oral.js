@@ -222,6 +222,25 @@
     ]
   };
 
+  const followups = {
+    metrics: [["拒绝后为何仍慢","project-flows.html?question=n-reject-latency#interview"]],
+    rerank: [["重排的真实增益","project-flows.html?question=n-rerank-baseline#interview"]],
+    route: [["意图纠偏的两道题","project-flows.html?question=n-intent-ablation#interview"],["三类问题与实际分支","project-flows.html?question=n-routing-scope#interview"]],
+    capacity: [["172 次受控回归","project-flows.html?question=n-load-rejection#interview"]],
+    parallel: [["按完成时刻保留结果","project-flows.html?question=n-deadline-sibling#interview"],["Future.get 与 JMM","project-flows.html?question=c-future-jmm#interview"]],
+    compress: [["多轮并发会乱序吗","project-flows.html?question=n-turn-order#interview"]],
+    outbox: [["幂等生产者仍会重投","project-flows.html?question=y-producer-repeat#interview"],["Outbox 还是消费积压","project-flows.html?question=y-backlog-source#interview"]],
+    receipt: [["逐笔核对 5,399 单","project-flows.html?question=y-order-reconcile#interview"]],
+    recall: [["多路候选怎样合并","project-flows.html?question=n-recall-merge#interview"]],
+    breaker: [["两种 30 秒预算","project-flows.html?question=n-budget-scope#interview"]],
+    trace: [["调用检索等于用对证据吗","project-flows.html?question=n-trace-evidence#interview"]],
+    evidence: [["Token 与实际延迟","project-flows.html?question=n-window-cost#interview"]],
+    shop: [["共锁能防哪些旧值","project-flows.html?question=y-rebuild-order#interview"]],
+    replay: [["事务何时提交与解锁","project-flows.html?question=y-tx-unlock#interview"]],
+    reserve: [["库存与唯一键各防什么","project-flows.html?question=y-stock-constraints#interview"]],
+    index: [["镜像与模型验收","project-flows.html?question=n-runtime-models#interview"]]
+  };
+
   window.practiceOral = topic => {
     const [question, lead, points, source] = talks[topic.id];
     const owner = topic.owner === 'yajian' ? '雅鉴生活志' : 'NexusOps';
@@ -231,6 +250,7 @@
         <p class="oral-lead">${lead}</p>
         ${points.map(([label, text]) => `<p><b>${label}</b>${text}</p>`).join('')}
         <small>${owner} · 核对依据　${source}</small>
+        ${(followups[topic.id] || []).map(([label,href]) => '<p><a href="'+href+'">继续追问 · '+label+' →</a></p>').join('')}
       </div>
     </details>`;
   };

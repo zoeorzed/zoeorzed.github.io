@@ -448,7 +448,7 @@ const rows = [
     '先能画出接收、入队、扩容、拒绝四步，再说明参数怎么用压测、排队时间和下游容量验证。区分代码配置和实测容量。',
     'AgentExecutionConfig.newExecutor · AgentOrchestrator.executeWithinDeadline',
     [source('concurrent','1780933294892806145'),jdk,gcInterview],'',
-    [['图解字典','有界线程池与拒绝策略','tea-backend.html#concurrency@1025'],['真实复盘','有界线程池与部分失败','interview-recap.html#A11'],['项目题库','为什么不让请求线程执行','project-flows.html?question=n-thread-pool#interview']]),
+    [['图解字典','有界线程池与拒绝策略','tea-backend.html#concurrency@1025'],['真实复盘','有界线程池与部分失败','interview-recap.html#A11'],['项目题库','为什么不让请求线程执行','project-flows.html?question=n-thread-pool#interview'],["项目题库","拒绝后为何仍慢","project-flows.html?question=n-reject-latency#interview"]]),
   q('deadline',0,nexus,['Java 并发'],'Java 并发','两个并行任务共用 30 秒，未完成的第一个还能等多久？',['统一计时','提交并行任务','只等待剩余时间'],
     '并行阶段已过 25 秒，第一个任务还没完成，第二个已经成功。未完成的第一个还能等多久，第二个结果怎么取？',
     {
@@ -465,7 +465,7 @@ const rows = [
     '并行预算覆盖领域编排，接口端到端耗时还包括检索和回答校验。',
     'AgentOrchestrator.executeWithinDeadline · cancel',
     [source('concurrent','1780933294909583361'),doc('JDK · Future','https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html')],'',
-    [['真实复盘','共享截止时间与中断隔离','interview-recap.html#A12'],['项目题库','Future.get 超时与 cancel(true)','project-flows.html?question=c-future#interview']]),
+    [['真实复盘','共享截止时间与中断隔离','interview-recap.html#A12'],['项目题库','Future.get 超时与 cancel(true)','project-flows.html?question=c-future#interview'],["项目题库","按完成时刻保留结果","project-flows.html?question=n-deadline-sibling#interview"],["项目题库","两种 30 秒预算","project-flows.html?question=n-budget-scope#interview"]]),
   q('springtx',0,ya,['Spring','MySQL'],'Spring / MySQL','已经扣了库存，保存订单抛异常，库存会怎样？',['Kafka 消费者','Spring 事务代理','扣库存与写订单'],
     'Kafka 消费者调用订单服务，MySQL 扣减成功，插入订单时抛出未捕获的运行时异常。请沿调用路径判断哪几次写入会回滚。',
     {
@@ -482,7 +482,7 @@ const rows = [
     ],
     '同类自调用绕过内层代理，已有外层事务仍然有效。差别在于这次调用不会新增内层注解要求的事务行为。',
     'OrderConsumer · VoucherOrderServiceImpl.createVoucherOrder',[springTx,source('spring','1780933295362568194')],'',
-    [['图解字典','事务与 undo log','tea-backend.html#mysql@441'],['真实复盘','Spring 事务失效场景','interview-recap.html#N03'],['学懂基础','Spring 事务陷阱','spring-basics.html']]),
+    [['图解字典','事务与 undo log','tea-backend.html#mysql@441'],['真实复盘','Spring 事务失效场景','interview-recap.html#N03'],['学懂基础','Spring 事务陷阱','spring-basics.html'],["项目题库","事务何时提交与解锁","project-flows.html?question=y-tx-unlock#interview"]]),
   q('outbox',0,ya,['Kafka','Redis','MySQL'],'Kafka / Redis','发送订单消息超时，这笔库存该怎么办？',['Redis 留待发事件','Kafka 发布与确认','消费落库'],
     '用户已拿到受理编号。发布器发消息后迟迟没收到 Kafka 确认，此时能认定订单失败并把库存加回去吗？',
     {
@@ -499,7 +499,7 @@ const rows = [
     '能逐个讲清 Redis、Kafka、MySQL 各自确认了什么。遇到失败先判断投递、消费和数据库状态。',
     'seckill.lua · OrderOutboxPublisher · OrderConsumer · createVoucherOrder',
     [source('mq','1801964482106564610'),doc('Apache Kafka · 官方文档','https://kafka.apache.org/documentation/')],'',
-    [['图解字典','Outbox 与消息可靠性','tea-backend.html#kafka@456'],['项目原理','秒杀 Outbox 故障练习','project-flows.html#outbox-failures'],['真实复盘','Redis 挂了订单会不会丢','interview-recap.html#N36']]),
+    [['图解字典','Outbox 与消息可靠性','tea-backend.html#kafka@456'],['项目原理','秒杀 Outbox 故障练习','project-flows.html#outbox-failures'],['真实复盘','Redis 挂了订单会不会丢','interview-recap.html#N36'],["项目题库","幂等生产者仍会重投","project-flows.html?question=y-producer-repeat#interview"]]),
   q('cache',0,ya,['Redis','MySQL'],'Redis / Redisson','同一家店的缓存，一个请求读到旧值，另一个读不到 key，分别怎么办？',['查询商铺','检查 Redis 值','回源或返回'],
     '假设商铺仍在营业。分别站在用户的角度说，这两种情况下谁能马上拿到结果，谁可能要等数据库。',
     {
@@ -517,7 +517,7 @@ const rows = [
     '区分热点失效与查询不存在的 key。说明过期时间在 JSON 还是 Redis key 上，以及互斥只能约束采用同一把锁的调用。',
     'CacheClient.queryWithLogicalExpire · ShopServiceImpl.update',
     [source('redis'),doc('Redis · 数据类型','https://redis.io/docs/latest/develop/data-types/')],'',
-    [['图解字典','缓存穿透、击穿与雪崩','tea-backend.html#redis@644'],['请求实验','商铺缓存请求实验室','spring-redis.html#lab'],['真实复盘','热点缓存怎么治理','interview-recap.html#A19']]),
+    [['图解字典','缓存穿透、击穿与雪崩','tea-backend.html#redis@644'],['请求实验','商铺缓存请求实验室','spring-redis.html#lab'],['真实复盘','热点缓存怎么治理','interview-recap.html#A19'],["项目题库","共锁能防哪些旧值","project-flows.html?question=y-rebuild-order#interview"]]),
   q('login',0,ya,['Spring','Java 并发','Redis'],'Spring / ThreadLocal','同一条工作线程先后处理两个人的请求，怎样避免串号？',['token','Redis Hash 与续期','ThreadLocal 与鉴权'],
     '用户甲的请求刚结束，线程又接到用户乙访问受保护接口的请求。请从乙带来的 token 讲到业务代码拿到的用户。',
     {
@@ -552,7 +552,7 @@ const rows = [
     '区分执行过程不会被其他命令插入、脚本运行时错误与跨存储一致性。Redis 预扣和后续 MySQL 事务要分别讨论。',
     'seckill.lua · VoucherOrderServiceImpl.seKillVoucher',
     [source('redis','1780933295618420738'),doc('Redis · Lua 脚本','https://redis.io/docs/latest/develop/programmability/eval-intro/')],'',
-    [['图解字典','秒杀 Lua 扣库存','tea-backend.html#seckill@763'],['真实复盘','秒杀解决思路拆解','interview-recap.html#A16'],['项目题库','Lua 原子性与回滚边界','project-flows.html?question=y-lua#interview']]),
+    [['图解字典','秒杀 Lua 扣库存','tea-backend.html#seckill@763'],['真实复盘','秒杀解决思路拆解','interview-recap.html#A16'],['项目题库','Lua 原子性与回滚边界','project-flows.html?question=y-lua#interview'],["项目题库","库存与唯一键各防什么","project-flows.html?question=y-stock-constraints#interview"]]),
   q('index',0,ya,['MySQL'],'MySQL 索引','两个请求都查到“还没买过”，最后能插入两条订单吗？',['两个并发写入','联合唯一索引','数据库拒绝重复'],
     '两个事务同时替同一用户买同一张券，生成的订单 ID 不同。你会用哪组列定义这笔购买的唯一性？',
     {
@@ -605,7 +605,7 @@ const rows = [
     '能说出 Redis key 的用户与会话维度，并画出快照、外部模型调用和原子提交之间的边界。',
     'MemoryManager.compress · memory-compress.lua',
     [source('redis','1780933295593254915'),source('agent','2052284774613004289')],'',
-    [['真实复盘','为何用 Lua 对比消息快照','interview-recap.html#A13'],['项目题库','生成摘要期间并发写新消息','project-flows.html?question=n-memory-race#interview']]),
+    [['真实复盘','为何用 Lua 对比消息快照','interview-recap.html#A13'],['项目题库','生成摘要期间并发写新消息','project-flows.html?question=n-memory-race#interview'],["项目题库","多轮并发会乱序吗","project-flows.html?question=n-turn-order#interview"]]),
   q('rag',0,nexus,['AI 应用'],'RAG / 检索','NexusOps 怎么决定检索，混合检索为什么有用？',['意图与检索决策','混合召回与重排','生成与校验'],
     '用户先说“你好”，再问一个具体的故障错误码。两次请求各怎样决定要不要检索？具体错误码和换一种说法的故障描述，各适合用什么信号查？',
     {
@@ -623,7 +623,7 @@ const rows = [
     '能画出每阶段输入输出，解释是否用到模型，并用一个失败样例说明怎么定位。汇报指标时交代样本、分母、判分规则和限制。',
     'EchoMindController.chat · KnowledgeToolManager · AnswerVerifier',
     [source('agent','2052284775367979010'),doc('牛客 · AI 应用开发面经','https://api-cdn.nowcoder.com/feed/main/detail/40920533fad14136bff01c3928c7e953?sourceSSR=post')],'',
-    [['真实复盘','RAG 完整链路与融合','interview-recap.html#N05'],['项目原理','重排算法与回退','project-flows.html#algorithm-rerank']]),
+    [['真实复盘','RAG 完整链路与融合','interview-recap.html#N05'],['项目原理','重排算法与回退','project-flows.html#algorithm-rerank'],["项目题库","重排的真实增益","project-flows.html?question=n-rerank-baseline#interview"],["项目题库","多路候选怎样合并","project-flows.html?question=n-recall-merge#interview"],["项目题库","Token 与实际延迟","project-flows.html?question=n-window-cost#interview"]]),
   q('routing',0,nexus,['AI 应用'],'意图 / 回归','一句话包含两个问题，怎么拆分和验证？',['识别领域与实体','分派子任务','按子任务验收'],
     '用户说“应用频繁闪退，而且昨天多扣了一笔钱”。交给两个处理分支时，“昨天”该跟着谁走？你会怎样验证？',
     {
@@ -639,7 +639,7 @@ const rows = [
     '简历中的结论限于选定样本的已知问题回归。能解释失败样本如何复跑，以及新增输入要怎么补测。',
     'IntentRecognizer · AgentOrchestrator · docs/answer-quality-2026-09-21.md',
     [source('agent')],'',
-    [['评测证据','闪退加多扣款复核案例','project-evaluation.html?case=compound_crash_charge&run=second#cases'],['真实复盘','12 条合并请求三轮回归','interview-recap.html#N30']]),
+    [['评测证据','闪退加多扣款复核案例','project-evaluation.html?case=compound_crash_charge&run=second#cases'],['真实复盘','12 条合并请求三轮回归','interview-recap.html#N30'],["项目题库","意图纠偏的两道题","project-flows.html?question=n-intent-ablation#interview"],["项目题库","三类问题与实际分支","project-flows.html?question=n-routing-scope#interview"]]),
   q('tools',0,ya,['AI 应用','MySQL'],'Function Calling','同一份预约草稿连点两次确认，会写入几笔？',['模型选择工具','服务端构造草稿','确认并幂等落库'],
     '用户已经登录，两次请求使用同一个 requestId。沿着模型生成草稿到业务接口落库的过程，指出身份和幂等分别由谁保证。',
     {
@@ -656,7 +656,7 @@ const rows = [
     '先明确工具输入、认证身份来源、真正写库的入口和幂等键。不同项目的工具调度方式分别讲。',
     'AssistantBusinessController · ReservationService · yajian-reservation.sql',
     [source('agent','2052284775367979010')],'',
-    [['项目原理','Function Calling 四段报文','project-flows.html?project=yajian&module=tools#technology-modules'],['真实复盘','Function Calling 原理','interview-recap.html#N18']]),
+    [['项目原理','Function Calling 四段报文','project-flows.html?project=yajian&module=tools#technology-modules'],['真实复盘','Function Calling 原理','interview-recap.html#N18'],["项目题库","预约同键异参","project-flows.html?question=y-res-payload#interview"]]),
   q('springmvc',0,nexus,['Spring'],'Spring MVC / IoC','一次 POST /chat 怎么走到记忆服务？',['HTTP 请求','Controller','注入的记忆服务'],
     '服务已经启动，用户连续发来两次聊天请求。哪些对象是在启动时装配的？每次请求进来又会执行哪些步骤？',
     {
@@ -673,7 +673,7 @@ const rows = [
     '能画出请求分发与构造器注入。注解处理、Bean 生命周期和自动配置作为进一步追问。',
     'EchoMindController.chat · MemoryManager.getContext',
     [source('spring','1780933295400316930'),source('spring','1780933295329013762')],'',
-    [['学懂基础','Spring 从请求到容器','spring-basics.html'],['项目题库','从 /chat 到返回完整链路','project-flows.html?question=n-request#interview']]),
+    [['学懂基础','Spring 从请求到容器','spring-basics.html'],['项目题库','从 /chat 到返回完整链路','project-flows.html?question=n-request#interview'],["项目题库","调用检索等于用对证据吗","project-flows.html?question=n-trace-evidence#interview"]]),
   q('jmeter',0,ya,['性能排查','Kafka'],'压测 / 验证','秒杀接口的 P95 是 9 毫秒，订单多久能在数据库里查到？',['施加请求负载','统计接口响应','等待消费后对账'],
     '面试官让你解释简历上的数字。先说明这 9 毫秒从哪里量到哪里，再说还缺哪一段数据。',
     {
@@ -689,7 +689,7 @@ const rows = [
     ],
     '可以报简历里的 5399 笔受理和 9 ms P95，随即说明它们属于这次本地压测。实测能力还受并发配置、运行环境和库存等条件影响。',
     '简历「秒杀异步下单与压测」',[source('mq')],'',
-    [['图解字典','消费积压与削峰','tea-backend.html#kafka@829'],['项目题库','JMeter 压测与工程链路','project-flows.html?question=c-engineering-toolchain&answer=1#interview']]),
+    [['图解字典','消费积压与削峰','tea-backend.html#kafka@829'],['项目题库','JMeter 压测与工程链路','project-flows.html?question=c-engineering-toolchain&answer=1#interview'],["项目题库","逐笔核对 5,399 单","project-flows.html?question=y-order-reconcile#interview"]]),
   q('gc',1,'',['JVM'],'JVM / GC','两个对象只剩彼此引用，JVM 能回收它们吗？',['从 GC Roots 出发','识别仍可达对象','回收不可达对象'],
     'A 引用 B，B 也引用 A，程序的其他部分都无法再到达它们。判断它们还有没有回收资格，并说明依据。',
     {
@@ -774,7 +774,7 @@ const rows = [
     ],
     '先区分可见性、有序性和原子性，再根据面试追问补 CAS、ABA 和竞争下的重试。',
     '通用考点 · Java 并发',[source('concurrent'),doc('Java 语言规范 · 内存模型','https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html')],'',
-    [['图解字典','线程安全与 volatile','tea-backend.html#concurrency@49'],['项目题库','volatile、synchronized 与原子类','project-flows.html?question=c-volatile#interview']]),
+    [['图解字典','线程安全与 volatile','tea-backend.html#concurrency@49'],['项目题库','volatile、synchronized 与原子类','project-flows.html?question=c-volatile#interview'],["项目题库","Future.get 与 JMM","project-flows.html?question=c-future-jmm#interview"]]),
   q('sync-aqs',1,'',['Java 并发'],'synchronized / AQS','高并发下 synchronized 和 ReentrantLock 怎么选？锁升级与 AQS 各怎么工作？',['对比两者能力差异','复述锁升级路径','讲清 AQS state 与队列'],
     '接口里有一段结算临界区，既希望支持“抢不到锁超过 200ms 就快速失败”，又希望避免死锁。你会选 synchronized 还是 ReentrantLock？它们底层机制有何不同？',
     {
@@ -877,7 +877,7 @@ const rows = [
     ],
     '会画 Controller、Service、Mapper、MySQL 四层。能给条件装配和参数绑定各举一个例子。',
     '通用考点 · Spring Boot、MyBatis',[source('spring'),doc('MyBatis · Mapper XML','https://mybatis.org/mybatis-3/sqlmap-xml.html')],'',
-    [['学懂基础','Spring 从请求到容器','spring-basics.html'],['项目题库','Spring Boot 自动装配','project-flows.html?question=c-boot#interview'],['项目题库','MyBatis 参数绑定','project-flows.html?question=c-mybatis#interview']]),
+    [['学懂基础','Spring 从请求到容器','spring-basics.html'],['项目题库','Spring Boot 自动装配','project-flows.html?question=c-boot#interview'],['项目题库','MyBatis 参数绑定','project-flows.html?question=c-mybatis#interview'],["项目题库","镜像与模型验收","project-flows.html?question=n-runtime-models#interview"]]),
   q('tcp-handshake',1,'',['计算机网络'],'计算机网络 / TCP','第三次握手的 ACK 丢了，谁还在等？',['写出两端状态','跟踪双方初始序号','判断重传后的变化'],
     '客户端收到了 SYN+ACK，发出最后的 ACK。假设该 ACK 在路上丢失，客户端暂时也不发数据。分别站在两端说，此时连接是什么状态。',
     {
@@ -1097,7 +1097,7 @@ WHERE rn <= 3;`,
     '记住面试加分点：先报 `N+1` 与 `2N` / `N*(1+WT/ST)`，紧接着补一句“公式只是初始估值，线上按压测和下游瓶颈动态校准”。',
     '布丁不丁 · 高频后端八股清单',
     [source('concurrent'),doc('布丁不丁 · 高频后端八股与手撕','https://www.xiaohongshu.com/discovery/item/6b1fdab6000000001100ed76?source=webshare&xhsshare=pc_web&xsec_token=ABxgikOAdVHeZkvUlFjSYGxbPvZGfQBfQ_vH_Tk2zfl_c=&xsec_source=pc_share')],'',
-    [['图解字典','线程池：线程不是越多越好','tea-backend.html#threads@816'],['图解字典','有界线程池与拒绝策略','tea-backend.html#concurrency@1025']]),
+    [['图解字典','线程池：线程不是越多越好','tea-backend.html#threads@816'],['图解字典','有界线程池与拒绝策略','tea-backend.html#concurrency@1025'],["项目题库","172 次受控回归","project-flows.html?question=n-load-rejection#interview"]]),
   q('mysql-logs',1,'',['MySQL'],'MySQL 三大日志','redo log、undo log 和 binlog 各管什么？为什么需要两阶段提交？',['分别定位三类日志职责','还原 WAL 与崩溃恢复','用反证法讲清两阶段提交'],
     '一笔订单事务刚返回提交成功，服务器就突然断电，数据页还没来得及刷回磁盘。重启后 InnoDB 靠什么恢复？如果不做两阶段提交，主从库会出现什么偏差？',
     {
@@ -1148,7 +1148,7 @@ WHERE rn <= 3;`,
     '把“顺序写 + PageCache + 零拷贝 + 批量”四个机制和“内存易失 vs 落盘解耦”的对比讲透。',
     '布丁不丁 · 高频后端八股清单',
     [source('mq'),doc('Apache Kafka · Design','https://kafka.apache.org/documentation/#design'),doc('布丁不丁 · 高频后端八股与手撕','https://www.xiaohongshu.com/discovery/item/6b1fdab6000000001100ed76?source=webshare&xhsshare=pc_web&xsec_token=ABxgikOAdVHeZkvUlFjSYGxbPvZGfQBfQ_vH_Tk2zfl_c=&xsec_source=pc_share')],'',
-    [['图解字典','批量与零拷贝','tea-backend.html#kafka@1083'],['图解字典','消息与异步削峰','tea-backend.html#kafka@38']]),
+    [['图解字典','批量与零拷贝','tea-backend.html#kafka@1083'],['图解字典','消息与异步削峰','tea-backend.html#kafka@38'],["项目题库","Outbox 还是消费积压","project-flows.html?question=y-backlog-source#interview"]]),
   q('rate-limit',1,'',['系统设计','Redis'],'限流算法','固定窗口、滑动窗口、漏桶和令牌桶怎么选？分别扛不扛突发流量？',['指出固定窗口临界突刺','对比漏桶与令牌桶差异','给出分布式 Redis 实现'],
     '秒杀接口限流 100 QPS。用固定窗口为什么可能在 1 秒内放进 200 个请求？如果既要限制长期平均速率，又允许短时适度突发，应该选漏桶还是令牌桶？',
     {
