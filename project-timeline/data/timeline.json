@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-19T12:10:28.381Z",
+  "syncedAt": "2026-12-19T12:22:56.040Z",
   "projects": [
     {
       "id": "study-desk",
@@ -7,8 +7,8 @@
       "color": "#117857",
       "description": "后端知识整理与面试复习",
       "icon": "book",
-      "commitCount": 50,
-      "chainCount": 10,
+      "commitCount": 51,
+      "chainCount": 11,
       "updated": "2026-12-19"
     },
     {
@@ -23,12 +23,12 @@
     },
     {
       "id": "echomind",
-      "name": "EchoMindJava",
+      "name": "NexusOps",
       "color": "#6553c4",
-      "description": "多智能体协作与知识检索",
+      "description": "EchoMindJava · 多领域问答与 Agent 编排",
       "icon": "terminal",
       "commitCount": 26,
-      "chainCount": 5,
+      "chainCount": 8,
       "updated": "2026-12-19"
     },
     {
@@ -63,6 +63,108 @@
     }
   ],
   "chains": [
+    {
+      "id": "desk-resume-evidence",
+      "projectId": "study-desk",
+      "title": "把投递版的 14 条简历陈述接到口述练习和评测报告",
+      "date": "2026-12-19",
+      "status": "completed",
+      "tags": [
+        "面试复习",
+        "简历核对",
+        "NexusOps"
+      ],
+      "motivation": "把每条技术陈述对应到可以复述的场景、追问和实验依据。",
+      "changes": [
+        "对齐 5 条技能、5 条 NexusOps 经历与 4 条雅鉴经历，保留原题标识、学习记录和复盘入口。",
+        "在评测台区分历史复核、意图分类、重排对照及发布验证，补齐证据链接与搜索关键词。"
+      ],
+      "nextSteps": [
+        "闭卷解释 147 项测试、172 次进程内请求与 24 次 HTTP 故障请求的区别。"
+      ],
+      "commits": [
+        "d8b4ad7",
+        "97c6d8b",
+        "9a80a4d",
+        "4a5bdb5"
+      ],
+      "prevChainIds": [
+        "desk-practice-and-map",
+        "echo-release-20261219"
+      ]
+    },
+    {
+      "id": "echo-release-20261219",
+      "projectId": "echomind",
+      "title": "NexusOps 发布验证通过 147 项 Java 测试与 15 项编排检查",
+      "date": "2026-12-19",
+      "status": "completed",
+      "tags": [
+        "持续集成",
+        "Redis",
+        "Agent"
+      ],
+      "motivation": "确认测试实际执行了哪些分支，并区分受控回归和真实 HTTP 演练。",
+      "changes": [
+        "Java CI #12 在 JDK 21 和 Redis 7.4.2 下通过 147 项测试，含 10 项真实 Redis 集成，零跳过。另用模型替身运行 172 次进程内请求，同池恢复阶段成功 40/40。",
+        "补齐标准镜像和 RAG 镜像验证。复算 19 类合成单标签意图样本，组合策略命中 184/190（96.8%）。"
+      ],
+      "nextSteps": [
+        "补充未参与调试的复合意图和边界样本，单独统计误路由。"
+      ],
+      "commits": [
+        "486f156"
+      ],
+      "prevChainIds": [
+        "echo-rag-windows"
+      ]
+    },
+    {
+      "id": "echo-rag-windows",
+      "projectId": "echomind",
+      "title": "用相同候选对照四种重排窗口，输入 Token 减少 20.5%",
+      "date": "2026-12-18",
+      "status": "completed",
+      "tags": [
+        "RAG",
+        "证据窗口",
+        "重排"
+      ],
+      "motivation": "只改变送入重排器的证据窗口，观察输入成本、排序和证据完整度。",
+      "changes": [
+        "20 题每题固定 5 条候选。将 512 字符前缀改为按查询取 256 字符动态窗口，输入从 17,117 降到 13,603 Token，目标段首位命中从 18/20 到 19/20。",
+        "动态组有 4 题回退至融合排序，计入 19/20。标注证据完整可见从 20/20 降至 18/20。"
+      ],
+      "nextSteps": [
+        "针对跨窗口的多条件题检查截断位置和证据缺失。"
+      ],
+      "commits": [],
+      "prevChainIds": [
+        "echo-rag-retrieval"
+      ]
+    },
+    {
+      "id": "echo-rag-retrieval",
+      "projectId": "echomind",
+      "title": "对照 BM25、BGE 混合检索与两种重排方式",
+      "date": "2026-12-18",
+      "status": "completed",
+      "tags": [
+        "BM25",
+        "BGE",
+        "Cross-Encoder"
+      ],
+      "motivation": "分开验证候选召回与目标段重排，定位未命中的环节。",
+      "changes": [
+        "结合词法和向量分数，保留全量余弦扫描作为小规模基线。标准镜像可用哈希向量，RAG 镜像可挂载本地模型。",
+        "对照本地 Cross-Encoder 和 LLM 整组排序。重排失败或有效候选不足时回退至融合排序。"
+      ],
+      "nextSteps": [],
+      "commits": [],
+      "prevChainIds": [
+        "echo-drill"
+      ]
+    },
     {
       "id": "cards-v4-sync-map",
       "projectId": "backend-cards",
@@ -657,9 +759,7 @@
         "接入 Marker 文档解析流水线，补齐意图、路由与分层记忆回归测试。",
         "清理仓库内无关的个人复习材料与过时忽略规则，保持开源仓库干净。"
       ],
-      "nextSteps": [
-        "补齐 Micrometer 与 Grafana 运行时监控并进行过载压测演练。"
-      ],
+      "nextSteps": [],
       "commits": [
         "233be3d",
         "5317e1f",
@@ -850,6 +950,47 @@
   ],
   "entries": [
     {
+      "kind": "chain",
+      "id": "desk-resume-evidence",
+      "projectId": "study-desk",
+      "date": "2026-12-19",
+      "timestamp": 1797682932000,
+      "commits": [
+        {
+          "hash": "d8b4ad76f4c0ec2355f2e03f8c21914be66b50c7",
+          "shortHash": "d8b4ad7",
+          "date": "2026-12-19",
+          "timestamp": 1797682932000,
+          "subject": "docs: align interview cards and evaluation evidence with NexusOps 486f156",
+          "body": ""
+        },
+        {
+          "hash": "97c6d8bf6436c955ac03c2f816b19d24219c1aaa",
+          "shortHash": "97c6d8b",
+          "date": "2026-12-19",
+          "timestamp": 1797682209000,
+          "subject": "feat: redesign study-desk intro layout and support hub query search",
+          "body": ""
+        },
+        {
+          "hash": "9a80a4dd7c260920c881aa6918878df4504ea744",
+          "shortHash": "9a80a4d",
+          "date": "2026-12-19",
+          "timestamp": 1797682209000,
+          "subject": "docs: refine BM25 inverted index and RAG oral explanations",
+          "body": ""
+        },
+        {
+          "hash": "4a5bdb51ca17ed8c0d5fe65817c65a6eed3ee6a2",
+          "shortHash": "4a5bdb5",
+          "date": "2026-12-18",
+          "timestamp": 1797596308000,
+          "subject": "feat: sync 2026-12-18 RAG upgrades, add dynamic evidence window lab and 21 oral answer cards",
+          "body": ""
+        }
+      ]
+    },
+    {
       "kind": "raw",
       "id": "1c1d368345aa1ca0e840a496d1e7820a6b3d05fc",
       "projectId": "curio-gallery",
@@ -884,42 +1025,8 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "97c6d8bf6436c955ac03c2f816b19d24219c1aaa",
-      "projectId": "study-desk",
-      "date": "2026-12-19",
-      "timestamp": 1797682209000,
-      "commits": [
-        {
-          "hash": "97c6d8bf6436c955ac03c2f816b19d24219c1aaa",
-          "shortHash": "97c6d8b",
-          "date": "2026-12-19",
-          "timestamp": 1797682209000,
-          "subject": "feat: redesign study-desk intro layout and support hub query search",
-          "body": ""
-        }
-      ]
-    },
-    {
-      "kind": "raw",
-      "id": "9a80a4dd7c260920c881aa6918878df4504ea744",
-      "projectId": "study-desk",
-      "date": "2026-12-19",
-      "timestamp": 1797682209000,
-      "commits": [
-        {
-          "hash": "9a80a4dd7c260920c881aa6918878df4504ea744",
-          "shortHash": "9a80a4d",
-          "date": "2026-12-19",
-          "timestamp": 1797682209000,
-          "subject": "docs: refine BM25 inverted index and RAG oral explanations",
-          "body": ""
-        }
-      ]
-    },
-    {
-      "kind": "raw",
-      "id": "486f156230714b51a8a4d0ba7853711734d988bf",
+      "kind": "chain",
+      "id": "echo-release-20261219",
       "projectId": "echomind",
       "date": "2026-12-19",
       "timestamp": 1797681203000,
@@ -935,21 +1042,20 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "4a5bdb51ca17ed8c0d5fe65817c65a6eed3ee6a2",
-      "projectId": "study-desk",
+      "kind": "chain",
+      "id": "echo-rag-windows",
+      "projectId": "echomind",
       "date": "2026-12-18",
-      "timestamp": 1797596308000,
-      "commits": [
-        {
-          "hash": "4a5bdb51ca17ed8c0d5fe65817c65a6eed3ee6a2",
-          "shortHash": "4a5bdb5",
-          "date": "2026-12-18",
-          "timestamp": 1797596308000,
-          "subject": "feat: sync 2026-12-18 RAG upgrades, add dynamic evidence window lab and 21 oral answer cards",
-          "body": ""
-        }
-      ]
+      "timestamp": 1797552000000,
+      "commits": []
+    },
+    {
+      "kind": "chain",
+      "id": "echo-rag-retrieval",
+      "projectId": "echomind",
+      "date": "2026-12-18",
+      "timestamp": 1797552000000,
+      "commits": []
     },
     {
       "kind": "chain",

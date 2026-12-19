@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="EchoMindJava 的客服回归、检索诊断和证据复核工作台。">
-  <title>EchoMindJava 评测台</title>
+  <title>NexusOps 评测台</title>
   <style>:root {
   color-scheme: light dark;
   --bg: #f6f7f8;
@@ -302,9 +302,9 @@ dialog::backdrop { background: #0b1a1f88; }
 <body>
   <a class="skip" href="#workspace">跳到工作区</a>
   <aside class="sidebar" aria-label="工作台导航">
-    <a href="#overview" class="brand" aria-label="EchoMindJava 评测台总览">
+    <a href="#overview" class="brand" aria-label="NexusOps 评测台总览">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span><strong>EchoMindJava</strong><small>评测工作台</small></span>
+      <span><strong>NexusOps</strong><small>评测工作台</small></span>
     </a>
     <nav class="nav">
       <a href="#overview" data-nav="overview"><span aria-hidden="true">▦</span>评测总览</a>
@@ -652,7 +652,7 @@ dialog::backdrop { background: #0b1a1f88; }
     const focusId = 'compound_crash_charge';
     const focus = dataset.chat_cases.find(item => item.id === focusId);
     const partial = selected.collectionState === 'interrupted' || (selected.kind === 'live' && !selected.report.completed_at);
-    return `${pageTitle('EchoMindJava 评测台', '逐题复核项目回答，沿着证据和 Trace 定位问题。')}${pairControls()}
+    return `${pageTitle('NexusOps 评测台', '对照 EchoMindJava 历史回答、发布验证和单次请求 Trace。')}${pairControls()}
       ${partial ? '<p class="notice warning">当前选中的是部分采集结果。检查比例只覆盖已有记录。</p>' : ''}
       <div class="metrics">${signals.join('')}</div>
       <div class="overview">
@@ -663,7 +663,16 @@ dialog::backdrop { background: #0b1a1f88; }
         <section class="panel"><div class="panel-heading"><div><h2>三轮内容复核</h2><p class="muted small">${esc(archive.runs[0].report.dataset_id)} · 每轮 12 条</p></div></div>${steps}</section>
       </div>
       <section class="panel"><div class="panel-heading"><div><h2>发版前评测，上线后监控</h2><p class="muted">固定题集与 Judge 回归回答质量。上线后通过 Prometheus、Grafana 和单请求 Trace 定位运行故障。</p></div>
-        <a class="button compact" href="#observability">看故障注入与恢复 →</a></div></section>
+        <a class="button compact" href="#observability">看故障注入与恢复 →</a></div>
+        <details id="release-evidence"><summary>2026-12-19 发布验证 · 147 项 Java 测试通过</summary>
+          <p class="muted small">以下结果来自独立实验，切换上方历史轮次不会改变这些数字。</p>
+          <ul class="detail-list">
+            <li><strong>工程回归</strong>　147 项中包含 10 项真实 Redis 集成测试，零跳过。另用模型替身在进程内运行 172 次编排请求，15 项检查通过，同一执行器恢复阶段成功 40/40。</li>
+            <li><strong>意图识别</strong>　19 类各 10 条合成单标签样本，组合策略命中 184/190（96.8%）。该结果只衡量意图分类。</li>
+            <li><strong>重排窗口</strong>　20 题各固定 5 条候选，从 512 字符前缀改为 256 字符动态窗口，重排输入从 17,117 降至 13,603 Token（减少 20.5%）。目标段首位命中从 18/20 升至 19/20，标注证据完整可见从 20/20 降至 18/20。动态组有 4 题回退至融合排序，计入最终结果。</li>
+          </ul>
+          <div class="button-row"><a class="button compact" target="_blank" rel="noopener noreferrer" href="https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/release-verification.md">发布验证 ↗</a><a class="button compact" target="_blank" rel="noopener noreferrer" href="https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/intent-evaluation.md">意图消融 ↗</a><a class="button compact" target="_blank" rel="noopener noreferrer" href="https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/rag-ranking.md">混合检索 ↗</a><a class="button compact" target="_blank" rel="noopener noreferrer" href="https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/rag-windows.md">窗口对照 ↗</a><a class="button compact" target="_blank" rel="noopener noreferrer" href="https://github.com/zoeorzed/NexusOps/blob/486f156230714b51a8a4d0ba7853711734d988bf/docs/observability-drill-report.md">故障演练 ↗</a><a class="button compact" target="_blank" rel="noopener noreferrer" href="https://github.com/zoeorzed/NexusOps/actions/runs/50484133131">Java CI #12 ↗</a></div>
+        </details></section>
       <section class="panel"><div class="panel-heading"><div><h2>我的内容复核</h2><p class="muted small">${esc(selected.label)} · 已完成 ${manual.complete}/${manual.total} 题 · 有问题 ${manual.withIssues} 题</p></div>
         <button class="button compact" data-action="open-manual">查看复核用例</button></div>
         <div class="segments manual-progress" aria-label="已完成 ${manual.complete} 道，已开始 ${manual.started} 道，全部 ${manual.total} 道"><span class="good" style="width:${manual.complete / manual.total * 100}%"></span><span class="caveat" style="width:${(manual.started - manual.complete) / manual.total * 100}%"></span></div>${changedCounts}</section>
@@ -995,7 +1004,7 @@ dialog::backdrop { background: #0b1a1f88; }
             <tr><th scope="row">Token<br>prompt / completion</th><td>128,094 / 5,419</td><td>109,908 / 6,965</td><td>129,857 / 5,594</td></tr>
           </tbody>
         </table></div>
-        <p class="muted small drill-note">表中 P95 来自各批 24 个响应的 <code>latency_ms</code>，按最近秩取值。图中分位数用一分钟滚动窗口的直方图估算。Token 来自真实 DeepSeek Usage，包含阶段内经网关完成的模型调用。</p>
+        <p class="muted small drill-note">故障批次 24 个请求均返回 HTTP 200，Trace 中有 9 次超时、9 次拒绝，另 6 条无工具错误。恢复后超时和拒绝归零，Chat P95 仍为 4.110 秒。表中 P95 来自各批 24 个响应的 <code>latency_ms</code>，按最近秩取值。图中分位数用一分钟滚动窗口的直方图估算。Token 来自真实 DeepSeek Usage，包含阶段内经网关完成的模型调用。</p>
       </section>
       <section class="panel" aria-labelledby="drill-traces">
         <h2 id="drill-traces">从两条告警下钻到 Agent 线程池</h2>

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T12:10:29.668Z",
+  "generatedAt": "2026-12-19T12:22:59.892Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -37,6 +37,28 @@
       "icon": "github",
       "links": {
         "liveUrl": "https://github.com/zoeorzed"
+      }
+    },
+    {
+      "name": "简历核对",
+      "note": "对照投递版的 14 条原话、追问和口述答案",
+      "group": "复习深链",
+      "icon": "book",
+      "links": {
+        "liveUrl": "https://zoeorzed.github.io/study-desk/learn/project-flows.html#resume-map",
+        "localUrl": "http://127.0.0.1:4175/learn/project-flows.html#resume-map",
+        "fileUrl": "../study-desk/dist/learn/project-flows.html#resume-map"
+      }
+    },
+    {
+      "name": "项目评测",
+      "note": "查看 NexusOps 发布验证、检索对照与故障演练",
+      "group": "复习深链",
+      "icon": "book",
+      "links": {
+        "liveUrl": "https://zoeorzed.github.io/study-desk/learn/project-evaluation.html#overview",
+        "localUrl": "http://127.0.0.1:4175/learn/project-evaluation.html#overview",
+        "fileUrl": "../study-desk/dist/learn/project-evaluation.html#overview"
       }
     },
     {
@@ -92,16 +114,29 @@
       "role": "project",
       "timelineProjectId": "study-desk",
       "stats": {
-        "commitCount": 50,
-        "chainCount": 10,
-        "rawCount": 3,
+        "commitCount": 51,
+        "chainCount": 11,
+        "rawCount": 0,
         "updated": "2026-12-19",
         "latestCommit": {
           "date": "2026-12-19",
-          "timestamp": 1797682209000,
-          "title": "feat: redesign study-desk intro layout and support hub query search"
+          "timestamp": 1797682932000,
+          "title": "docs: align interview cards and evaluation evidence with NexusOps 486f156"
         },
         "chains": [
+          {
+            "id": "desk-resume-evidence",
+            "projectId": "study-desk",
+            "name": "我的学习书桌",
+            "color": "#117857",
+            "title": "把投递版的 14 条简历陈述接到口述练习和评测报告",
+            "date": "2026-12-19",
+            "version": "",
+            "motivation": "把每条技术陈述对应到可以复述的场景、追问和实验依据。",
+            "nextSteps": [
+              "闭卷解释 147 项测试、172 次进程内请求与 24 次 HTTP 故障请求的区别。"
+            ]
+          },
           {
             "id": "desk-practice-and-map",
             "projectId": "study-desk",
@@ -126,19 +161,6 @@
             "motivation": "上线 GitHub Pages 后需要支持根路径跨站与概念卡深链跳转；同时手机暗夜实测发现首页主卡、子页激活按钮过亮、导图下拉框呈纯白且首页顶栏堆叠成 4 行。",
             "nextSteps": [
               "结合已入库的第 18 集微服务与手机暗夜体验继续推进真题闭卷复盘。"
-            ]
-          },
-          {
-            "id": "desk-tea-ep18",
-            "projectId": "study-desk",
-            "name": "我的学习书桌",
-            "color": "#117857",
-            "title": "新增后端图解课第 18 集（微服务）28 张精选关键帧",
-            "date": "2026-12-14",
-            "version": "",
-            "motivation": "补齐后端图解课微服务专题的图文对照章节，方便结合真实架构演进脉络复盘微服务拆分与治理要点。",
-            "nextSteps": [
-              "结合微服务章节继续过完本轮真题复盘与概念卡抽背。"
             ]
           }
         ]
@@ -210,7 +232,7 @@
     },
     {
       "id": "echomind",
-      "name": "EchoMindJava",
+      "name": "NexusOps",
       "category": "AI 工程",
       "icon": "terminal",
       "color": "#6553c4",
@@ -222,8 +244,8 @@
         "RAG",
         "Agent"
       ],
-      "description": "多智能体协作与知识检索平台",
-      "detail": "NexusOps 面向客服和运营场景，整合意图路由、知识库检索、对话记忆与 Agent 调度。通过接口文档调试服务，用监控和评测检查运行表现。",
+      "description": "多领域问答与 Agent 编排平台",
+      "detail": "NexusOps（EchoMindJava）基于 Java 21、Spring Boot 3.5、Spring AI 和 LangChain4j，结合 Redis 会话记忆、BM25 与 BGE 混合检索。固定 20 题的候选集后，动态窗口让重排输入 Token 减少 20.5%，目标段首位命中 19/20。147 项 Java 测试通过，另用 172 次受控请求验证并发编排。",
       "hint": "先按仓库说明配置模型及依赖服务。可选 Maven 或 Docker Compose 启动，服务就绪后打开接口文档。",
       "action": "接口文档",
       "commands": [
@@ -238,8 +260,8 @@
       "timelineProjectId": "echomind",
       "stats": {
         "commitCount": 26,
-        "chainCount": 5,
-        "rawCount": 1,
+        "chainCount": 8,
+        "rawCount": 0,
         "updated": "2026-12-19",
         "latestCommit": {
           "date": "2026-12-19",
@@ -248,43 +270,41 @@
         },
         "chains": [
           {
-            "id": "echo-drill",
+            "id": "echo-release-20261219",
             "projectId": "echomind",
-            "name": "EchoMindJava",
+            "name": "NexusOps",
             "color": "#6553c4",
-            "title": "用监控看板验证 Agent 过载与恢复",
-            "date": "2026-12-11",
+            "title": "NexusOps 发布验证通过 147 项 Java 测试与 15 项编排检查",
+            "date": "2026-12-19",
             "version": "",
-            "motivation": "即使聊天接口返回 200，内部任务仍可能超时或被拒绝，需要独立观察执行情况。",
+            "motivation": "确认测试实际执行了哪些分支，并区分受控回归和真实 HTTP 演练。",
             "nextSteps": [
-              "继续分解恢复批次 4.110 秒的 Chat P95，区分冷启动和稳定流量。"
+              "补充未参与调试的复合意图和边界样本，单独统计误路由。"
             ]
           },
           {
-            "id": "echo-marker",
+            "id": "echo-rag-windows",
             "projectId": "echomind",
-            "name": "EchoMindJava",
+            "name": "NexusOps",
             "color": "#6553c4",
-            "title": "接入 Marker PDF/DOCX 解析并收敛仓内回归基线",
-            "date": "2026-12-11",
+            "title": "用相同候选对照四种重排窗口，输入 Token 减少 20.5%",
+            "date": "2026-12-18",
             "version": "",
-            "motivation": "复杂排版 PDF 与 DOCX 直接纯文本抽取容易丢失表格和标题结构，需要更稳的解析链路与意图路由回归保障。",
+            "motivation": "只改变送入重排器的证据窗口，观察输入成本、排序和证据完整度。",
             "nextSteps": [
-              "补齐 Micrometer 与 Grafana 运行时监控并进行过载压测演练。"
+              "针对跨窗口的多条件题检查截断位置和证据缺失。"
             ]
           },
           {
-            "id": "echo-grounding",
+            "id": "echo-rag-retrieval",
             "projectId": "echomind",
-            "name": "EchoMindJava",
+            "name": "NexusOps",
             "color": "#6553c4",
-            "title": "强化路由记忆与句子级证据核验闭环",
-            "date": "2026-09-29",
+            "title": "对照 BM25、BGE 混合检索与两种重排方式",
+            "date": "2026-12-18",
             "version": "",
-            "motivation": "客服与运营回答容易出现超出知识库依据的过度承诺，必须在输出前按句子核验事实边界。",
-            "nextSteps": [
-              "提升复杂文档（PDF/DOCX）解析质量，扩大检索端召回上限。"
-            ]
+            "motivation": "分开验证候选召回与目标段重排，定位未命中的环节。",
+            "nextSteps": []
           }
         ]
       }
@@ -632,10 +652,10 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 110,
-    "chainCount": 28,
-    "rawCount": 6,
-    "syncedAt": "2026-12-19T12:10:28.381Z",
+    "commitCount": 111,
+    "chainCount": 32,
+    "rawCount": 2,
+    "syncedAt": "2026-12-19T12:22:56.040Z",
     "timeZone": "Asia/Shanghai",
     "streak": 10,
     "activity": [
@@ -825,7 +845,7 @@
           },
           {
             "id": "echomind",
-            "name": "EchoMindJava",
+            "name": "NexusOps",
             "color": "#6553c4",
             "count": 2
           }
@@ -953,13 +973,13 @@
       },
       {
         "date": "2026-12-19",
-        "count": 5,
+        "count": 6,
         "projects": [
           {
             "id": "study-desk",
             "name": "我的学习书桌",
             "color": "#117857",
-            "count": 2
+            "count": 3
           },
           {
             "id": "backend-cards",
@@ -968,15 +988,15 @@
             "count": 1
           },
           {
-            "id": "echomind",
-            "name": "EchoMindJava",
-            "color": "#6553c4",
-            "count": 1
-          },
-          {
             "id": "curio-gallery",
             "name": "Karen's Curio",
             "color": "#b84a62",
+            "count": 1
+          },
+          {
+            "id": "echomind",
+            "name": "NexusOps",
+            "color": "#6553c4",
             "count": 1
           }
         ]
@@ -985,16 +1005,29 @@
   },
   "recent": [
     {
-      "id": "desk-practice-and-map",
+      "id": "desk-resume-evidence",
       "projectId": "study-desk",
       "name": "我的学习书桌",
       "color": "#117857",
-      "title": "新增项目与工业实践对照专题并重构 106 题闭卷间隔复习考点地图",
-      "date": "2026-12-16",
+      "title": "把投递版的 14 条简历陈述接到口述练习和评测报告",
+      "date": "2026-12-19",
       "version": "",
-      "motivation": "既需要把 NexusOps 与雅鉴生活志的选型放到公开工业实践里用动画对照讲清，也需要把原本停留在二元勾选的 Java 面试考点地图升级成带闭卷计时、三级自评、个人诊断图与全站联动的完整题库。",
+      "motivation": "把每条技术陈述对应到可以复述的场景、追问和实验依据。",
       "nextSteps": [
-        "在考点地图按薄弱诊断图刷模拟 10 题，卡壳时联动「项目与工业实践对照」和概念卡核对底层机制。"
+        "闭卷解释 147 项测试、172 次进程内请求与 24 次 HTTP 故障请求的区别。"
+      ]
+    },
+    {
+      "id": "echo-release-20261219",
+      "projectId": "echomind",
+      "name": "NexusOps",
+      "color": "#6553c4",
+      "title": "NexusOps 发布验证通过 147 项 Java 测试与 15 项编排检查",
+      "date": "2026-12-19",
+      "version": "",
+      "motivation": "确认测试实际执行了哪些分支，并区分受控回归和真实 HTTP 演练。",
+      "nextSteps": [
+        "补充未参与调试的复合意图和边界样本，单独统计误路由。"
       ]
     },
     {
@@ -1035,19 +1068,6 @@
       "nextSteps": [
         "在断网环境下走完一轮复习，确认自评不会写入模型批改记录。"
       ]
-    },
-    {
-      "id": "lance-switch",
-      "projectId": "lance",
-      "name": "Lance 桌宠",
-      "color": "#2366ad",
-      "title": "Lance 与 Amicus 可随时切换角色",
-      "date": "2026-12-12",
-      "version": "",
-      "motivation": "切换角色时，希望保留当前的专注计时和窗口状态，同时让两名角色各自记住装扮和台词。",
-      "nextSteps": [
-        "检查不同屏幕缩放比例下切换角色时的脚底位置。"
-      ]
     }
   ],
   "weeklyDigest": {
@@ -1055,6 +1075,46 @@
     "endDate": "2026-12-19",
     "timeZone": "Asia/Shanghai",
     "chains": [
+      {
+        "id": "desk-resume-evidence",
+        "projectId": "study-desk",
+        "name": "我的学习书桌",
+        "color": "#117857",
+        "title": "把投递版的 14 条简历陈述接到口述练习和评测报告",
+        "date": "2026-12-19",
+        "version": "",
+        "motivation": "把每条技术陈述对应到可以复述的场景、追问和实验依据。"
+      },
+      {
+        "id": "echo-release-20261219",
+        "projectId": "echomind",
+        "name": "NexusOps",
+        "color": "#6553c4",
+        "title": "NexusOps 发布验证通过 147 项 Java 测试与 15 项编排检查",
+        "date": "2026-12-19",
+        "version": "",
+        "motivation": "确认测试实际执行了哪些分支，并区分受控回归和真实 HTTP 演练。"
+      },
+      {
+        "id": "echo-rag-windows",
+        "projectId": "echomind",
+        "name": "NexusOps",
+        "color": "#6553c4",
+        "title": "用相同候选对照四种重排窗口，输入 Token 减少 20.5%",
+        "date": "2026-12-18",
+        "version": "",
+        "motivation": "只改变送入重排器的证据窗口，观察输入成本、排序和证据完整度。"
+      },
+      {
+        "id": "echo-rag-retrieval",
+        "projectId": "echomind",
+        "name": "NexusOps",
+        "color": "#6553c4",
+        "title": "对照 BM25、BGE 混合检索与两种重排方式",
+        "date": "2026-12-18",
+        "version": "",
+        "motivation": "分开验证候选召回与目标段重排，定位未命中的环节。"
+      },
       {
         "id": "desk-practice-and-map",
         "projectId": "study-desk",
