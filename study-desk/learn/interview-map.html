@@ -288,6 +288,7 @@ body { background: var(--map-bg); color: var(--map-ink); }
       </div>
       <div class="summary-actions">
         <button type="button" class="control primary" id="quick-due-btn">直刷待复习 / 薄弱题</button>
+        <a class="control primary" id="mixed-link"></a>
         <a class="control" href="#reader" id="jump-reader">做题区 ↓</a>
       </div>
     </section>
@@ -297,7 +298,7 @@ body { background: var(--map-bg); color: var(--map-ink); }
       <div class="chart-options"><nav class="chart-switch" id="chart-tracks" aria-label="开发方向"></nav><nav class="chart-switch" id="chart-levels" aria-label="统计层级"></nav></div>
       <p class="chart-scale" id="chart-scale"></p>
       <ol class="chart-grid" id="chart-list"></ol>
-      <div class="chart-foot"><p>浅色长度表示面经覆盖率，深色实条表示你在这个板块的掌握比例。点击任意考点直刷专项，或按权重随机抽 10 题模拟面试（优先抽未练与薄弱题）。</p><a id="mixed-link" class="mixed-link"></a></div>
+      <div class="chart-foot"><p>模拟面试按当前方向的覆盖率抽题，优先练未做和薄弱题。</p></div>
       </div>
     </section>
 
@@ -689,7 +690,7 @@ const rows = [
     ],
     '可以报简历里的 5399 笔受理和 9 ms P95，随即说明它们属于这次本地压测。实测能力还受并发配置、运行环境和库存等条件影响。',
     '简历「秒杀异步下单与压测」',[source('mq')],'',
-    [['图解字典','消费积压与削峰','tea-backend.html#kafka@829'],['项目题库','JMeter 压测与工程链路','project-flows.html?question=c-engineering-toolchain&answer=1#interview'],["项目题库","逐笔核对 5,399 单","project-flows.html?question=y-order-reconcile#interview"]]),
+    [['图解字典','消费积压与削峰','tea-backend.html#kafka@829'],['项目题库','JMeter 压测与工程链路','project-flows.html?question=c-engineering-toolchain#interview'],["项目题库","逐笔核对 5,399 单","project-flows.html?question=y-order-reconcile#interview"]]),
   q('gc',1,'',['JVM'],'JVM / GC','两个对象只剩彼此引用，JVM 能回收它们吗？',['从 GC Roots 出发','识别仍可达对象','回收不可达对象'],
     'A 引用 B，B 也引用 A，程序的其他部分都无法再到达它们。判断它们还有没有回收资格，并说明依据。',
     {
@@ -1656,13 +1657,9 @@ function renderSummaryBar() {
   get('map-summary-text').textContent = `今日已练 ${practicedToday} 题 · 已掌握 ${mastered} / ${allRows.length}（已练 ${seen}）· 薄弱 ${weak} · 到期 ${due}`;
   get('map-summary-fill').style.width = `${allRows.length ? (mastered / allRows.length) * 100 : 0}%`;
   const btn = get('quick-due-btn');
-  if (weakOrDue > 0) {
-    btn.textContent = `直刷待复习 / 薄弱题 (${weakOrDue})`;
-    btn.dataset.mode = 'weak';
-  } else {
-    btn.textContent = '随机抽 10 题模拟面试';
-    btn.dataset.mode = 'mock';
-  }
+  btn.hidden = !weakOrDue;
+  btn.textContent = '直刷待复习 / 薄弱题 (' + weakOrDue + ')';
+  get('mixed-link').classList.toggle('primary', !weakOrDue);
 }
 
 function renderDeckBanner() {
@@ -1951,21 +1948,16 @@ get('reset-filters').addEventListener('click', () => {
   get('query').focus();
 });
 get('quick-due-btn').addEventListener('click', () => {
-  if (get('quick-due-btn').dataset.mode === 'weak') {
-    activeDeck = null;
-    state.scope = 'all';
-    state.tier = -1;
-    state.project = '';
-    state.category = '';
-    state.statusFilter = 'weak';
-    get('query').value = '';
-    if (location.hash.startsWith('#bank=')) location.replace('#all-questions');
-    render();
-    get('question').focus();
-  } else {
-    rerollMixedDeck(chartTrack);
-    location.hash = '#bank=' + chartTrack + '-mix';
-  }
+  activeDeck = null;
+  state.scope = 'all';
+  state.tier = -1;
+  state.project = '';
+  state.category = '';
+  state.statusFilter = 'weak';
+  get('query').value = '';
+  if (location.hash.startsWith('#bank=')) location.replace('#all-questions');
+  render();
+  get('question').focus();
 });
 get('timer-toggle').addEventListener('click', () => {
   if (timerStartedAt === null) startTimer();
@@ -2083,7 +2075,7 @@ function renderChart() {
     return li;
   }));
   get('mixed-link').href = '#bank=' + chartTrack + '-mix';
-  get('mixed-link').textContent = '按权重模拟 10 题 →';
+  get('mixed-link').textContent = (chartTrack === 'agent' ? 'AI Agent' : '后端') + ' · 模拟 10 题';
   get('back-chart').href = chartHref(chartTrack, chartLevel);
 }
 
@@ -2105,6 +2097,7 @@ function showRoute(initial = false) {
     setSelection(resume ? previous.selected : activeDeck.ids[0]);
   } else if (chart) {
     [, chartTrack, chartLevel] = chart;
+    setCoverageOpen(true);
   }
   render();
   if (activeDeck) get('question').focus();
@@ -2115,20 +2108,20 @@ window.addEventListener('hashchange', () => showRoute());
 window.addEventListener('storage', event => {
   if (event.key === null || event.key === reviewsKey) render();
 });
-get('coverage').addEventListener('click', event => {
+document.addEventListener('click', event => {
   const target = event.target.closest('a');
-  if (target?.hash === location.hash && location.hash.startsWith('#bank=')) {
+  if (target?.matches('#mixed-link, #coverage a') && target.hash === location.hash && location.hash.startsWith('#bank=') && !event.ctrlKey && !event.metaKey) {
     if (activeDeck?.isMix) rerollMixedDeck(activeDeck.track);
     get('question').focus();
   }
 });
-get('toggle-coverage').addEventListener('click', () => {
-  const body = get('coverage-body');
-  const nextHidden = !body.hidden;
-  body.hidden = nextHidden;
-  get('toggle-coverage').setAttribute('aria-expanded', String(!nextHidden));
-  get('toggle-coverage').textContent = nextHidden ? '展开诊断图' : '收起诊断图';
-});
+function setCoverageOpen(open) {
+  get('coverage-body').hidden = !open;
+  get('toggle-coverage').setAttribute('aria-expanded', String(open));
+  get('toggle-coverage').textContent = open ? '收起诊断图' : '展开诊断图';
+}
+get('toggle-coverage').addEventListener('click', () => setCoverageOpen(get('coverage-body').hidden));
+setCoverageOpen(!matchMedia('(max-width: 680px)').matches || location.hash === '#coverage');
 showRoute(true);
 </script>
 <script>

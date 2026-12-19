@@ -44,3 +44,10 @@
 .outbox-scenario > summary { color: var(--ink); }
 .outbox-scenario > p { margin: 4px 0; }
 .outbox-scenario details { margin: 6px 0 8px; }
+
+#desk-search-results > .desk-result-group { display: block; border: 0; padding: 6px 0; min-width: 0; }
+.desk-result-group h3 { font-size: 1rem; margin: 0 0 6px; }
+.desk-result-group .desk-study-list { margin: 0; }
+.desk-result-group .desk-study-label { display: none; }
+.desk-result-group a { overflow-wrap: anywhere; min-width: 0; }
+.desk-result-group summary { cursor: pointer; color: var(--accent, #375846); font-weight: 600; padding: 7px 0; }

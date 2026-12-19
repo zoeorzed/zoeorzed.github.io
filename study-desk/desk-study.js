@@ -69,17 +69,35 @@
 
   const clean = text => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   const order = {'面试原题':0, '项目原理':1, '评测证据':2, '项目题库':3, '考点地图':4, '课程':5};
+  const byEntryId = new Map(entries.filter(item => item.id).map(item => [item.id, item]));
+  const studyRoutes = {
+    nexusops: [
+      ['项目介绍','A03'], ['整体架构','n-stack'], ['核心链路','n-request'],
+      ['闭卷复述','练习 20 道简历追问','learn/project-flows.html?practice=resume#interview']
+    ],
+    雅鉴生活志: [
+      ['项目介绍','A14'], ['秒杀下单','y-seckill'], ['热点缓存','y-shop-cache'],
+      ['一致性','y-cache-consistency'], ['压测核对','y-order-reconcile']
+    ],
+    rag: [
+      ['完整链路','N05'], ['混合检索','n-hybrid'], ['候选重排','practice-rerank'],
+      ['评测指标','n-rag-eval'], ['失败回退','n-rag-fallback']
+    ]
+  };
+  const routeAliases = new Map([['echomindjava','nexusops'], ['echomind','nexusops'], ['雅鉴','雅鉴生活志']]);
   const searchable = [...entries, ...(window.DeskCourseIndex ?? [])].map(entry => ({
     entry,
     title: clean(entry.title),
+    keywords: clean([entry.area, entry.topic, entry.terms].join(' ')),
     text: clean([entry.title, entry.area, entry.topic, entry.terms, entry.kind, ...((entry.related ?? []).map(item=>item.title))].join(' '))
   }));
   function search(text) {
     const tokens = text.trim().split(/\s+/).map(clean).filter(Boolean);
     if (!tokens.length) return [];
     const matching = searchable.filter(item => tokens.every(token => item.text.includes(token)));
-    const direct = item => tokens.every(token => item.title.includes(token));
-    return matching.sort((a,b) => Number(direct(b)) - Number(direct(a)) || order[a.entry.kind] - order[b.entry.kind]).map(item => item.entry);
+    const rank = item => tokens.every(token => item.title.includes(token)) ? 0
+      : tokens.every(token => item.keywords.includes(token)) ? 1 : 2;
+    return matching.sort((a,b) => rank(a) - rank(b) || order[a.entry.kind] - order[b.entry.kind]).map(item => item.entry);
   }
 
   function reviewQueue(today = day()) {
@@ -182,6 +200,18 @@
   }
 
   function topicPath(matches, queryText = '') {
+    const key = clean(queryText);
+    const route = studyRoutes[routeAliases.get(key) || key];
+    if (Array.isArray(route)) {
+      const steps = route.map(([label, id, href]) => {
+        if (href) return [label, id, href];
+        const entry = byEntryId.get(id);
+        return entry && [label, entry.title, entry.href];
+      }).filter(Boolean);
+      const card = cardsDeepLink(queryText);
+      if (card?.href.includes('?cat=')) steps.push(['概念卡',card.label,card.href]);
+      return steps;
+    }
     const original = matches.find(entry=>entry.kind==='面试原题' && entry.related?.length);
     if (!original) return [];
     const related = original.related[0];
@@ -211,6 +241,29 @@
     }));
   }
 
+  function searchGroup(kind, items) {
+    const group = node('li', '', 'desk-result-group');
+    group.append(node('h3', `${kind} · ${items.length}`));
+    const list = rows => {
+      const ul = node('ul', '', 'desk-study-list');
+      ul.append(...rows.map(entry => resultItem(entry)));
+      return ul;
+    };
+    group.append(list(items.slice(0,3)));
+    if (items.length > 3) {
+      const rest = node('details');
+      const summary = node('summary');
+      const label = () => {
+        summary.textContent = rest.open ? `收起其余${kind}` : `展开其余 ${items.length - 3} 条${kind}`;
+      };
+      label();
+      rest.addEventListener('toggle', label);
+      rest.append(summary, list(items.slice(3)));
+      group.append(rest);
+    }
+    return group;
+  }
+
   function setupHome(input) {
     const results = byId('desk-search-results');
     const resultStatus = byId('desk-search-status');
@@ -222,12 +275,18 @@
       const steps = topicPath(matches, input.value);
       renderTopicPath(steps);
       const listed = matches.filter(entry=>!steps.some(([, ,href])=>href===entry.href));
-      results.replaceChildren(...listed.slice(0, 24).map(entry => resultItem(entry)));
+      const groups = new Map();
+      for (const entry of listed) {
+        if (!groups.has(entry.kind)) groups.set(entry.kind, []);
+        groups.get(entry.kind).push(entry);
+      }
+      const priority = ['面试原题','项目题库','考点地图','项目原理','评测证据','课程'];
+      results.replaceChildren(...[...groups].sort(([a],[b]) => priority.indexOf(a) - priority.indexOf(b))
+        .map(([kind,items]) => searchGroup(kind,items)));
       results.hidden = !listed.length;
       resultStatus.textContent = !hasQuery ? (originalQuestions.length ? '可查面试原题、项目实现、评测证据和课程章节。' : '可查课程和学习章节。')
         : !matches.length ? '没有匹配的条目，试试更短的关键词。'
-        : listed.length > 24 ? `找到 ${matches.length} 条，下方列表先显示 24 条。`
-        : `找到 ${matches.length} 条。`;
+        : `找到 ${matches.length} 条。${listed.length < matches.length ? '路线中的匹配项不再重复列出。' : ''}`;
     }
     function renderReview() {
       const today = day();

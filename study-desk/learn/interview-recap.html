@@ -93,6 +93,9 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
 }
 .desk-answer-grid > .reference,#desk-oral-answer > .reference,.feedback-round .question-body > .reference { background: var(--active); }
 .feedback-round .question-body h3,.desk-answer-grid h3,#desk-oral-answer h3 { color: var(--primary); margin-bottom: 6px; }
+.reference .ref-extra { margin-top: .6em; overflow-wrap: anywhere; }
+.reference .ref-extra summary { color: var(--primary); font-weight: 600; }
+.reference .ref-extra p { margin-top: .4em; }
 .reference .ref-lead { font-weight: 600; }
 .reference .ref-points { margin: .45em 0 0; padding-inline-start: 1.4em; }
 .reference .ref-points li + li { margin-block-start: .35em; }
@@ -306,7 +309,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我只说用过分页和简单查询，没答出批量保存原理。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴用的 MyBatis-Plus 3.4.3，默认的 saveBatch 走 JDBC 批处理，提交给执行器的仍是单行 INSERT。</p><ol class="ref-points"><li><strong>执行器：</strong>MyBatis BATCH 执行器逐条加入批次，默认每 1000 条调用 flushStatements，最后不足一批也会刷出。flush 负责执行，提交由事务边界决定。</li><li><strong>驱动重写：</strong>Connector/J 未开 rewriteBatchedStatements=true 时，MySQL 仍逐条执行。开启后，SQL 也要满足驱动的重写条件，才会合并成一条多 VALUES 的 INSERT。</li><li><strong>显式多值方案：</strong>要稳定生成多 VALUES 的单条 SQL，我会注入 InsertBatchSomeColumn，统一插入列并控制单批大小。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴用 MyBatis-Plus 3.4.3，saveBatch 默认走 JDBC 批处理，交给执行器的仍是单行 INSERT。</p><ol class="ref-points"><li><strong>执行器：</strong> BATCH 逐条加入批次，默认每 1000 条刷出，末批也会执行。刷出和提交分开，提交看事务边界。</li><li><strong>驱动：</strong> 能否合并为多 VALUES 的 SQL，取决于 Connector/J 的配置和语句能否重写。</li></ol><details class="ref-extra"><summary>追问 · 怎样确保生成多值 INSERT？</summary><p>Connector/J 未开 rewriteBatchedStatements=true 时，MySQL 仍逐条执行。开启后也要满足驱动的重写条件。</p><p>要明确生成多值 SQL，我会注入 InsertBatchSomeColumn，统一插入列并限制单批大小。MyBatis 的 flushStatements 负责刷出批次。</p></details></div>
         </div>
       </details>
       <details class="question" id="N03" data-interview="nov">
@@ -316,7 +319,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我答了同类调用、非 public、异常被 catch 和回滚规则设置不当。非 public 说得过宽。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我排查事务失效会依次看调用有没有进代理、是否还在同一事务上下文，以及异常触发了哪条回滚规则。</p><ol class="ref-points"><li><strong>代理入口：</strong>this 自调用和手动 new 会绕过代理。雅鉴用 Spring 5.2，声明式事务按 public 方法使用。Spring 6 使用 CGLIB 类代理时默认可拦截可覆写的 protected 和包可见方法，private、final、static 均无法通过类代理拦截。</li><li><strong>线程切换：</strong>常见的 Spring JDBC 事务用 ThreadLocal 绑定连接和事务上下文。切到异步线程或线程池后，原事务不会自动传过去。</li><li><strong>传播行为：</strong>NOT_SUPPORTED 会挂起已有事务并无事务执行。NEVER 要求无事务，有事务时会抛异常。</li><li><strong>回滚规则：</strong>异常被捕获后没有重新抛出或标记回滚，事务仍可能提交。受检异常默认也不回滚，所需规则可以显式配置 rollbackFor。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我从代理入口、事务上下文和回滚规则三处排查。</p><ol class="ref-points"><li><strong>入口：</strong> this 自调用或手动 new 会绕过代理。雅鉴用 Spring 5.2，按 public 方法使用，Spring 6 的类代理放宽了可见性。</li><li><strong>上下文：</strong> 切到异步线程后，原 JDBC 事务不会自动传过去。</li><li><strong>回滚：</strong> 吞掉异常可能导致提交。受检异常默认不回滚，需要时用 rollbackFor 指定。</li></ol><details class="ref-extra"><summary>追问 · 哪些方法能被拦截，传播行为有什么影响？</summary><p>Spring 6 的 CGLIB 类代理默认还可拦截能覆写的 protected 和包可见方法。private、final、static 方法无法通过类代理拦截。</p><p>Spring JDBC 通过 ThreadLocal 绑定连接和事务上下文。NOT_SUPPORTED 挂起已有事务，无事务执行。NEVER 要求无事务，遇到已有事务会抛异常。</p><p>捕获异常后若仍要回滚，可以重新抛出符合规则的异常，或显式标记回滚。</p></details></div>
         </div>
       </details>
       <details class="question" id="N04" data-interview="nov">
@@ -326,7 +329,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我说主要关注模块和功能，异常处理没有仔细看。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴把可预期的业务失败、HTTP 接口异常和异步下单失败放在各自的处理边界。</p><ol class="ref-points"><li><strong>业务提示：</strong>库存不足和重复购买直接返回业务提示。业务异常增多时，我会引入自定义 BizException，统一承载可对外返回的业务码与提示。</li><li><strong>HTTP 异常：</strong>现在由 @RestControllerAdvice 记录意外 RuntimeException 的堆栈，对外返回通用错误。生产中可再用专门的处理器兜住请求参数校验异常和 BizException，分别返回可定位的参数错误与业务错误。</li><li><strong>生产者投递：</strong>Kafka 投递失败时，待投递事件仍留在 Redis，后续继续尝试发送。</li><li><strong>消费者回滚：</strong>写库失败时，条件扣减和插单在同一事务回滚，异常抛给 Kafka 监听容器，失败记录按容器错误处理重投。项目未配置专用 DLQ，生产中会加最大重试、DLQ 和告警，避免毒丸持续阻塞消费。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">雅鉴按业务、HTTP 接口和异步下单三个环节处理异常。</p><ol class="ref-points"><li><strong>业务：</strong> 库存不足、重复购买直接返回业务提示。</li><li><strong>接口：</strong> @RestControllerAdvice 记录意外 RuntimeException 的堆栈，对外只返回通用错误。</li><li><strong>下单：</strong> Kafka 发送失败保留 Redis 待发事件。消费写库失败时，扣库存和插单一起回滚，异常交给监听容器处理。</li></ol><details class="ref-extra"><summary>追问 · 重试耗尽怎么办？</summary><p>待发事件会再次投递。消费失败后按监听容器的错误处理策略重投。项目未配置专用 DLQ，上生产前我会增加重试上限、死信队列和告警，避免坏消息持续阻塞消费。</p><p>业务异常增多时，可以引入 BizException 封装业务码和提示，并为参数校验与业务异常分别配置处理器。</p></details></div>
         </div>
       </details>
     </section>
@@ -350,7 +353,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我如实说项目主要处理客服文本，没有遇到 PDF 表格。没继续回答设计题。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">PDF 表格不能当纯文本硬切，我在 NexusOps 里按“Marker 版面解析 → Python 清洗补表头 → 表格整块保留向量化”处理，超大表再补双表示演进。</p><ol class="ref-points"><li><strong>版面提取与清洗：</strong>本地用 Marker 识别正文、标题和表格块，再用 Python 过滤页眉、页脚和图片，保留章节路径与 PDF 页码，并对能唯一确认的跨页续表补回已验证的表头。</li><li><strong>切片与向量化：</strong>长正文走 500/80 递归切片，表格按完整块直接传到入库阶段避免拆散表头与行含义，附带章节与页码后走本地 BGE 或哈希向量化并配合 BM25 混合检索。</li><li><strong>解析异常兜底：</strong>Marker 进程超时返回 504、本地依赖不可用或任务正忙返回 503、未提取到有效正文返回 422，异常均在入库前拦截，不写入脏块。</li><li><strong>超大表演进：</strong>若遇到几百行塞不进单块的超大表，会准备两份表示——按行补齐表头转成自然语言用于召回（如“套餐 A，月费 29 元”），同时保留结构化原表用于精确比价或计算回查。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">NexusOps 先识别 PDF 的表格结构，再按整表入库，避免表头和数据行被拆开。</p><ol class="ref-points"><li><strong>解析：</strong> 本地 Marker 识别版面，Python 清洗后保留章节和页码。跨页续表能唯一确认归属时才补表头。</li><li><strong>检索：</strong> 正文按 500/80 递归切分，表格保留完整块。索引段用本地 BGE 或哈希向量化，再与 BM25 混合检索。</li></ol><details class="ref-extra"><summary>追问 · 解析失败或表格过大怎么办？</summary><p>清洗会过滤页眉、页脚和图片。Marker 进程超时返回 504，依赖不可用或任务繁忙返回 503，未提取有效正文返回 422，均在入库前拦截。</p><p>超大表的改进方案是保留两份表示。按行补齐表头并生成“套餐 A，月费 29 元”这类文字用于召回，同时保留结构化原表供精确比价和计算回查。</p></details></div>
         </div>
       </details>
       <details class="question" id="N08" data-interview="nov">
@@ -380,7 +383,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>转写里我说了 BERT 加本地哈希，还讲了本地方案成本低、容易复现。当前源码用的是 Java 特征哈希。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">本机在 auto 模式下用 BGE-small-zh-v1.5 生成语义向量。启动时如果缺少本地模型或 Python 解释器，就回退到 256 维字符哈希基线。</p><ol class="ref-points"><li><strong>怎么编码：</strong>建索引时先编码文档片段。查询时，我在原问题或改写前加上中文检索指令，再用同一模型编码。两端都取 512 维 CLS 向量并做 L2 归一化。</li><li><strong>怎么检索：</strong>按型号和版本筛选后，逐段算余弦相似度，再和 BM25 分数分别归一化、加权融合。当前 20 道开发题上，BM25＋哈希和 BM25＋BGE 的混合召回 Recall@5 分别为 19/20 和 20/20。</li><li><strong>历史对照：</strong>另一次隔离实验用的是 multilingual-e5-small（384 维）。在 96 道有答案的题上，BM25＋哈希和 BM25＋E5 的宏 Recall@3 分别为 91.32% 和 94.70%。两次实验的题集和 K 值都不同，不能直接比较。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">本机 auto 模式优先用 BGE-small-zh-v1.5，启动时缺少本地模型或 Python 解释器就回退到 256 维字符哈希。</p><ol class="ref-points"><li><strong>编码：</strong> 查询加中文检索指令，与文档用同一模型编码。两端取 512 维 CLS 向量，做 L2 归一化。</li><li><strong>融合：</strong> 先按型号和版本筛选，再算余弦相似度，与 BM25 分数分别归一化后加权融合。</li></ol><details class="ref-extra"><summary>追问 · BGE 和早期 E5 实验可以直接比较吗？</summary><p>当前 20 道开发题中，BM25＋哈希和 BM25＋BGE 的混合召回 Recall@5 分别为 19/20 和 20/20。检索指令加在原问题或改写问题前。</p><p>另一次隔离实验使用 multilingual-e5-small（384 维）。96 道有答案的题中，BM25＋哈希和 BM25＋E5 的宏 Recall@3 分别为 91.32% 和 94.70%。两次题集和 K 值不同，不能据此给两个模型排名。</p></details></div>
         </div>
       </details>
       <details class="question" id="N11" data-interview="nov">
@@ -430,7 +433,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我说上传、解析、清洗、切片、标 ID 和元数据。客服 Chunk 300–500、重叠 80，技术文档可以 800–1200。把建议区间混进了当前配置。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">当前入库按“Marker 解析清洗 → 递归切片/表格整块保留 → 生成 ID 和元数据，构建分支索引与向量”落到内存和本地 JSON。</p><ol class="ref-points"><li><strong>解析与清洗：</strong>TXT/Markdown 直接读取；PDF 和 DOCX 用本地 Marker 识别正文、标题与表格块，Python 过滤页眉页脚和图片、保留章节路径与页码，并对可唯一确认的跨页续表补回表头。</li><li><strong>切分与保留策略：</strong>长正文用 DocumentSplitters.recursive(500, 80) 递归切分（500 字符上限、80 字符重叠），表格按完整块传到入库阶段避免拆散表头与行含义。</li><li><strong>索引与改进方向：</strong>JSON 保存正文和元数据，索引段按需计算 BGE 或哈希向量；后续按文档类型调不同 chunk 大小，属于基于评测集对照的改进方向。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">入库时先解析清洗，再切片并生成 ID 和元数据，最后构建分支索引。</p><ol class="ref-points"><li><strong>切分：</strong> TXT 和 Markdown 直接读，PDF 和 DOCX 用 Marker 解析。长正文递归切分，上限 500 字符，重叠 80 字符，表格整块保留。</li><li><strong>存储：</strong> 正文和元数据保存在本地 JSON，内存中的索引段按需计算 BGE 或哈希向量。</li></ol><details class="ref-extra"><summary>追问 · 怎么保留来源，怎样调整切片？</summary><p>Python 清洗页眉、页脚和图片，保留章节路径和页码。只对能唯一确认的跨页续表补回表头。</p><p>正文使用 DocumentSplitters.recursive(500, 80)。后续可以按文档类型分别调整 chunk 大小，用同一评测集做对照。</p></details></div>
         </div>
       </details>
       <details class="question" id="A04c" data-interview="oct">
@@ -709,7 +712,7 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </summary>
         <div class="question-body">
           <div class="on-record"><h3>现场回答</h3><p>我答 GitHub Actions 自动测试，把 CI 和请求运行追踪混了。</p></div>
-          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我给 NexusOps 做了两道检查，发版前用冻结题集和 Judge 防回答退化，上线后用指标告警和单请求 Trace 定位运行故障。</p><ol class="ref-points"><li><strong>监控：</strong>Actuator 暴露 Micrometer 指标，Prometheus 抓取并告警，Grafana 看 Chat 延迟、重排降级、队列、超时和拒绝。</li><li><strong>注入：</strong>本机用 6 路并发发 24 个请求。Agent 改为 1 线程、1 个等待位、800 ms 预算后，24 个都返回 HTTP 200，但有 9 次超时、9 次拒绝，P95 升到 6.064 s，两条告警触发。</li><li><strong>定位：</strong>我用 /trace/tool/{requestId} 查到 d50c51bf 用完 800 ms，76f961f1 在 0 ms 被拒。两条检索和重排均成功，结合队列占满定位到 Agent 线程池。</li><li><strong>复测：</strong>恢复 8 线程、32 个等待位和 30 s 预算后，超时和拒绝都归零，P95 降到 4.110 s。延迟告警等流量滑出窗口才恢复。</li></ol></div>
+          <div class="reference"><h3>参考答法</h3><p class="ref-lead">我用指标发现故障，再按请求查 Trace 定位慢在哪一步。</p><ol class="ref-points"><li><strong>监控：</strong> Actuator 暴露 Micrometer 指标，Prometheus 抓取并告警，Grafana 看延迟和队列。</li><li><strong>排障：</strong> 本地 24 个请求全是 HTTP 200，仍有 9 次超时和 9 次拒绝。查 /trace/tool/{requestId} 定位到 Agent 线程池，恢复配置后两项归零。</li></ol><details class="ref-extra"><summary>追问 · 如何排除检索故障，复测看什么？</summary><p>发版前用冻结题集和 Judge 检查回答退化。运行时关注 Chat 延迟、重排降级、队列、超时和拒绝。</p><p>本机 6 路并发，Agent 设为 1 个线程、1 个等待位、800 ms 预算。两条告警触发，P95 升到 6.064 s。d50c51bf 耗尽 800 ms，76f961f1 在 0 ms 被拒。两次检索与重排都成功，结合队列占满定位到线程池。</p><p>恢复 8 线程、32 个等待位和 30 s 预算后，P95 回落到 4.110 s。延迟告警等流量滑出窗口才恢复。</p></details></div>
         </div>
       </details>
       <details class="feedback-round" id="observability-qa">

@@ -372,7 +372,7 @@ const coverageNodeCards = {
     scope: "说明“缓存一致通常是最终一致”，强一致场景应直接读库或串行化加锁，而不是指望异步删缓存。",
     studyLinks: [
       ["图解字典", "旁路缓存与旧值窗口", "tea-backend.html#redis@129"],
-      ["项目题库", "Cache Aside 一致性边界", "project-flows.html?question=c-cache-consistency&answer=1#interview"]
+      ["项目题库", "Cache Aside 一致性边界", "project-flows.html?question=c-cache-consistency#interview"]
     ]
   },
   "m8-n96": {
@@ -806,7 +806,7 @@ const coverageNodeCards = {
     scope: "把“为何删不改”“删失败的状态”“怎么自愈”三句话连贯讲出来。",
     studyLinks: [
       ["图解字典", "旁路缓存读写路径", "tea-backend.html#redis@129"],
-      ["项目题库", "商铺更新与删缓存边界", "project-flows.html?question=y-cache-consistency&answer=1#interview"]
+      ["项目题库", "商铺更新与删缓存边界", "project-flows.html?question=y-cache-consistency#interview"]
     ]
   },
   "m7-n77": {
@@ -889,7 +889,7 @@ const coverageNodeCards = {
     scope: "记住 AI 工程铁律：可靠性靠执行层代码护栏和回归测试，不靠多写几句“千万不要”。",
     studyLinks: [
       ["项目题库", "超时控制与部分失败处理", "project-flows.html?question=n-agent-time#interview"],
-      ["项目题库", "Bad case 闭环与回归", "project-flows.html?question=c-eval-iteration&answer=1#interview"]
+      ["项目题库", "Bad case 闭环与回归", "project-flows.html?question=c-eval-iteration#interview"]
     ]
   },
   "m10-n76": {
