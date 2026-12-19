@@ -49,7 +49,7 @@
           <button type="button" id="backupBtn" class="iconButton backupBtn" title="导出 / 导入概念卡 JSON" aria-label="数据备份"><i data-icon="archive"></i><i id="backupDot" class="dirtyDot" hidden></i></button>
           <button type="button" id="palette" class="paletteBtn" aria-label="切换配色风格"></button>
           <button type="button" id="theme" class="iconButton" aria-label="切换主题"></button>
-          <button type="button" id="addCardBtn" class="primary" title="新增自定义概念卡"><i data-icon="plus"></i><span>记一张</span></button>
+          <button type="button" id="addCardBtn" class="primary" aria-label="记一张" title="新增自定义概念卡"><i data-icon="plus"></i><span>记一张</span></button>
         </div>
       </div>
     </div>
@@ -63,7 +63,13 @@
   </div>
 
   <main class="wrap">
+    <section class="spaceIntro" id="cardIntro">
+      <svg class="vignette" aria-hidden="true" viewBox="0 0 152 54" shape-rendering="crispEdges"><path fill="#996448" d="M2 46h148v4h-148Z"/><path fill="#edb577" d="M2 46h148v2h-148Z"/><path fill="#5d4237" d="M8 50h134v4h-134Z"/><path fill="#428478" d="M23 30h2v17h-2Z"/><path fill="#428478" d="M18 31h6v5h-6Z"/><path fill="#84c5a0" d="M16 30h5v4h-5Z"/><path fill="#84c5a0" d="M25 27h6v6h-6Z"/><path fill="#428478" d="M28 25h5v5h-5Z"/><path fill="#428478" d="M24 36h6v4h-6Z"/><path fill="#84c5a0" d="M27 34h6v4h-6Z"/><path fill="#996448" d="M18 40h12v6h-12Z"/><path fill="#d7754e" d="M19 41h9v5h-9Z"/><path fill="#edb577" d="M17 38h14v3h-14Z"/><path fill="#5d4237" d="M37 11h7v35h-7Z"/><path fill="#428478" d="M38 12h5v33h-5Z"/><path fill="#fff0c8" d="M38 15h5v1h-5Z"/><path fill="#fff0c8" d="M38 42h5v1h-5Z"/><path fill="#5d4237" d="M44 14h7v32h-7Z"/><path fill="#d7754e" d="M45 15h5v30h-5Z"/><path fill="#fff0c8" d="M45 18h5v1h-5Z"/><path fill="#fff0c8" d="M45 42h5v1h-5Z"/><path fill="#5d4237" d="M51 15h7v31h-7Z"/><path fill="#5882a6" d="M52 16h5v29h-5Z"/><path fill="#fff0c8" d="M52 19h5v1h-5Z"/><path fill="#fff0c8" d="M52 42h5v1h-5Z"/><path fill="#5d4237" d="M58 10h7v36h-7Z"/><path fill="#ffb756" d="M59 11h5v34h-5Z"/><path fill="#fff0c8" d="M59 14h5v1h-5Z"/><path fill="#fff0c8" d="M59 42h5v1h-5Z"/><path fill="#5d4237" d="M65 17h7v29h-7Z"/><path fill="#84c5a0" d="M66 18h5v27h-5Z"/><path fill="#fff0c8" d="M66 21h5v1h-5Z"/><path fill="#fff0c8" d="M66 42h5v1h-5Z"/><path fill="#5d4237" d="M76 16h62v30h-62Z"/><path fill="#996448" d="M78 18h18v12h-18Z"/><path fill="#edb577" d="M78 18h17v11h-17Z"/><path fill="#fff0c8" d="M81 20h11v4h-11Z"/><path fill="#5d4237" d="M84 26h5v2h-5Z"/><path fill="#996448" d="M78 32h18v12h-18Z"/><path fill="#edb577" d="M78 32h17v11h-17Z"/><path fill="#fff0c8" d="M81 34h11v4h-11Z"/><path fill="#5d4237" d="M84 40h5v2h-5Z"/><path fill="#996448" d="M98 18h18v12h-18Z"/><path fill="#edb577" d="M98 18h17v11h-17Z"/><path fill="#fff0c8" d="M101 20h11v4h-11Z"/><path fill="#5d4237" d="M104 26h5v2h-5Z"/><path fill="#996448" d="M98 32h18v12h-18Z"/><path fill="#edb577" d="M98 32h17v11h-17Z"/><path fill="#fff0c8" d="M101 34h11v4h-11Z"/><path fill="#5d4237" d="M104 40h5v2h-5Z"/><path fill="#996448" d="M118 18h18v12h-18Z"/><path fill="#edb577" d="M118 18h17v11h-17Z"/><path fill="#fff0c8" d="M121 20h11v4h-11Z"/><path fill="#5d4237" d="M124 26h5v2h-5Z"/><path fill="#996448" d="M118 32h18v12h-18Z"/><path fill="#edb577" d="M118 32h17v11h-17Z"/><path fill="#fff0c8" d="M121 34h11v4h-11Z"/><path fill="#5d4237" d="M124 40h5v2h-5Z"/><path fill="#428478" d="M97 11h27v5h-27Z"/><path fill="#fff0c8" d="M99 12h25v3h-25Z"/><path fill="#edb577" d="M100 14h22v1h-22Z"/><path fill="#d7754e" d="M99 6h24v5h-24Z"/><path fill="#fff0c8" d="M101 7h22v3h-22Z"/><path fill="#edb577" d="M102 9h19v1h-19Z"/></svg>
+      <h1>图解概念卡</h1>
+      <div class="spaceActions"><button type="button" id="drawCard">随手抽一张 ↗</button></div>
+    </section>
     <div id="browseLayout" class="browseLayout">
+      <select id="jumpGroup" aria-label="跳转专题"></select>
       <aside id="sideToc" class="sideToc" aria-label="专题目录"></aside>
       <section id="groups" class="groups" aria-label="概念卡片墙"></section>
     </div>

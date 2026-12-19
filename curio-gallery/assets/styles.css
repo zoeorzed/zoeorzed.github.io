@@ -286,3 +286,54 @@ dialog.dragOver {outline:3px dashed var(--brand); outline-offset:-6px}
   .toolBtn,.paletteBtn {padding:0 9px}
   h1 {font-size:22px}
 }
+
+.spaceIntro {position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column;
+  align-items:flex-start; justify-content:center; gap:8px; border-radius:18px; margin:22px 0;
+  background:linear-gradient(110deg,var(--pale,var(--soft)),var(--paper)); padding:22px 30px; min-height:152px}
+.spaceIntro h1 {font-size:26px; line-height:1.32; margin:0; letter-spacing:-.6px}
+.spaceIntro .vignette {position:absolute; right:4%; bottom:0; width:min(38%,380px); height:auto; z-index:-1}
+[data-theme=dark] .spaceIntro .vignette {filter:brightness(.78) saturate(.9)}
+.spaceIntro .spaceActions {display:flex; max-width:56%; gap:10px; align-items:center}
+#wander {flex:none}
+.spaceActions>* {font:600 14px/1.3 "Segoe UI","Microsoft YaHei",sans-serif; border:0; min-height:38px;
+  display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:7px 14px;
+  color:var(--brand,var(--accent)); background:var(--paper); text-decoration:none}
+.spaceActions>*:first-child {background:var(--solid); color:white}
+.spaceActions>*:not(:first-child) {border:1px solid var(--line)}
+#showTags {display:block; min-width:0; max-width:18em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.spaceActions>*:hover {box-shadow:inset 0 0 0 2px currentColor}
+@media(max-width:680px) {
+  .spaceIntro {margin:14px 0; padding:16px; gap:16px; min-height:118px}
+  .spaceIntro h1 {font-size:21px}
+  .spaceIntro .vignette {top:0; bottom:auto; right:12px; width:min(45%,150px)}
+  .spaceIntro .spaceActions {max-width:100%}
+  #showTags {max-width:min(56vw,18em); font-size:12px}
+  .spaceActions>* {font-size:13px; padding:6px 10px; min-height:36px}
+}
+
+#tagBar:not(.showTags) {display:none}
+.heading {margin-top:10px}
+.pinnedGrid:has(> :nth-child(2):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:680px){
+  .pinnedGrid:has(> :nth-child(2):last-child) {grid-template-columns:1fr}
+}
+
+@media(max-width:375px){
+  .bar .brand {font-size:15px; gap:4px}
+  .bar .brand img {width:22px; height:22px}
+  .barTools .primary {padding:0 8px; gap:2px}
+  .barTools .primary span {display:none}
+  .barTools {gap:3px}
+  .bar .search {min-width:0}
+}
+
+.pinnedGrid .type-quote {
+  align-self:stretch;
+  background:repeating-linear-gradient(transparent 0 29px,color-mix(in srgb,var(--quote) 5%,transparent) 29px 30px),
+    linear-gradient(120deg,var(--paper),var(--pale))
+}
+.pinnedGrid .type-quote .cardInner {flex:1}
+.pinnedGrid .quoteBlock {
+  margin:auto 0; font:600 19px/1.75 SimSun,serif; padding:10px 0 10px 14px; text-wrap:balance
+}
+@media(max-width:680px){.pinnedGrid .quoteBlock {font-size:17px}}

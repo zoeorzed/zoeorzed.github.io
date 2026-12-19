@@ -953,12 +953,16 @@ function init(seedRaw) {
       for (const t of it.tags) tagCounts.set(t, (tagCounts.get(t) || 0) + 1)
     }
     const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN')).slice(0, 14)
+    const toggle = $('showTags')
     const bar = $('tagBar')
-    if (!topTags.length) {
-      bar.hidden = true
+    toggle.hidden = bar.hidden = !topTags.length
+    if (bar.hidden) {
+      bar.classList.remove('showTags')
+      toggle.setAttribute('aria-expanded', 'false')
+      bar.replaceChildren()
       return
     }
-    bar.hidden = false
+    toggle.textContent = activeTag ? '标签 · ' + activeTag : '标签'
     bar.innerHTML = `<span class="tagBarLabel">标签：</span>` + topTags.map(([tag, n]) =>
       `<button type="button" class="tagPill" data-tag="${esc(tag)}" aria-pressed="${activeTag === tag}">#${esc(tag)} <span>${n}</span></button>`
     ).join('')
@@ -1580,7 +1584,11 @@ function init(seedRaw) {
 
   $('add').onclick = () => openEditor()
   $('emptyAdd').onclick = () => openEditor()
-  $('stroll').onclick = () => stroll()
+  $('wander').onclick = stroll
+  $('showTags').onclick = () => {
+    const open = $('tagBar').classList.toggle('showTags')
+    $('showTags').setAttribute('aria-expanded', String(open))
+  }
   $('reset').onclick = () => {
     activeType = activeTag = q.value = ''
     onlyStarred = false
@@ -1615,6 +1623,10 @@ function init(seedRaw) {
   })
 
   render()
+  if (location.hash === '#stroll') {
+    stroll()
+    try { history.replaceState(history.state, '', location.pathname + location.search) } catch {}
+  }
   if (startupConflictCount > 0) {
     showToast(`预置更新已合并：保留了 ${startupConflictCount} 张存在冲突的本地卡片，可在备份面板查看差异`)
   }

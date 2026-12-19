@@ -258,9 +258,24 @@
       if (barEl) barEl.style.width = `${total ? (practiced / total) * 100 : 0}%`;
     }
     const searchKey = 'study-desk.v2.search-query';
-    try { input.value = sessionStorage.getItem(searchKey) ?? input.value; } catch { /* The current page still works. */ }
+    function saveQuery() {
+      try {
+        if (input.value) sessionStorage.setItem(searchKey, input.value);
+        else sessionStorage.removeItem(searchKey);
+      } catch { /* The current page still works. */ }
+    }
+    const url = new URL(location.href);
+    const requestedQuery = url.searchParams.get('q');
+    if (requestedQuery !== null) {
+      input.value = requestedQuery;
+      saveQuery();
+      url.searchParams.delete('q');
+      try { history.replaceState(history.state, '', url.href); } catch { /* Some local files restrict history changes. */ }
+    } else {
+      try { input.value = sessionStorage.getItem(searchKey) ?? input.value; } catch {}
+    }
     input.addEventListener('input', () => {
-      try { sessionStorage.setItem(searchKey, input.value); } catch { /* The current page still works. */ }
+      saveQuery();
       renderSearch();
     });
     document.addEventListener('keydown', event => {
@@ -270,14 +285,12 @@
         event.preventDefault();
         input.scrollIntoView({ behavior: 'smooth', block: 'center' });
         input.focus();
-      } else if (event.key === 'Escape' && (event.target === input || input.value)) {
-        if (event.target === input) {
-          event.preventDefault();
-          input.value = '';
-          try { sessionStorage.removeItem(searchKey); } catch {}
-          input.blur();
-          renderSearch();
-        }
+      } else if (event.key === 'Escape' && (event.target === input || (input.value && !typing && !event.target.isContentEditable))) {
+        event.preventDefault();
+        input.value = '';
+        saveQuery();
+        input.blur();
+        renderSearch();
       }
     });
     document.addEventListener('desk:resume', renderReview);

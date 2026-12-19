@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T12:20:12.565Z",
+  "generatedAt": "2026-12-19T12:10:29.668Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -92,14 +92,14 @@
       "role": "project",
       "timelineProjectId": "study-desk",
       "stats": {
-        "commitCount": 48,
+        "commitCount": 50,
         "chainCount": 10,
-        "rawCount": 1,
-        "updated": "2026-12-18",
+        "rawCount": 3,
+        "updated": "2026-12-19",
         "latestCommit": {
-          "date": "2026-12-18",
-          "timestamp": 1797596308000,
-          "title": "feat: sync 2026-12-18 RAG upgrades, add dynamic evidence window lab and 21 oral answer cards"
+          "date": "2026-12-19",
+          "timestamp": 1797682209000,
+          "title": "feat: redesign study-desk intro layout and support hub query search"
         },
         "chains": [
           {
@@ -237,14 +237,14 @@
       "role": "project",
       "timelineProjectId": "echomind",
       "stats": {
-        "commitCount": 25,
+        "commitCount": 26,
         "chainCount": 5,
-        "rawCount": 0,
-        "updated": "2026-12-11",
+        "rawCount": 1,
+        "updated": "2026-12-19",
         "latestCommit": {
-          "date": "2026-12-11",
-          "timestamp": 1796928589000,
-          "title": "feat: add Micrometer metrics, Prometheus/Grafana observability, and drill report"
+          "date": "2026-12-19",
+          "timestamp": 1797681203000,
+          "title": "Publish hybrid RAG experiments, evaluation evidence and deployment guide"
         },
         "chains": [
           {
@@ -394,14 +394,14 @@
       "role": "project",
       "timelineProjectId": "curio-gallery",
       "stats": {
-        "commitCount": 7,
+        "commitCount": 8,
         "chainCount": 3,
-        "rawCount": 0,
-        "updated": "2026-12-16",
+        "rawCount": 1,
+        "updated": "2026-12-19",
         "latestCommit": {
-          "date": "2026-12-16",
-          "timestamp": 1797399372000,
-          "title": "fix: unify mobile header with full-width search and scrollable tag rails"
+          "date": "2026-12-19",
+          "timestamp": 1797682210000,
+          "title": "feat: add gallery intro banner, hash stroll trigger, and collapsible tag bar"
         },
         "chains": [
           {
@@ -511,14 +511,14 @@
       "role": "project",
       "timelineProjectId": "backend-cards",
       "stats": {
-        "commitCount": 9,
+        "commitCount": 10,
         "chainCount": 5,
-        "rawCount": 0,
-        "updated": "2026-12-17",
+        "rawCount": 1,
+        "updated": "2026-12-19",
         "latestCommit": {
-          "date": "2026-12-17",
-          "timestamp": 1797444082000,
-          "title": "fix: keep new HashMap and Kafka zero-copy micro-diagrams single-row on 390px mobile"
+          "date": "2026-12-19",
+          "timestamp": 1797682210000,
+          "title": "feat: add concept-card intro banner, random draw, and mobile topic jump"
         },
         "chains": [
           {
@@ -632,25 +632,13 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 105,
+    "commitCount": 110,
     "chainCount": 28,
-    "rawCount": 1,
-    "syncedAt": "2026-12-18T12:20:11.312Z",
+    "rawCount": 6,
+    "syncedAt": "2026-12-19T12:10:28.381Z",
     "timeZone": "Asia/Shanghai",
-    "streak": 9,
+    "streak": 10,
     "activity": [
-      {
-        "date": "2026-11-19",
-        "count": 3,
-        "projects": [
-          {
-            "id": "study-desk",
-            "name": "我的学习书桌",
-            "color": "#117857",
-            "count": 3
-          }
-        ]
-      },
       {
         "date": "2026-11-20",
         "count": 0,
@@ -962,6 +950,36 @@
             "count": 1
           }
         ]
+      },
+      {
+        "date": "2026-12-19",
+        "count": 5,
+        "projects": [
+          {
+            "id": "study-desk",
+            "name": "我的学习书桌",
+            "color": "#117857",
+            "count": 2
+          },
+          {
+            "id": "backend-cards",
+            "name": "Backend Cards",
+            "color": "#1d5fd1",
+            "count": 1
+          },
+          {
+            "id": "echomind",
+            "name": "EchoMindJava",
+            "color": "#6553c4",
+            "count": 1
+          },
+          {
+            "id": "curio-gallery",
+            "name": "Karen's Curio",
+            "color": "#b84a62",
+            "count": 1
+          }
+        ]
       }
     ]
   },
@@ -1033,8 +1051,8 @@
     }
   ],
   "weeklyDigest": {
-    "startDate": "2026-12-12",
-    "endDate": "2026-12-18",
+    "startDate": "2026-12-13",
+    "endDate": "2026-12-19",
     "timeZone": "Asia/Shanghai",
     "chains": [
       {
@@ -1196,26 +1214,6 @@
         "date": "2026-12-13",
         "version": "",
         "motivation": "复习后端基础时，需要从知识点直接找到课程中的图解。"
-      },
-      {
-        "id": "lance-switch",
-        "projectId": "lance",
-        "name": "Lance 桌宠",
-        "color": "#2366ad",
-        "title": "Lance 与 Amicus 可随时切换角色",
-        "date": "2026-12-12",
-        "version": "",
-        "motivation": "切换角色时，希望保留当前的专注计时和窗口状态，同时让两名角色各自记住装扮和台词。"
-      },
-      {
-        "id": "lance-motion",
-        "projectId": "lance",
-        "name": "Lance 桌宠",
-        "color": "#2366ad",
-        "title": "让桌宠的微动作和拖动反应更自然",
-        "date": "2026-12-12",
-        "version": "",
-        "motivation": "静止时需要细微的陪伴感，拖动和翻转时也要让角色动作与点击位置保持一致。"
       }
     ]
   }

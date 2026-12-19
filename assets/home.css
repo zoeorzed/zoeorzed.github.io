@@ -1,0 +1,136 @@
+html:not([data-hub-view=personal]) .personalOnly,
+html[data-hub-view=personal] .projectOnly {display:none!important}
+#hubViews {display:inline-flex; align-items:center; gap:2px; flex:none; padding:3px; background:var(--soft); border:1px solid var(--line); border-radius:12px}
+#hubViews button {padding:0 10px; height:30px; gap:5px; border-radius:9px; white-space:nowrap; font-size:13px; font-weight:500}
+#hubViews .icon {width:15px; height:15px}
+#hubViews button:hover {background:var(--paper)}
+#hubViews button[aria-pressed=true] {background:var(--solid); color:#fff; font-weight:600}
+@media(max-width:1180px) {
+  #hubViews button {padding:0 8px; font-size:12px; height:28px}
+  #hubViews .icon {display:none}
+}
+@media(max-width:410px) {
+  #hubViews button {padding:0 6px}
+  [data-hub-view=project] #ghLink {display:none}
+}
+@media(max-width:360px) {
+  [data-hub-view=personal] .barTools {gap:2px}
+  [data-hub-view=project] .bar #palette {display:none}
+}
+
+/* Personal home shares all three palettes with the project dashboard. */
+[data-hub-view=personal] header {background:transparent; border:0}
+[data-hub-view=personal] .wrap {width:min(1080px,92%)}
+[data-hub-view=personal] .bar {height:84px; flex-wrap:nowrap; padding:0}
+[data-hub-view=personal] .barRight {display:contents}
+[data-hub-view=personal] .barTools {gap:10px}
+[data-hub-view=personal] #cmdBtn {display:none}
+#homeSearch,#cmdClose {min-height:38px; border-radius:12px; padding:6px 12px; border:1px solid var(--line); background:var(--paper)}
+#cmdClose {padding:6px 9px}
+#homeSearch:hover,#cmdClose:hover {border-color:var(--brand)}
+#home {padding-bottom:50px; font-size:15px}
+.shore {position:relative; overflow:hidden; border-radius:24px; background:var(--sky); isolation:isolate; display:flex; align-items:center; padding:36px 4%; min-height:246px}
+#lake {width:82%; position:absolute; right:0; bottom:0}
+#lake>svg {display:block; width:100%; mask-image:linear-gradient(90deg,transparent,#000 40%)}
+#lake .spot {position:absolute; width:10%; min-width:38px; height:52%; left:78%; top:38%; transform:translate(-50%,-50%); border-radius:50%}
+#lake .sunSpot {left:52%; top:26%; height:32%}
+.spot span {position:absolute; opacity:0; transform:translateY(6px); white-space:nowrap; transition:opacity .2s, transform .2s; background:var(--paper); color:var(--brand); border-radius:12px; font-size:13px; font-weight:600; box-shadow:var(--shadow); padding:6px 12px; pointer-events:none}
+.spot:hover span,.spot:focus-visible span {opacity:1; transform:none}
+.welcome {position:relative; pointer-events:none}
+#homeDate {font-weight:600; letter-spacing:1.4px; color:var(--brand); font-size:14px}
+#home h1 {font-size:clamp(32px,3.35vw,48px); line-height:1.23; margin:12px 0 23px; letter-spacing:-1.5px}
+#homePet {gap:11px; text-align:left; border-radius:9px; pointer-events:auto}
+#homePet .pixel {width:46px; height:46px}
+#homePet b {display:block; font-size:13px; color:var(--brand)}
+#homePet:hover b,.cap button:hover,#post a:hover {text-decoration:underline}
+.homePair {display:grid; grid-template-columns:1fr 1.18fr; gap:36px; margin:26px 0}
+.homePair>section {display:flex; flex-direction:column; min-width:0}
+.cap,#post .line,#home summary {display:flex; align-items:center; justify-content:space-between; gap:12px}
+.cap {height:46px; margin-bottom:10px}
+.cap h2 {font-size:20px; letter-spacing:.3px}
+.cap button {color:var(--brand); font-size:14px; font-weight:600; min-height:40px}
+#post {flex:1; position:relative; display:flex; flex-direction:column; justify-content:space-between; isolation:isolate; overflow:hidden; background:linear-gradient(115deg,#fff9e9,#fff4d9); border-radius:16px; border:1px solid #ebdfbd; padding:26px 28px 22px; color:#43381f; gap:16px; overflow-wrap:anywhere}
+#post:before {content:''; inset:0; position:absolute; z-index:-1; background:repeating-linear-gradient(0deg,#b1a27519 0 1px,transparent 1px 30px)}
+.stamp {width:54px; height:62px; transform:rotate(8deg); position:absolute; top:16px; right:22px; display:grid; place-items:center; background:#fffcf2; border:2px dashed #c8ae7c}
+.stamp .pixel {width:39px; height:39px}
+#post strong {font-size:13px; color:#8d4f21; letter-spacing:1px; padding-right:56px; min-height:39px}
+#post p {font:600 21px/1.65 Georgia,"Songti SC",SimSun,serif; text-wrap:balance}
+#post p.long {font-size:17px}
+#post .line {color:#806033; font-size:13px}
+#post a {font-weight:600; font-size:14px; min-height:36px; flex:none}
+[data-theme=dark] #post {background:linear-gradient(110deg,#362e23,#2d281f); color:#ffefd1; border-color:#524638}
+[data-theme=dark] #post strong,[data-theme=dark] #post .line {color:#f6ca8e}
+.tiles {display:grid; grid-template-columns:1fr 1fr; gap:12px; flex:1}
+.tile {display:flex; flex-direction:column; align-items:start; gap:0; border:1px solid var(--line); border-radius:16px; background:var(--paper); padding:16px 18px; text-align:left; transition:transform .16s,border-color .16s; line-height:1.4; position:relative; min-height:120px}
+.tile:after {content:'↗'; position:absolute; right:17px; top:14px; color:var(--muted); font-size:18px}
+.tile:hover {transform:translateY(-2px); border-color:var(--brand)}
+.tile .pixel {width:36px; height:36px; margin-bottom:7px}
+.tile b {font-size:17px}
+.tile small {font-size:13px; color:var(--muted); margin-top:3px}
+#home details {border-top:1px solid var(--line)}
+#home summary {padding:0; min-height:62px}
+#home summary:after {content:'＋'; color:var(--muted); font-weight:400}
+#home details[open] summary:after {content:'－'}
+#home summary small {margin-right:auto; font-weight:400; color:var(--muted)}
+.shelf {padding:0 0 16px; display:flex; flex-wrap:wrap; gap:10px}
+.shelf:empty {display:none}
+.shelf>* {font-size:14px; min-height:38px; border-radius:12px; padding:6px 13px; border:1px solid var(--line); background:var(--paper); overflow-wrap:anywhere}
+.shelf>*:hover {border-color:var(--brand); color:var(--brand)}
+@media(max-width:1210px) {
+  [data-hub-view=project] .bar {flex-wrap:wrap; height:auto; padding:10px 0}
+}
+@media(max-width:930px) {
+  .shore {min-height:210px; padding:24px 3%}
+  #lake {width:89%}
+  #lake>svg {mask-image:linear-gradient(90deg,transparent 15%,#000 51%)}
+  .homePair {gap:20px}
+  .tile {padding:14px}
+  #post {padding:22px}
+  .tile small {font-size:12px}
+}
+@media(max-width:760px) {
+  [data-hub-view=personal] .wrap {width:min(540px,92%)}
+  [data-hub-view=personal] .bar {height:65px; gap:5px}
+  [data-hub-view=personal] .barTools {gap:5px}
+  [data-hub-view=personal] .brand {font-size:17px; gap:7px}
+  #homeSearch {padding:0; width:32px; min-height:34px}
+  #homeSearch span,.cmdFoot {display:none}
+  .shore {padding:22px 21px 28%; align-items:start; border-radius:18px}
+  #lake {width:112%}
+  #lake>svg {mask-image:linear-gradient(0deg,black 83%,transparent)}
+  #lake .spot {min-height:42px}
+  #homeDate {font-size:12px}
+  #home h1 {font-size:30px; margin:6px 0 10px}
+  #homePet {font-size:14px; gap:9px}
+  #homePet b {font-size:12px}
+  #homePet .pixel {width:38px; height:38px}
+  .homePair {grid-template-columns:1fr; margin:14px 0 20px; gap:12px}
+  .cap {margin-bottom:5px; height:41px}
+  .cap h2 {font-size:18px}
+  #post {min-height:190px; padding:17px 19px 12px; gap:10px}
+  #post strong {min-height:32px}
+  .stamp {width:39px; height:46px; top:11px; right:17px}
+  .stamp .pixel {width:30px; height:30px}
+  #post p {font-size:18px; line-height:1.6}
+  #post p.long {font-size:16px}
+  .tile {min-height:101px; padding:10px 13px}
+  .tile b {font-size:16px}
+  .tile .pixel {width:30px; height:30px; margin-bottom:4px}
+  .tiles {gap:9px}
+  #home summary small {font-size:12px}
+}
+@media(max-width:380px) {
+  .bar .brand {font-size:15px; gap:4px}
+  .bar .brand img {width:23px; height:23px}
+  [data-hub-view=personal] #palette {display:none}
+  .tile small {display:none}
+  .tile {min-height:85px}
+  #homePet {font-size:13px}
+}
+@media(max-width:360px) {
+  [data-hub-view=project] .barTools {gap:2px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .tile,.spot span {transition:none}
+  .tile:hover {transform:none}
+}

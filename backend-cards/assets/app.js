@@ -661,6 +661,7 @@ function init(seedRaw) {
   }
 
   function renderBrowse(shown) {
+    $('cardIntro').hidden = !shown.length
     $('browseLayout').hidden = shown.length === 0
     $('quizView').hidden = true
     $('empty').hidden = shown.length > 0
@@ -674,6 +675,8 @@ function init(seedRaw) {
     }
 
     const entries = [...grouped.entries()]
+    $('jumpGroup').innerHTML = '<option value="">专题目录</option>' + entries.map(([key], i) =>
+      `<option value="grp-${i}">${esc(key)}</option>`).join('')
     $('sideToc').innerHTML = `<div class="tocTitle">专题目录</div>` + entries.map(([key, g], idx) =>
       `<a href="#grp-${idx}" class="${idx === 0 ? 'active' : ''}" data-toc="${idx}">${esc(g.label)}</a>`
     ).join('')
@@ -709,6 +712,7 @@ function init(seedRaw) {
   }
 
   function renderQuiz() {
+    $('cardIntro').hidden = true
     $('browseLayout').hidden = true
     const hasCards = quizList.length > 0
     $('quizView').hidden = false
@@ -799,6 +803,25 @@ function init(seedRaw) {
     }
   }
 
+  $('jumpGroup').onchange = event => {
+    const target = $(event.target.value)
+    if (target) {
+      target.tabIndex = -1
+      target.focus({preventScroll:true})
+      target.scrollIntoView({block:'start'})
+    }
+    event.target.value = ''
+  }
+  let lastDrawn = ''
+  $('drawCard').onclick = () => {
+    const shown = filteredCards()
+    const pool = shown.length > 1 ? shown.filter(c => c.id !== lastDrawn) : shown
+    if (!pool.length) return
+    const card = pool[Math.floor(Math.random() * pool.length)]
+    lastDrawn = card.id
+    openCardModal(card)
+  }
+
   function openCardModal(c) {
     if (!c) return
     const starred = stars.has(c.id)
@@ -812,6 +835,7 @@ function init(seedRaw) {
       <div class="modalPoints"><h3>30 秒核心口述要点</h3><ul>${c.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
       ${c.followup.length ? `<div class="modalFollow"><h3>面试官高频追问</h3><ul>${c.followup.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
       ${desk ? `<a class="deskLinkBar" href="${esc(desk.href)}">${icon('book')}<span>${esc(desk.label)}</span>${icon('external')}</a>` : ''}
+      <button type="button" class="outlineBtn" id="drawAgain">再抽一张 ↗</button>
       <div class="modalFoot">
         <div class="masteryGroup">
           <button type="button" class="mBtn none" data-master="${esc(c.id)}:none" aria-pressed="${m === 'none'}">未标记</button>
@@ -823,6 +847,8 @@ function init(seedRaw) {
           <button type="button" class="outlineBtn" data-modal-star="${esc(c.id)}">${icon('star')}<span>${starred ? '已收藏' : '加入收藏'}</span></button>
         </div>
       </div>`
+    $('drawAgain').onclick = () => $('drawCard').click()
+    $('modalBody').scrollTop = 0
     if (!$('cardModal').open) $('cardModal').showModal()
   }
 

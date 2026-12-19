@@ -155,6 +155,10 @@ function init(publicData, localData = null) {
 
   function renderScopeChrome() {
     const projs = scopedProjects()
+    const months = [...new Set(scopedRecords().map(e => e.date.slice(0,7)))].sort().reverse()
+    const last = $('month').value
+    $('month').innerHTML = option('', '全部月份') + months.map(m => option(m, m.replace('-', ' 年 ') + ' 月')).join('')
+    if (months.includes(last)) $('month').value = last
     const recs = scopedRecords()
     const chainCount = recs.filter(e => e.kind === 'chain').length
     const metrics = [['folder', projs.length, '个项目'], ['link', chainCount, '条因果链路'],
@@ -170,7 +174,7 @@ function init(publicData, localData = null) {
             <button type="button" data-scope="public" aria-pressed="${scope === 'public'}">仅公开 · ${pubProjects.length}</button>
             <button type="button" data-scope="private" aria-pressed="${scope === 'private'}">${icon('lock')}仅私密 · ${privProjects.length}</button>
           </div>
-          <span class="scopeNote">${icon('lock')}私密链路仅存于本机 <code>timeline.local.js</code>，不进公开仓库</span>`
+          <span class="scopeNote">${icon('lock')}私密链路仅存于本机，不会公开</span>`
       }
     }
 
@@ -201,12 +205,20 @@ function init(publicData, localData = null) {
   if (['all', 'chain', 'raw'].includes(initParams.get('mode'))) mode = initParams.get('mode')
   if (initParams.get('tag') && mode !== 'raw' && [...tag.options].some(o => o.value === initParams.get('tag'))) tag.value = initParams.get('tag')
   if (initParams.get('q')) q.value = initParams.get('q')
-  function details(c) {
-    return `<details class="commit"><summary>${icon('right')}<code>${c.shortHash}</code>
+  function matchesCommit(c, keyword) {
+    return keyword && [c.subject, c.hash, c.body].some(value => value?.toLowerCase().includes(keyword))
+  }
+  function details(c, keyword) {
+    return `<details class="commit"${matchesCommit(c, keyword) ? ' open' : ''}><summary>${icon('right')}<code>${c.shortHash}</code>
       <time>${c.date}</time><span>${esc(c.subject || '无提交标题')}</span></summary>
       <div class="body"><code>${c.hash}</code>${c.body ? `<p>${esc(c.body)}</p>` : ''}</div></details>`
   }
-  function article(e) {
+  const density = $('storyDensity')
+  try {
+    if (localStorage.getItem('timeline-density') === 'full') density.value = 'full'
+  } catch {}
+  const expanded = new Map()
+  function article(e, keyword) {
     const p = byProject.get(e.projectId)
     const n = e.node
     const label = `<span class="projectLabel"><i></i>${esc(p.name)}</span>${p.localOnly ? `<span class="privateBadge">${icon('lock')}本机私密</span>` : ''}`
@@ -215,32 +227,37 @@ function init(publicData, localData = null) {
       return `<article class="raw" style="--accent:${p.color}">
         <div class="top">${label}<span class="rawLabel">待整理提交</span>
         <button class="organize" data-raw="${p.id}:${c.hash}">${icon('plus')}整理</button></div>
-        ${details(c)}</article>`
+        ${details(c, keyword)}</article>`
     }
+    const isOpen = Boolean(keyword) || (expanded.get('node-' + n.id) ?? (density.value === 'full'))
     const prev = (n.prevChainIds || []).map(id => `<button class="prev" data-prev="${id}" ${available.has(id)?'':'disabled'}>
       ${icon('prev')}承接自：${esc(byId.get(id)?.title || id)}${available.has(id)?'':'（未同步）'}</button>`).join('')
     const list = items => items.length > 1 ? `<ul>${items.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>` : esc(items[0] || '暂无')
     const row = (i,label,content) => `<dt>${icon(i)}${label}</dt><dd>${content}</dd>`
-    const related = e.commits.length ? `<details class="related"><summary>${icon('right')}${e.commits.length} 条提交
-      <code>${e.commits[0].shortHash}</code></summary>${e.commits.map(details).join('')}</details>` : '暂无关联提交'
+    const commitHit = keyword && e.commits.some(c => matchesCommit(c, keyword))
+    const related = e.commits.length ? `<details class="related"${commitHit ? ' open' : ''}><summary>${icon('right')}${e.commits.length} 条提交
+      <code>${e.commits[0].shortHash}</code></summary>${e.commits.map(c => details(c, keyword)).join('')}</details>` : '暂无关联提交'
     return `<article style="--accent:${p.color}" id="node-${n.id}" tabindex="-1">
       <div class="top">${label}${n.version?`<code class="version">${esc(n.version.replace(/^(\d)/,'v$1'))}</code>`:''}
         <span class="status ${n.status}">${n.status==='completed'?icon('done'):''}${statusNames[n.status]}</span>
         <button class="iconBtn" title="编辑因果节点" aria-label="编辑因果节点" data-edit="${n.id}">${icon('edit')}</button></div>
       <div class="headline"><h2>${esc(n.title)}</h2>${n.tags.map(t=>`<button data-tag="${esc(t)}"># ${esc(t)}</button>`).join('')}</div>
+      <button type="button" class="expandStory" aria-expanded="${isOpen}">${isOpen ? "收起经过 ↑" : "展开经过 ↓"}</button>
       ${prev}<dl>${row('idea','动机 / 问题',esc(n.motivation))}${row('list','改动内容',list(n.changes))}
       ${row('commit','关联提交',related)}${row('flag','下一步建议',list(n.nextSteps))}</dl></article>`
   }
   function render() {
     const keyword = q.value.trim().toLowerCase()
-    const shown = scopedRecords().filter(e => (!project.value || e.projectId===project.value)
+    const month = $('month').value
+    const shown = scopedRecords().filter(e => e.date.startsWith(month) && (!project.value || e.projectId===project.value)
       && (mode==='all' || mode===e.kind) && (!tag.value || e.node?.tags.includes(tag.value)) && e.index.includes(keyword))
     if (reverse) shown.reverse()
     for (const btn of $('projects').children) btn.setAttribute('aria-pressed',btn.dataset.project===project.value)
     for (const btn of $('modes').children) btn.setAttribute('aria-pressed',btn.dataset.mode===mode)
     $('order').innerHTML = icon(reverse?'asc':'desc') + (reverse?'时间正序':'时间倒序')
     $('order').setAttribute('aria-pressed',reverse)
-    const filtered = project.value || keyword || tag.value || mode!=='all'
+    $('pickMemory').disabled = !shown.some(e => e.node && !e.localOnly)
+    const filtered = month || project.value || keyword || tag.value || mode!=='all'
     $('summary').innerHTML = filtered && shown.length ? `找到 ${shown.length} 条记录 <button data-clear>清除筛选</button>` : ''
     if (!shown.length) {
       $('feed').innerHTML = `<div class="empty">${icon('search')}<h2>没有找到匹配的记录</h2>
@@ -256,10 +273,37 @@ function init(publicData, localData = null) {
       const [year,m,d]=date.split('-')
       const day='日一二三四五六'[new Date(date).getUTCDay()]
       return `<section class="day"><time datetime="${date}"><b>${+m} 月 ${+d} 日</b><small>${year} · 星期${day}</small></time>
-        <div class="stack">${items.map(article).join('')}</div></section>`
+        <div class="stack">${items.map(e => article(e, keyword)).join('')}</div></section>`
     }).join('')
   }
+  $('month').onchange = render
+  density.onchange = () => {
+    try { localStorage.setItem('timeline-density', density.value) } catch {}
+    expanded.clear()
+    render()
+  }
+  $('showProjects').onclick = event => {
+    const open = $('projects').classList.toggle('expanded')
+    event.currentTarget.setAttribute('aria-expanded', String(open))
+    event.currentTarget.textContent = open ? '收起项目' : '展开项目'
+  }
+  let lastPick = ''
+  $('pickMemory').title = '随机查看一条当前筛选中的公开链路'
+  $('pickMemory').onclick = () => {
+    const visible = scopedRecords().filter(e => e.node && !e.localOnly && $('node-'+e.node.id))
+    const pool = visible.length > 1 ? visible.filter(e => e.node.id !== lastPick) : visible
+    if (!pool.length) return
+    lastPick = pool[Math.floor(Math.random()*pool.length)].node.id
+    jump(lastPick)
+  }
+  function toggleStory(btn, open) {
+    // Keep search interactions separate from the unfiltered reading state.
+    if (!q.value.trim()) expanded.set(btn.closest('article').id, open)
+    btn.setAttribute('aria-expanded', String(open))
+    btn.textContent = open ? '收起经过 ↑' : '展开经过 ↓'
+  }
   function clear() {
+    $('month').value = ''
     q.value = project.value = tag.value = ''
     mode = 'all'
     render()
@@ -271,6 +315,8 @@ function init(publicData, localData = null) {
     }
     const target = $('node-'+id)
     if (!target) return
+    const toggleBtn = target.querySelector('.expandStory')
+    if (toggleBtn) toggleStory(toggleBtn, true)
     target.focus({ preventScroll:true })
     target.scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth', block:'center' })
     target.classList.add('highlight')
@@ -300,6 +346,7 @@ function init(publicData, localData = null) {
     const btn = event.target.closest('button')
     if (!btn) return
     const data = btn.dataset
+    if (btn.matches('.expandStory')) return toggleStory(btn, btn.getAttribute('aria-expanded') !== 'true')
     if (data.scope) {
       scope = data.scope
       renderScopeChrome()

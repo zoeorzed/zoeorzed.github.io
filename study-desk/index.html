@@ -39,39 +39,16 @@
     </div>
   </header>
   <main class="frame">
-    <section class="hero" aria-label="每日学习">
-      <div>
-        <section class="today" id="desk-today" aria-labelledby="today-title" hidden>
-          <div class="today-heading">
-            <h1 id="today-title">今天的学习</h1>
-            <a class="today-demo" href="learn/interview-recap.html">全部真实面试复盘 ↗</a>
-          </div>
-          <div class="today-grid">
-            <a class="today-card" id="due-primary" hidden>
-              <span class="today-label" id="due-label"></span>
-              <strong id="due-title"></strong>
-              <span class="today-card-action" aria-hidden="true">开始复述 →</span>
-            </a>
-            <a class="today-card" id="resume" hidden>
-              <span class="today-label">上次学到</span>
-              <strong id="resume-title"></strong>
-              <small id="resume-detail"></small>
-              <span class="today-card-action" aria-hidden="true">继续上次学习 →</span>
-            </a>
-          </div>
-        </section>
-
-        <div id="welcome-lesson">
-          <span class="eyebrow">唯一每日主线 · 先别乱点其他页</span>
-          <h1 id="welcome-lesson-title"><span>先讲顺两场</span><span>真实面试复盘</span></h1>
-          <p class="intro">安克一面与 11 月 30 日真实被问原题都在这里。每天闭卷复述 8–10 题，听不懂再查下方图解字典，彻底告别信息过载。</p>
-          <div class="hero-actions">
-            <a class="start" href="learn/interview-recap.html">开始真题复述 <span aria-hidden="true">→</span></a>
-            <a class="secondary-link" href="#catalog">查看原理字典</a>
-          </div>
+    <section class="hero" aria-label="学习书桌">
+      <section class="spaceIntro">
+        <svg class="vignette" aria-hidden="true" viewBox="0 0 152 54" shape-rendering="crispEdges"><path fill="#996448" d="M2 46h148v4h-148Z"/><path fill="#edb577" d="M2 46h148v2h-148Z"/><path fill="#5d4237" d="M8 50h134v4h-134Z"/><path fill="#5d4237" d="M46 1h67v42h-67Z"/><path fill="#edb577" d="M47 2h65v40h-65Z"/><path fill="#9cd6d8" d="M49 4h61v36h-61Z"/><path fill="#ffb756" d="M99 8h8v6h-8Z"/><path fill="#ffb756" d="M100 7h6v8h-6Z"/><path fill="#fffae8" d="M52 9h9v2h-9Z"/><path fill="#fffae8" d="M56 8h4v1h-4Z"/><path fill="#84c5a0" d="M49 39v-8l8 -6 9 7 7 -5 6 5v7Z"/><path fill="#428478" d="M49 35h61v5h-61Z"/><path fill="#84c5a0" d="M49 37h61v1h-61Z"/><path fill="#996448" d="M48 29h62v2h-62Z"/><path fill="#996448" d="M78 3h2v38h-2Z"/><path fill="#edb577" d="M43 42h73v4h-73Z"/><path fill="#d7754e" d="M14 41h27v5h-27Z"/><path fill="#fff0c8" d="M16 42h25v3h-25Z"/><path fill="#edb577" d="M17 44h22v1h-22Z"/><path fill="#428478" d="M11 36h28v5h-28Z"/><path fill="#fff0c8" d="M13 37h26v3h-26Z"/><path fill="#edb577" d="M14 39h23v1h-23Z"/><path fill="#5882a6" d="M15 31h22v5h-22Z"/><path fill="#fff0c8" d="M17 32h20v3h-20Z"/><path fill="#edb577" d="M18 34h17v1h-17Z"/><path fill="#428478" d="M130 30h2v17h-2Z"/><path fill="#428478" d="M125 31h6v5h-6Z"/><path fill="#84c5a0" d="M123 30h5v4h-5Z"/><path fill="#84c5a0" d="M132 27h6v6h-6Z"/><path fill="#428478" d="M135 25h5v5h-5Z"/><path fill="#428478" d="M131 36h6v4h-6Z"/><path fill="#84c5a0" d="M134 34h6v4h-6Z"/><path fill="#996448" d="M125 40h12v6h-12Z"/><path fill="#d7754e" d="M126 41h9v5h-9Z"/><path fill="#edb577" d="M124 38h14v3h-14Z"/><path fill="#996448" d="M102 34h8v8h-8Z"/><path fill="#edb577" d="M104 36h4v4h-4Z"/><path fill="#5d4237" d="M90 32h14v13h-14Z"/><path fill="#fff0c8" d="M91 33h12v11h-12Z"/><path fill="#996448" d="M91 34h12v2h-12Z"/><path fill="#ffb756" d="M92 38h10v5h-10Z"/><path fill="#fff0c8" d="M93 27h1v3h-1Z"/><path fill="#fff0c8" d="M94 24h1v3h-1Z"/><path fill="#fff0c8" d="M99 27h1v3h-1Z"/><path fill="#428478" d="M52 41h30v5h-30Z"/><path fill="#fff0c8" d="M54 42h28v3h-28Z"/><path fill="#edb577" d="M55 44h25v1h-25Z"/><path fill="#d7754e" d="M56 42h2v5h-2Z"/></svg>
+        <h1>来书桌坐一会儿</h1>
+        <p>从一杯奶茶的订单，看看后端怎样运转。</p>
+        <div class="spaceActions">
+          <a href="learn/tea-backend.html">读奶茶店的故事 →</a>
+          <span id="welcome-lesson"><a class="start" href="learn/interview-recap.html">真题复盘</a></span>
         </div>
-      </div>
-
+      </section>
       <section class="roadmap-card" aria-label="真题复盘进度">
         <div class="roadmap-head">
           <span class="roadmap-name">真题复盘进度</span>
@@ -83,12 +60,34 @@
           <div><dt>已掌握</dt><dd id="recap-good">0</dd></div>
           <div><dt>当前到期</dt><dd id="recap-due">0</dd></div>
         </dl>
-        <ol class="rhythm-list">
-          <li><b>60%</b><span>死磕「真实面试复盘」，每天闭卷口述 8–10 题</span></li>
-          <li><b>30%</b><span>卡壳时查「后端图解课 / 项目链路」，只看对应那一节</span></li>
-          <li><b>10%</b><span>按 <a href="learn/project-flows.html#coding-plan">14 天刷题规划</a>每天 2 道基础力扣 + SQL 保底</span></li>
-        </ol>
+        <details class="studyPlan">
+          <summary>复习安排</summary>
+          <ol class="rhythm-list">
+            <li><b>60%</b><span>闭卷复述 8–10 道面试原题</span></li>
+            <li><b>30%</b><span>遇到卡点，查对应的后端图解或项目链路</span></li>
+            <li><b>10%</b><span>按 <a href="learn/project-flows.html#coding-plan">14 天刷题规划</a>练两道算法题和 SQL</span></li>
+          </ol>
+        </details>
       </section>
+    </section>
+    <section class="today" id="desk-today" aria-labelledby="today-title" hidden>
+      <div class="today-heading">
+        <h2 id="today-title">继续学习</h2>
+        <a class="today-demo" href="learn/interview-recap.html">全部真实面试复盘 ↗</a>
+      </div>
+      <div class="today-grid">
+        <a class="today-card" id="due-primary" hidden>
+          <span class="today-label" id="due-label"></span>
+          <strong id="due-title"></strong>
+          <span class="today-card-action" aria-hidden="true">开始复述 →</span>
+        </a>
+        <a class="today-card" id="resume" hidden>
+          <span class="today-label">上次学到</span>
+          <strong id="resume-title"></strong>
+          <small id="resume-detail"></small>
+          <span class="today-card-action" aria-hidden="true">继续上次学习 →</span>
+        </a>
+      </div>
     </section>
 
     <section class="catalog" aria-labelledby="catalog">

@@ -4,8 +4,9 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Karen's Hub · 项目启动台</title>
+  <title>Karen's Hub · 小屋</title>
   <link rel="icon" href="assets/mark.svg">
+  <script src="assets/hub-view.js"></script>
   <script>
     try {
       const sp=new URLSearchParams(location.search)
@@ -24,6 +25,7 @@
     } catch {}
   </script>
   <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/home.css">
   <script defer src="data/hub.js"></script>
   <script defer src="assets/art.js"></script>
   <script defer src="assets/app.js"></script>
@@ -32,13 +34,18 @@
   <header>
     <div class="wrap bar">
       <a class="brand" href="./index.html"><img src="assets/mark.svg" width="34" height="34" alt=""><span id="brandName">Karen's Hub</span></a>
-      <nav id="siteNav" class="siteNav" aria-label="站群导航"></nav>
+      <nav id="siteNav" class="siteNav projectOnly" aria-label="站群导航"></nav>
       <div class="barRight">
-        <label class="search">
+        <label class="search projectOnly">
           <i data-icon="search"></i><input id="query" type="search" placeholder="搜索项目、标签或更新" aria-label="搜索项目、标签或更新" autocomplete="off"><kbd>/</kbd>
         </label>
         <div class="barTools">
-          <a id="ghLink" class="iconButton" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub" hidden><i data-icon="github"></i></a>
+          <a id="ghLink" class="iconButton projectOnly" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub" hidden><i data-icon="github"></i></a>
+          <button id="homeSearch" class="personalOnly" title="搜索和快捷命令 (Ctrl+K)" aria-label="搜索和快捷命令"><i data-icon="search"></i><span>搜索　Ctrl K</span></button>
+          <div id="hubViews" role="group" aria-label="总站视图">
+            <button type="button" value="personal"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z"/></svg>小屋</button>
+            <button type="button" value="project"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 7h18v13H3zM9 7V4h6v3M3 12h18m-9-1v3"/></svg>工作台</button>
+          </div>
           <button id="cmdBtn" class="iconButton" title="快捷命令面板 (Ctrl+K)" aria-label="快捷命令面板"><i data-icon="command"></i></button>
           <button id="palette" class="paletteBtn" aria-label="切换配色风格"></button>
           <button id="theme" class="iconButton" aria-label="切换主题"></button>
@@ -47,44 +54,75 @@
     </div>
   </header>
   <main class="wrap">
-    <div class="heading">
-      <div class="heroIntro">
-        <div class="heroHead">
-          <h1 id="greeting">Karen's Hub</h1>
-          <div class="clock"><span id="today"></span><span id="synced"></span></div>
+    <div id="home" class="personalOnly">
+      <section class="shore">
+        <div id="lake"></div>
+        <div class="welcome">
+          <div id="homeDate"></div>
+          <h1 id="homeGreeting">欢迎回来</h1>
+          <button id="homePet" data-swap hidden></button>
         </div>
-        <div id="statusLine" class="statusLine" hidden></div>
+      </section>
+      <div class="homePair">
+        <section>
+          <div class="cap"><h2>随手翻翻</h2><button id="turnPost">换一张　↻</button></div>
+          <div id="post" aria-live="polite"></div>
+        </section>
+        <section>
+          <div class="cap"><h2>去哪里逛逛？</h2></div>
+          <div class="tiles" id="rooms"></div>
+        </section>
       </div>
-      <div class="filterBar">
-        <nav id="filters" aria-label="项目分类"></nav>
-        <button type="button" id="sortToggle" class="sortBtn" aria-label="切换项目排序"></button>
+      <details id="privateShelf" hidden>
+        <summary>留给自己<small>仅在本机</small></summary>
+        <div class="shelf"></div>
+      </details>
+      <details id="projectShelf">
+        <summary>项目与书签<small>学习、开发与常用工具</small></summary>
+        <div id="quickLinks" class="shelf"></div>
+        <div id="quickTools" class="shelf"></div>
+      </details>
+    </div>
+    <div class="projectOnly">
+      <div class="heading">
+        <div class="heroIntro">
+          <div class="heroHead">
+            <h1 id="greeting">Karen's Hub</h1>
+            <div class="clock"><span id="today"></span><span id="synced"></span></div>
+          </div>
+          <div id="statusLine" class="statusLine" hidden></div>
+        </div>
+        <div class="filterBar">
+          <nav id="filters" aria-label="项目分类"></nav>
+          <button type="button" id="sortToggle" class="sortBtn" aria-label="切换项目排序"></button>
+        </div>
       </div>
+      <div class="subbar">
+        <section id="companion" class="companion" aria-label="桌面陪伴" hidden></section>
+        <nav id="bookmarks" class="bookmarks" aria-label="快捷书签" hidden></nav>
+      </div>
+      <section id="focusBar" class="focusBar" aria-label="今日聚焦" hidden></section>
+      <p id="report" class="sr" role="status"></p>
+      <section id="projects" aria-label="主力项目"></section>
+      <section id="feature" aria-label="Project Timeline"></section>
+      <section id="updates" aria-label="近期更新链路"></section>
+      <details id="nextSteps" hidden>
+        <summary><i data-icon="flag"></i>待续接下一步 <span id="nextCount"></span><i data-icon="down"></i></summary>
+        <div id="nextToolbar" class="nextToolbar" hidden></div>
+        <div id="nextList"></div>
+      </details>
+      <div id="empty" hidden>
+        <i data-icon="search"></i>
+        <h2>没有找到匹配的项目或更新</h2>
+        <p>可以换个关键词，或返回全部项目。</p>
+        <button id="reset" class="primary">清除筛选</button>
+      </div>
+      <details id="archive">
+        <summary><i data-icon="box"></i>历史 / 归档项目 <span id="archiveCount"></span><i data-icon="down"></i></summary>
+        <div id="past"></div>
+      </details>
+      <footer id="dailyEcho" class="dailyEcho" aria-label="今日馆藏回响" hidden></footer>
     </div>
-    <div class="subbar">
-      <section id="companion" class="companion" aria-label="桌面陪伴" hidden></section>
-      <nav id="bookmarks" class="bookmarks" aria-label="快捷书签" hidden></nav>
-    </div>
-    <section id="focusBar" class="focusBar" aria-label="今日聚焦" hidden></section>
-    <p id="report" class="sr" role="status"></p>
-    <section id="projects" aria-label="主力项目"></section>
-    <section id="feature" aria-label="Project Timeline"></section>
-    <section id="updates" aria-label="近期更新链路"></section>
-    <details id="nextSteps" hidden>
-      <summary><i data-icon="flag"></i>待续接下一步 <span id="nextCount"></span><i data-icon="down"></i></summary>
-      <div id="nextToolbar" class="nextToolbar" hidden></div>
-      <div id="nextList"></div>
-    </details>
-    <div id="empty" hidden>
-      <i data-icon="search"></i>
-      <h2>没有找到匹配的项目或更新</h2>
-      <p>可以换个关键词，或返回全部项目。</p>
-      <button id="reset" class="primary">清除筛选</button>
-    </div>
-    <details id="archive">
-      <summary><i data-icon="box"></i>历史 / 归档项目 <span id="archiveCount"></span><i data-icon="down"></i></summary>
-      <div id="past"></div>
-    </details>
-    <footer id="dailyEcho" class="dailyEcho" aria-label="今日馆藏回响" hidden></footer>
   </main>
   <dialog id="detail" aria-labelledby="detailTitle">
     <div class="dialogTitle"><div id="identity"></div><button id="close" aria-label="关闭" class="iconButton"><i data-icon="close"></i></button></div>
@@ -100,7 +138,7 @@
     <div class="cmdTop">
       <i data-icon="command"></i>
       <input id="cmdInput" type="search" placeholder="快速跳转项目、书签、复制命令或切换配色…" aria-label="搜索命令或项目" autocomplete="off">
-      <kbd>Esc</kbd>
+      <button id="cmdClose" type="button" aria-label="关闭搜索"><i data-icon="close"></i></button>
     </div>
     <div id="cmdList" class="cmdList" role="listbox"></div>
     <div class="cmdFoot">

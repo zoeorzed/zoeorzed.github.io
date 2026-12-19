@@ -49,7 +49,7 @@ header {position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--p
 .brandCluster {display:flex; align-items:center; gap:14px; margin-right:auto}
 .brand {font-size:19px; font-weight:700; letter-spacing:-.45px; gap:9px; white-space:nowrap}
 .modeSwitch {display:inline-flex; align-items:center; gap:2px; padding:3px; border-radius:10px; background:var(--soft); border:1px solid var(--line)}
-.modeSwitch button {height:28px; padding:0 11px; border-radius:7px; font-size:12.5px; font-weight:500; color:var(--muted)}
+.modeSwitch button {white-space:nowrap; height:28px; padding:0 11px; border-radius:7px; font-size:12.5px; font-weight:500; color:var(--muted)}
 .modeSwitch button[aria-selected=true] {background:var(--paper); color:var(--brand); font-weight:650; box-shadow:var(--shadow)}
 
 .siteNav {display:flex; align-items:center; gap:4px}
@@ -97,7 +97,7 @@ kbd {font:12px/18px monospace; background:var(--paper); border:1px solid var(--l
 
 /* Generous VibeHub 2-Column Main: Left Sticky TOC + Spacious 3-Col Cards */
 .browseLayout {display:grid; grid-template-columns:148px minmax(0,1fr); gap:28px; align-items:start; padding:28px 0 60px}
-.sideToc {position:sticky; top:86px; display:grid; gap:3px}
+.sideToc {position:sticky; top:86px; max-height:calc(100dvh - 110px); overflow:auto; display:grid; gap:3px}
 .tocTitle {font-size:11.5px; font-weight:600; color:var(--muted); padding:4px 10px 6px; letter-spacing:.3px}
 .sideToc a {justify-content:flex-start; padding:7px 10px; border-radius:8px; font-size:13px; color:var(--muted); border-left:2px solid transparent}
 .sideToc a:hover {color:var(--text); background:var(--soft)}
@@ -258,13 +258,16 @@ dialog[open] {display:flex; flex-direction:column; max-height:88dvh}
   .wrap {width:calc(100% - 40px)}
   .cardGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (max-width:1020px) {
+@media (max-width:1160px) {
   .bar {flex-wrap:wrap; padding:10px 0; gap:10px}
-  .siteNav {order:4; width:100%}
+  .siteNav {margin-left:auto}
+  .catBar {flex-wrap:nowrap}
+  .catTabs {flex:1; min-width:0; flex-wrap:nowrap; overflow-x:auto}
+  .catTabs button {flex:none; white-space:nowrap; padding-inline:9px}
   .barRight {order:5; width:100%; padding-left:0; border-left:0; justify-content:space-between}
   .search {flex:1; width:auto}
-  .sideToc {top:164px}
-  .groupBlock {scroll-margin-top:168px}
+  .sideToc {top:124px; max-height:calc(100dvh - 140px)}
+  .groupBlock {scroll-margin-top:126px}
 }
 @media (max-width:760px) {
   .wrap {width:calc(100% - 28px)}
@@ -289,9 +292,6 @@ dialog[open] {display:flex; flex-direction:column; max-height:88dvh}
   .catTabs button {flex:none; white-space:nowrap; height:30px; padding:0 10px; font-size:12.5px}
   .masteryStat {flex:none; font-size:11.5px; padding-left:8px; border-left:1px solid var(--line)}
   .browseLayout {grid-template-columns:1fr; gap:12px; padding:12px 0 40px}
-  .sideToc {position:static; display:flex; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:6px; padding-bottom:2px}
-  .tocTitle {display:none}
-  .sideToc a {flex:none; white-space:nowrap; border-left:0; border:1px solid var(--line); background:var(--paper); padding:4px 10px; font-size:12px}
   .groupHead {margin-bottom:12px}
   .groupHead h2 {font-size:18.5px}
   .cardGrid,.twoCol {grid-template-columns:1fr}
@@ -300,4 +300,46 @@ dialog[open] {display:flex; flex-direction:column; max-height:88dvh}
   .dgNode {padding:5px 5px}
   .dgNode b {font-size:11.5px}
   .dgNode small {font-size:9.5px}
+}
+
+.spaceIntro {position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column;
+  align-items:flex-start; justify-content:center; gap:8px; border-radius:18px; margin:22px 0;
+  background:linear-gradient(110deg,var(--pale,var(--soft)),var(--paper)); padding:22px 30px; min-height:152px}
+.spaceIntro h1 {font-size:26px; line-height:1.32; margin:0; letter-spacing:-.6px}
+.spaceIntro .vignette {position:absolute; right:4%; bottom:0; width:min(38%,380px); height:auto; z-index:-1}
+[data-theme=dark] .spaceIntro .vignette {filter:brightness(.78) saturate(.9)}
+.spaceIntro .spaceActions {display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.spaceActions>* {font:600 14px/1.3 "Segoe UI","Microsoft YaHei",sans-serif; border:0; min-height:38px;
+  display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:7px 14px;
+  color:var(--brand,var(--accent)); background:var(--paper); text-decoration:none}
+.spaceActions>*:first-child {background:var(--solid); color:white}
+.spaceActions>*:hover {box-shadow:inset 0 0 0 2px currentColor}
+@media(max-width:680px) {
+  .spaceIntro {margin:14px 0; padding:16px; gap:8px; min-height:118px}
+  .spaceIntro h1 {font-size:21px}
+  .spaceIntro .vignette {right:2%; width:min(49%,calc(100% - 150px))}
+  .spaceActions>* {font-size:13px; padding:6px 10px; min-height:36px}
+}
+
+#jumpGroup {display:none}
+/* Anchor the native menu at the right edge and keep topic names left-to-right. */
+#jumpGroup option {direction:ltr; background:var(--paper); color:var(--text)}
+#drawAgain {margin-top:12px}
+@media(max-width:760px){
+  .sideToc {display:none}
+  #jumpGroup {display:block; direction:rtl; position:fixed; bottom:max(16px,env(safe-area-inset-bottom)); right:16px; z-index:9;
+    padding:0 10px; height:42px; max-width:108px; border-radius:22px; background:var(--solid); color:white; font-size:14px;
+    border:1px solid var(--paper); box-shadow:0 4px 14px #172d3030}
+  .groupBlock {scroll-margin-top:14px}
+  .groups {padding-bottom:62px}
+}
+
+@media(max-width:375px){
+  .bar .brand {font-size:15px; gap:4px}
+  .bar .brand img {width:22px; height:22px}
+  .barTools .primary {padding:0 8px; gap:2px}
+  .barTools .primary span {display:none}
+  .barTools {gap:3px}
+  .bar .search {min-width:0; flex-basis:138px}
+  .modeSwitch button {padding-inline:6px}
 }

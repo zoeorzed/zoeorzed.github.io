@@ -44,6 +44,15 @@
       <div class="heroMain"><h1>项目更新日志</h1><div id="metrics"></div><span id="sync"></span></div>
     </section>
     <div id="scopeBar" class="scopeBar" hidden></div>
+    <div class="memoryBar">
+      <button type="button" id="showProjects" class="outline" aria-controls="projects" aria-expanded="false">展开项目</button>
+      <select id="month" aria-label="按月回顾"></select>
+      <select id="storyDensity" aria-label="记录显示方式">
+        <option value="compact">精简</option>
+        <option value="full">详细</option>
+      </select>
+      <button type="button" id="pickMemory" class="outline">随机回顾 ↗</button>
+    </div>
     <section id="projects" aria-label="选择项目"></section>
     <section aria-label="迭代时间轴">
       <div class="tools">

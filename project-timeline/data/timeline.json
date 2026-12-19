@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-18T12:20:11.312Z",
+  "syncedAt": "2026-12-19T12:10:28.381Z",
   "projects": [
     {
       "id": "study-desk",
@@ -7,9 +7,9 @@
       "color": "#117857",
       "description": "后端知识整理与面试复习",
       "icon": "book",
-      "commitCount": 48,
+      "commitCount": 50,
       "chainCount": 10,
-      "updated": "2026-12-18"
+      "updated": "2026-12-19"
     },
     {
       "id": "rijian",
@@ -27,9 +27,9 @@
       "color": "#6553c4",
       "description": "多智能体协作与知识检索",
       "icon": "terminal",
-      "commitCount": 25,
+      "commitCount": 26,
       "chainCount": 5,
-      "updated": "2026-12-11"
+      "updated": "2026-12-19"
     },
     {
       "id": "lance",
@@ -47,9 +47,9 @@
       "color": "#b84a62",
       "description": "个人兴趣陈列馆与灵感卡片墙",
       "icon": "curio",
-      "commitCount": 7,
+      "commitCount": 8,
       "chainCount": 3,
-      "updated": "2026-12-16"
+      "updated": "2026-12-19"
     },
     {
       "id": "backend-cards",
@@ -57,9 +57,9 @@
       "color": "#1d5fd1",
       "description": "后端与 AI 高频概念微图解速查卡",
       "icon": "cards",
-      "commitCount": 9,
+      "commitCount": 10,
       "chainCount": 5,
-      "updated": "2026-12-17"
+      "updated": "2026-12-19"
     }
   ],
   "chains": [
@@ -849,6 +849,91 @@
     }
   ],
   "entries": [
+    {
+      "kind": "raw",
+      "id": "1c1d368345aa1ca0e840a496d1e7820a6b3d05fc",
+      "projectId": "curio-gallery",
+      "date": "2026-12-19",
+      "timestamp": 1797682210000,
+      "commits": [
+        {
+          "hash": "1c1d368345aa1ca0e840a496d1e7820a6b3d05fc",
+          "shortHash": "1c1d368",
+          "date": "2026-12-19",
+          "timestamp": 1797682210000,
+          "subject": "feat: add gallery intro banner, hash stroll trigger, and collapsible tag bar",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "e5d7112cbdecde6cb65ab43e46bb43bf5203c88b",
+      "projectId": "backend-cards",
+      "date": "2026-12-19",
+      "timestamp": 1797682210000,
+      "commits": [
+        {
+          "hash": "e5d7112cbdecde6cb65ab43e46bb43bf5203c88b",
+          "shortHash": "e5d7112",
+          "date": "2026-12-19",
+          "timestamp": 1797682210000,
+          "subject": "feat: add concept-card intro banner, random draw, and mobile topic jump",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "97c6d8bf6436c955ac03c2f816b19d24219c1aaa",
+      "projectId": "study-desk",
+      "date": "2026-12-19",
+      "timestamp": 1797682209000,
+      "commits": [
+        {
+          "hash": "97c6d8bf6436c955ac03c2f816b19d24219c1aaa",
+          "shortHash": "97c6d8b",
+          "date": "2026-12-19",
+          "timestamp": 1797682209000,
+          "subject": "feat: redesign study-desk intro layout and support hub query search",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "9a80a4dd7c260920c881aa6918878df4504ea744",
+      "projectId": "study-desk",
+      "date": "2026-12-19",
+      "timestamp": 1797682209000,
+      "commits": [
+        {
+          "hash": "9a80a4dd7c260920c881aa6918878df4504ea744",
+          "shortHash": "9a80a4d",
+          "date": "2026-12-19",
+          "timestamp": 1797682209000,
+          "subject": "docs: refine BM25 inverted index and RAG oral explanations",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "486f156230714b51a8a4d0ba7853711734d988bf",
+      "projectId": "echomind",
+      "date": "2026-12-19",
+      "timestamp": 1797681203000,
+      "commits": [
+        {
+          "hash": "486f156230714b51a8a4d0ba7853711734d988bf",
+          "shortHash": "486f156",
+          "date": "2026-12-19",
+          "timestamp": 1797681203000,
+          "subject": "Publish hybrid RAG experiments, evaluation evidence and deployment guide",
+          "body": "Include the existing BGE and reranker work, offline metric checks, 190-case label comparison, fault drill traces and release validation. Preserve PDF fixture bytes and exclude IDE files."
+        }
+      ]
+    },
     {
       "kind": "raw",
       "id": "4a5bdb51ca17ed8c0d5fe65817c65a6eed3ee6a2",

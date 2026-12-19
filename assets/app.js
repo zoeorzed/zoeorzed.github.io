@@ -359,7 +359,11 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
   let selectedPulseDate=''
   let editingStatus=false
   const siteName = profile.name || "Karen's Hub"
-  document.title = `${siteName} · 项目启动台`
+  const updateTitle = () => {
+    document.title = siteName + ' · ' + (html.dataset.hubView === 'project' ? '工作台' : '小屋')
+  }
+  updateTitle()
+  window.addEventListener('hubviewchange', updateTitle)
   $('brandName').textContent = siteName
 
   // Local persistent states
@@ -376,13 +380,16 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     openNextPref = localStorage.getItem('hub-open-next') === '1'
     openArchivePref = localStorage.getItem('hub-open-archive') === '1'
   } catch {}
-  const curioProj = projects.find(p => p.curioStats?.featuredQuotes?.length)
-  const curioQuotes = curioProj?.curioStats?.featuredQuotes || []
+  const byId = new Map(projects.map(p => [p.id, p]))
+  function siteLink(id) {
+    const project = byId.get(id)
+    return project && bestLink(project.links) !== 'repoUrl' ? resolvedLink(project.links) : ''
+  }
+  const curioHref = siteLink('curio-gallery')
+  const curioQuotes = byId.get('curio-gallery')?.curioStats?.featuredQuotes || []
   const nowDate = new Date()
   const daySeed = nowDate.getFullYear() * 366 + (nowDate.getMonth() + 1) * 31 + nowDate.getDate()
   let echoOffset = 0
-  const curioKey = curioProj ? bestLink(curioProj.links) : ''
-  const curioHref = curioKey ? resolvedLink(curioProj.links, curioKey) : ''
 
   function renderDailyEcho() {
     const el = $('dailyEcho')
@@ -529,6 +536,14 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     if (!companions.length) return
     const c = companions[activeCompanion]
     const nextComp = companions[(activeCompanion + 1) % companions.length]
+    const hour = new Date().getHours()
+    const line = c.id === 'amicus' ? '我在窗边，陪你坐一会儿。'
+      : hour >= 18 || hour < 6 ? '灯塔亮着，要去看看吗？'
+      : hour < 12 ? '早呀，点点湖上的太阳吧。' : '点一下灯塔，随便逛逛吧。'
+    $('homePet').hidden = false
+    $('homePet').disabled = companions.length < 2
+    $('homePet').title = '切换到 ' + nextComp.name
+    $('homePet').innerHTML = art.sprite(c.icon) + '<span><b>' + esc(c.name) + '　⇄</b>' + line + '</span>'
     const pool = buildContextQuotes(c)
     const entry = pool[quoteIndex % pool.length]
     $('companion').hidden = false
@@ -865,6 +880,7 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
 
     // Bookmarks (config + local private + browser local, grouped, environment-aware)
     const allBookmarks = [...mergedBookmarks, ...localBookmarks].map(resolveBookmark).filter(Boolean)
+    renderShelves(allBookmarks)
     const unavailableLocalCount = localBookmarks.filter(b => !resolveBookmark(b)).length
     const hasAnyBookmark = allBookmarks.length > 0 || unavailableLocalCount > 0
     const shownMarks = allBookmarks.filter(b => !category && match(b.name, b.note, b.group, b.href, '书签 常用 深链'))
@@ -1015,7 +1031,63 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     $('content').scrollTop=0
     if (start) $('commands').querySelector('button').focus()
   }
-  const byId=new Map(projects.map(p=>[p.id,p]))
+
+  // Use only the curated public snapshot here, never local journal/collection data.
+  const postcards = curioQuotes.length ? curioQuotes : [{
+    title: '湖畔灯塔', body: '点一下灯塔，看看今天会遇到什么。', source: siteName
+  }]
+  let postIndex = daySeed % postcards.length
+  function showPost() {
+    const post = postcards[postIndex]
+    const stamp = companions.find(c => post.title?.includes(c.name))?.icon || 'curio'
+    $('turnPost').hidden = postcards.length < 2
+    $('post').innerHTML = `<strong>${esc(post.title || '今日馆藏')}</strong>
+      <span class="stamp">${art.sprite(stamp)}</span>
+      <p class="${post.body.length > 33 ? 'long' : ''}">${esc(post.body)}</p>
+      <div class="line"><span>— ${esc(post.source || '灵感陈列馆')}</span>
+      ${curioHref ? anchor(curioHref, '逛陈列馆 →') : ''}</div>`
+  }
+  function setupHome() {
+    $('homeGreeting').textContent = '欢迎回来，' + (siteName.replace(/['’]s\s+hub$/i, '').trim() || 'Karen')
+    $('homeDate').textContent = nowDate.toLocaleDateString('zh-CN', {
+      month:'long', day:'numeric', weekday:'long'
+    }).replace('星期', '　星期')
+    // SVG gradient IDs must not collide with the project dashboard's hidden banner.
+    $('lake').innerHTML = illustration.replaceAll('beaconGrad', 'homeGrad').replaceAll('beaconHalo', 'homeHalo') +
+      '<button class="spot sunSpot" aria-label="切换昼夜"><span>切换昼夜</span></button>' +
+      (curioHref ? anchor(curioHref + '#stroll', '<span>随机漫步</span>', 'spot beaconSpot', '点亮灯塔，随机漫步') : '')
+    $('lake').querySelector('button').onclick = () => $('theme').click()
+    $('turnPost').onclick = () => {
+      postIndex = (postIndex + 1) % postcards.length
+      showPost()
+    }
+    showPost()
+    const spaces = [
+      ['curio-gallery', '灵感陈列馆', '翻翻摘录和画廊'],
+      ['project-timeline', '项目时间轴', '看看最近的变化'],
+      ['study-desk', '学习书桌', '从一杯奶茶聊起'],
+      ['backend-cards', '概念卡', '随手看一张图解']
+    ]
+    $('rooms').innerHTML = spaces.map(([id, title, sub]) => {
+      const href = siteLink(id)
+      return href ? anchor(href, art.sprite(byId.get(id).icon) + `<b>${title}</b><small>${sub}</small>`, 'tile') : ''
+    }).join('')
+    $('quickTools').innerHTML = projects.filter(p => !spaces.some(([id]) => p.id === id))
+      .map(p => detailBtn(p, esc(p.name), 'toolLink')).join('') +
+      '<button data-add-bm>＋ 管理书签</button><button id="openDashboard">打开工作台 →</button>'
+    $('openDashboard').onclick = () => {
+      document.querySelector('#hubViews [value="project"]').click()
+      window.scrollTo(0,0)
+    }
+  }
+  function renderShelves(all) {
+    const pill = b => anchor(b.href, esc(b.name), 'toolLink', b.note || b.name)
+    const local = all.filter(b => b.localOnly)
+    $('privateShelf').hidden = !local.length
+    $('privateShelf').querySelector('.shelf').innerHTML = local.map(pill).join('')
+    $('quickLinks').innerHTML = all.filter(b => !b.localOnly).map(pill).join('')
+  }
+  setupHome()
 
   // Persist <details> open states when not searching
   $('nextSteps').addEventListener('toggle', () => {
@@ -1033,6 +1105,9 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
   const cmdDialog = $('cmdDialog')
   const cmdInput = $('cmdInput')
   const cmdList = $('cmdList')
+  window.addEventListener('hubviewchange', () => {
+    if (cmdDialog.open) cmdDialog.close()
+  })
   let cmdActive = 0
   let cmdFiltered = []
 
@@ -1102,8 +1177,10 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
           applyPalette()
           showToast(`已切换至「${pl.label}」色板`)
         }
-      })),
-      {
+      }))
+    )
+    if (html.dataset.hubView === 'project') {
+      list.push({
         group: '页面操作', icon: 'sort', title: `切换卡片排序（${sortMode === 'recent' ? '默认顺序' : '最近活跃'}）`, sub: '调整主力项目卡片展示顺序', badge: '排序',
         keywords: '排序 最近活跃 默认 sort',
         run: () => {
@@ -1113,7 +1190,9 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
           render()
           showToast(sortMode === 'recent' ? '已按最近活跃排序' : '已恢复默认顺序')
         }
-      },
+      })
+    }
+    list.push(
       {
         group: '页面操作', icon: 'swap', title: '切换陪伴角色（Lance / Amicus）', sub: '同时保留本机角色偏好', badge: '陪伴',
         keywords: '陪伴 lance amicus 角色 切换',
@@ -1140,6 +1219,35 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     cmdFiltered = term
       ? all.filter(it => `${it.title} ${it.sub} ${it.group} ${it.keywords}`.toLowerCase().includes(term))
       : all
+    const cards = siteLink('backend-cards')
+    if (term && cards && !/^(backend cards|概念卡)$/.test(term)) {
+      const keyword = cmdInput.value.trim()
+      const search = {
+        group: '站内搜索', icon: 'search', title: '在概念卡中搜索「' + keyword + '」',
+        sub: '带着关键词打开概念卡', badge: '搜索',
+        run: () => {
+          const target = new URL(cards, location.href)
+          target.searchParams.set('q', keyword)
+          location.href = withThemeParams(target.href)
+        }
+      }
+      if (cmdFiltered[0]?.title === byId.get('backend-cards')?.name && !/backend|概念卡/.test(term)) cmdFiltered.unshift(search)
+      else cmdFiltered.push(search)
+    }
+    const desk = siteLink('study-desk')
+    if (term && desk) {
+      const keyword = cmdInput.value.trim()
+      cmdFiltered.push({
+        group: '站内搜索', icon: 'book', title: '在书桌中搜索「' + keyword + '」',
+        sub: '查面试题、项目实现与图解章节', badge: '搜题',
+        run: () => {
+          const target = new URL(desk, location.href)
+          target.searchParams.set('q', keyword)
+          target.hash = 'desk-questions'
+          location.href = withThemeParams(target.href)
+        }
+      })
+    }
     if (cmdActive >= cmdFiltered.length) cmdActive = 0
     if (!cmdFiltered.length) {
       cmdList.innerHTML = '<div class="cmdEmpty">没有匹配的命令或项目，换个关键词试试。</div>'
@@ -1185,6 +1293,8 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
   }
 
   $('cmdBtn').onclick = openCmdPalette
+  $('homeSearch').onclick = openCmdPalette
+  $('cmdClose').onclick = () => cmdDialog.close()
   cmdInput.oninput = () => { cmdActive = 0; renderCmdList() }
   cmdDialog.addEventListener('click', event => {
     if (event.target === cmdDialog) return cmdDialog.close()
@@ -1423,9 +1533,10 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     if ($('detail').open || $('manual').open || cmdDialog.open || event.isComposing || event.keyCode === 229) return
     if (event.key==='/' && event.target!==q && !event.ctrlKey && !event.metaKey && !editingStatus) {
       event.preventDefault()
+      if (html.dataset.hubView === 'personal') return openCmdPalette()
       q.focus()
     }
-    if (event.key==='Escape' && (q.value || event.target===q)) {
+    if (event.key==='Escape' && html.dataset.hubView === 'project' && (q.value || event.target===q)) {
       event.preventDefault()
       q.value=''
       q.blur()
@@ -1455,5 +1566,6 @@ async function boot() {
 }
 boot().catch(error=>{
   console.error(error)
+  $('home').textContent='首页数据未加载，请检查站点快照。'
   $('projects').textContent='数据未加载，请先在总站运行 npm run sync 后刷新。'
 })

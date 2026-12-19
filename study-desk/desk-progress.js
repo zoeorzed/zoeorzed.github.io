@@ -116,6 +116,7 @@
       { label: "时间轴", href: isFile ? prefix + "project-timeline/index.html" : "http://127.0.0.1:4173/" }
     ];
 
+    // Narrow lesson bars already have a back-to-desk link.
     const linksHtml = showNav ? links.map(l => l.current
       ? `<a href="${l.href}" aria-current="page">${l.label}</a>`
       : `<a href="${l.href}" class="desk-hub-sub">${l.label}</a>`).join("") : "";
@@ -141,6 +142,11 @@
         strip.className = "desk-hub-strip";
         strip.setAttribute("aria-label", showNav ? "站群导航" : "主题切换");
         strip.innerHTML = linksHtml + toolsHtml;
+        if (showNav && inLearn && host.querySelector('a[href^="../index.html"]')) {
+          const hub = strip.querySelector('a');
+          hub?.classList.remove('desk-hub-sub');
+          strip.querySelector('[aria-current="page"]')?.remove();
+        }
         host.appendChild(strip);
       }
     }

@@ -330,3 +330,36 @@ pre { padding:12px; white-space:pre-wrap; overflow-wrap:anywhere }
   .selectBox select { padding-left:8px }
   .fields .wide { min-width:0 }
 }
+
+.memoryBar {display:flex; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap}
+.memoryBar select {border:1px solid var(--line); background:var(--paper); padding:7px 10px; border-radius:9px; height:38px}
+.memoryBar + #projects.expanded {margin-top:16px}
+#pickMemory {margin-left:auto; color:var(--brand)}
+#pickMemory:disabled {opacity:.5; cursor:default}
+.tools {margin:15px 0 22px}
+#projects:not(.expanded),
+.expandStory[aria-expanded=false] ~ :is(.prev,dl) {display:none}
+.expandStory {color:var(--brand); font-weight:600; padding:6px 0; font-size:13px}
+@media(max-width:550px){
+  .memoryBar :is(.outline,select) {font-size:12px; padding:6px 8px; min-width:0}
+  .memoryBar {gap:5px}
+}
+
+@media(max-width:370px) {
+  .bar {gap:6px}
+  .bar .brand {font-size:15px; gap:5px}
+  .bar .brand img {width:22px; height:22px}
+  .bar #add {padding:0 7px}
+  .scopeNote {flex-wrap:wrap; font-size:11px}
+  #land {height:62px}
+  #land svg {width:295px; right:-54px}
+}
+
+@media(max-width:415px) {
+  .memoryBar {display:grid; grid-template-columns:auto 1fr auto auto}
+  .memoryBar :is(.outline,select) {padding-inline:5px}
+  #pickMemory {margin:0}
+}
+@media(max-width:355px){
+  .memoryBar {grid-template-columns:1fr 1fr}
+}
