@@ -68,7 +68,7 @@
   }
 
   const clean = text => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-  const order = {'面试原题':0, '项目原理':1, '评测证据':2, '项目题库':3, '考点地图':4, '课程':5};
+  const order = {'面试原题':0, '项目原理':1, '评测证据':2, '项目题库':3, '考点地图':4, '课程':5, '面试准备':6};
   const byEntryId = new Map(entries.filter(item => item.id).map(item => [item.id, item]));
   const studyRoutes = {
     nexusops: [
@@ -280,7 +280,7 @@
         if (!groups.has(entry.kind)) groups.set(entry.kind, []);
         groups.get(entry.kind).push(entry);
       }
-      const priority = ['面试原题','项目题库','考点地图','项目原理','评测证据','课程'];
+      const priority = ['面试原题','项目题库','考点地图','项目原理','评测证据','课程','面试准备'];
       results.replaceChildren(...[...groups].sort(([a],[b]) => priority.indexOf(a) - priority.indexOf(b))
         .map(([kind,items]) => searchGroup(kind,items)));
       results.hidden = !listed.length;

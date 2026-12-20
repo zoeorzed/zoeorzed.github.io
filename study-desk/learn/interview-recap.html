@@ -282,6 +282,28 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
         </div>
       </div>
     </details>
+    <details class="feedback-round" id="hr-prep">
+      <summary>HR 常见问题与反问 · 模拟练习</summary>
+      <div class="question-body">
+        <div>
+          <h3>岗位与时间</h3>
+          <ul>
+            <li><strong>为什么选 Java 后端和 AI 应用？</strong> 我喜欢把用户的需求变成可靠的服务。做预约时，模型能理解用户要去哪家店，后端还要管身份、确认和重复提交。我希望在实习中继续做这种结合。</li>
+            <li><strong>为什么选择我们？</strong> 从岗位描述挑一个真实业务问题，讲它和哪段项目经历相连，再说入组后想先解决什么。投后端可以讲消息重试，投 AI 应用可以讲检索效果怎么验证。</li>
+            <li><strong>什么时候能来，能实习多久？</strong> 对照课表和考试安排，按最早到岗日期、每周可到岗天数、连续实习月数回答。遇到尚未确定的安排，说明何时能确认。</li>
+          </ul>
+        </div>
+        <div class="reference">
+          <h3>经历与反问</h3>
+          <ul>
+            <li><strong>意见不一致怎么办？</strong> 选一次真实的课程或社团协作，讲清共同目标、双方顾虑、你提出的验证办法和结果。只讲自己实际承担的部分。</li>
+            <li><strong>讲一次没做好的尝试。</strong> 可以从“昨天多扣了一笔”被误当成闪退时间讲起。说明怎样查分支输入、怎样隔离日期、怎样用回归测试防止复发。</li>
+            <li><strong>还有什么想问的？</strong> 选一个顺着面试内容追问。比如“实习生第一个月通常独立交付什么，谁来评审？”或“线上回答质量下降时，团队怎么区分检索和生成的问题？”</li>
+          </ul>
+        </div>
+      </div>
+      <p class="feedback-source">这是练习提纲，和两场面试的录音记录分开。先用自己的话答，再对照要点。</p>
+    </details>
     <p class="feedback-exercise"><strong>对应到你的项目</strong>　用<a href="project-evaluation.html#cases">离线评测</a>复盘一次答错，再用<a href="project-evaluation.html#observability">在线监控演练</a>说明怎么从告警下钻 Trace、定位瓶颈并复测。</p>
   </section>
       <p class="result-count" id="result-count" role="status" tabindex="-1">70 道题 · 10 类知识点</p>
@@ -1056,6 +1078,11 @@ input,select,button,.desk-study-panel textarea { min-height: 42px; border: 1px s
   const search = document.querySelector('#question-search');
   const count = document.querySelector('#result-count');
   const empty = document.querySelector('#empty-results');
+  function openHrPrep() {
+    if (location.hash === '#hr-prep') document.getElementById('hr-prep').open = true;
+  }
+  addEventListener('hashchange', openHrPrep);
+  openHrPrep();
   const normalizeAnswerText = text => text.trim().replace(/\s+/g, ' ').toLowerCase();
   const topics = [...document.querySelectorAll('[data-topic]')].map(section => ({
     section,

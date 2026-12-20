@@ -195,7 +195,7 @@
       [
         ['后面怎么走', '发布器把 Redis 里的待发事件送到 Kafka，消费者再进入 MySQL 事务，检查重复订单、按剩余库存大于零的条件扣减并保存订单。'],
         ['测到了什么', '本机 JMeter 限速每秒 90 个请求，用 32 个线程跑了 60 秒。5,399 笔成功受理，排空后核对到 5,399 笔落库，两侧剩余库存都是 94,601。'],
-        ['还缺什么', '这轮设了速率上限，不能推出系统峰值。我会用同一订单号关联受理与事务提交时间，另算完成 P95，并在前端区分处理中和已完成。']
+        ['还缺什么', '历史记录只核了总量。逐笔要比对受理和落库订单号并查重，再按同一订单号计算从受理到提交的 P95。限速结果也不能推算峰值。']
       ],
       'VoucherOrderServiceImpl · OrderConsumer · docs/interview-audit.md 历史限速轮'
     ],
@@ -230,7 +230,7 @@
     parallel: [["按完成时刻保留结果","project-flows.html?question=n-deadline-sibling#interview"],["Future.get 与 JMM","project-flows.html?question=c-future-jmm#interview"]],
     compress: [["多轮并发会乱序吗","project-flows.html?question=n-turn-order#interview"]],
     outbox: [["幂等生产者仍会重投","project-flows.html?question=y-producer-repeat#interview"],["Outbox 还是消费积压","project-flows.html?question=y-backlog-source#interview"]],
-    receipt: [["逐笔核对 5,399 单","project-flows.html?question=y-order-reconcile#interview"]],
+    receipt: [["5,399 单核对到哪一步？","project-flows.html?question=y-order-reconcile#interview"]],
     recall: [["多路候选怎样合并","project-flows.html?question=n-recall-merge#interview"]],
     breaker: [["两种 30 秒预算","project-flows.html?question=n-budget-scope#interview"]],
     trace: [["调用检索等于用对证据吗","project-flows.html?question=n-trace-evidence#interview"]],

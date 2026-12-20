@@ -2716,7 +2716,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   window.ChainData.interview = {
     nexus: [
       question('n-intro', '项目与选型', '开场', '用一分钟介绍 NexusOps。你负责了什么，最值得展开哪项技术判断？', 'entry',
-        {"lead":"我做的是 NexusOps，一个处理订单咨询、技术故障和账务问题的 Java 问答服务。","points":[["场景","用户说“应用闪退，昨天还被多扣了一笔”，系统识别两类诉求，按需查资料，拆给技术和账务分支。"],["工程取舍","有界线程池控制并发，排队也算入统一预算。一路超时，按时完成的结果仍能进入汇总和校验。"],["怎么验证","172 次受控请求检查编排行为，另外用 HTTP 故障演练观察超时与拒绝。两个实验的入口和配置不同。"]]},
+        {"lead":"我做的 NexusOps 用 Java 处理订单、技术和账务咨询。我重点解决了复合问题里信息串到另一个分支的问题。","points":[["问题","用户说“应用闪退，昨天还被多扣了一笔”，技术分支也可能把“昨天”当成闪退时间。"],["改动","我按子句分配领域和日期，各分支共享截止时间，超时时保留按时完成的结果。"],["验证","我用回归用例检查各分支收到的日期，另用 172 次受控请求验证并发和恢复。"]]},
         ['先用一句话说明用户问题', '讲一个亲自参与的取舍与验证', '区分演示问答与真实业务操作'],
         ["你怎么区分检索失败和正常没有命中？","我先看知识工具的成功标志，再看候选数量和降级字段。正常空结果是查询成功但证据为空，检索失败有错误信息。重排失败时召回还在，Trace 会记录回退。"],
         [[echo+'api/EchoMindController.java','chat']]),
@@ -2768,7 +2768,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     ],
     yajian: [
       question('y-intro', '项目与选型', '开场', '怎样介绍雅鉴生活志，让面试官听到你的技术贡献？', 'assistant',
-        {"lead":"雅鉴生活志提供商铺查询、优惠券秒杀和智能预约。主服务处理交易与写入，AI 助手做查询和草稿。","points":[["交易链路","Redis Lua 同时预扣并记录待投递事件，Kafka 确认后清理待发记录。消费侧在数据库事务中扣库存并保存订单。"],["用户确认","助手只生成预约草稿，用户确认后由独立接口校验登录身份。重试按用户和请求号查原单，联合唯一约束兜底。"],["验证范围","本地限速压测的 HTTP 受理 P95 是 9 ms。异步消费结束后再核对订单数量和两边库存。"]]},
+        {"lead":"雅鉴生活志从商铺查询和秒杀做起。我重点处理了预扣后消息可能没发出去的问题，也给智能预约加了确认步骤。","points":[["下单","预扣再发消息，中间宕机会留下缺口。我让 Lua 同时记录待发事件，Kafka 确认后清理，消费端幂等防重。"],["预约","助手只生成草稿，用户确认后由主服务校验身份，按用户和请求号防重复写入。"],["验证","本地 HTTP 受理 P95 为 9 ms，排空后另核订单总数和库存。"]]},
         ['区分两套服务的职责', '挑一条链路讲个人决策', '用实际代码或测试说明参与范围'],
         ['为什么把预约创建作为例子？', '它能直接讲出模型工具权限、可信用户身份、数据库唯一键和重复提交的处理方式。'],
         [[assistant+'ChatController.java','chat / confirm'],[main+'assistant/ReservationService.java','create']]),
@@ -3268,11 +3268,11 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     [[lc+'tools/', '工具执行边界'], ['evaluation/README.md', '项目评测与证据范围', 'nexus']],
     '能设计一个无答案用例和一个恶意资料用例，并写清预期行为。', '为雅鉴“草稿不等于创建”写一条能够检查后端结果的断言。');
   common('c-ai-collab-debug', 'JVM 与排查', 'p0', '链路出错或不熟悉某模块时，怎样组织 AI 一起排查并验证它的结论？',
-    {"lead":"我让 AI 帮忙提出可验证的假设，自己用源码和运行结果判断。","points":[["定位","先给脱敏输入、预期、现象和已排除项。沿调用链找到第一处偏差，再考虑修改。"],["核验","实现看源码，行为看复现，性能看同条件对照，质量看带标注样本。"],["回归","用原需求定义断言，确认修改前失败、修改后通过，再测相邻边界。"]]},
+    {"lead":"我先写清预期，再让 AI 提出可能出错的位置，自己读代码、做最小复现。","points":[["定位","给出脱敏输入和已排除项。比如日期串用，先查每个分支的入参，再决定是否改提示词。"],["审查","逐段看差异，核对权限、共享状态和异常路径，按原需求判断哪些修改要保留。"],["回归","同一输入在修改前复现、修改后通过。再加一个相反输入，防止只适配原例。"]]},
     ['先区分事实、假设和缺失证据，再动手改代码', '四类主张分别对应独立核验方式', '断言预期来自独立需求，避免 AI 自己证明自己'],
-    ['如果面试官说你的项目“只是 Prompt 堆出来的”或“全靠 AI 写的”，怎么回应？', '如实说明项目定位与个人判断：NexusOps 是代码编排的多领域工作流，除 Prompt 外还有意图融合、Lua 快照记忆、有界并发、校验和回归；用 AI 提效不等于跳过工程判断，我会用日期误归修复和 50 并发 HTTP 200 却有 10 次降级等实测说明自己的边界把控与验收。'],
+    ['哪些是你自己做的，哪些借助了 AI？', '按真实经历分开说需求、候选方案、自己决定的取舍和亲手跑过的验证。可以打开 scopedRequest，解释为什么不能把全局日期传给每个分支，再独立写出两侧的预期。没有留存的 AI 对话不当作项目证据。'],
     [[echo+'agent/AgentOrchestrator.java', 'scopedRequest 与日期子句隔离', 'nexus'], ['src/test/java/com/echomind/agent/AgentRoutingRegressionTest.java', '日期归属回归断言', 'nexus']],
-    '能按五步讲顺“给上下文 → 拆假设 → 最小验证 → 独立断言 → 沉淀回归”的 AI 协作闭环。', '用一次超慢请求或字段误归案例，写一段不让 AI 盲改代码的排查指令。');
+    '能按五步讲顺“给上下文 → 拆假设 → 最小验证 → 独立断言 → 沉淀回归”的 AI 协作闭环。', '先独立给“昨天闪退，今天多扣了一笔”写两个分支的日期断言，再交换日期验证。最后给 AI 写一句排查指令，要求先列证据再提修改。');
   common('c-eval-iteration', 'AI 应用基础', 'p1', 'Bad case 闭环、从 80% 提到 95%、200 条样本代表性与新模型灰度怎么做？',
     {"lead":"要判断 80% 到 95% 是否可信，先固定任务、分母和判分规则。","points":[["样本","检查 200 条的来源、类别和难度，留出未参与调参的新题。"],["迭代","按意图、检索、回答和工程故障归因，修复后复跑错例和保留集。"],["上线设想","新旧模型同题对照，再小流量灰度，同时观察质量、延迟和费用，预设回滚条件。"]]},
     ['拆开意图、检索、回答和工程四层指标', '开发集迭代与未见集验收分离', '区分当前脚本/baseline 基础与生产灰度平台演进'],
@@ -3577,7 +3577,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     "n-deadline-sibling": "共同截止时间 → 零等待读取 → 比完成时刻。请求中断不保证远端停止。",
     "n-turn-order": "Lua 管摘要提交。两次写消息仍可能交错；用慢首轮、快次轮验证顺序。",
     "y-producer-repeat": "等确认 10 秒，投递限时 120 秒。保留待发记录，原号重投，消费核对。",
-    "y-order-reconcile": "5,399 单、两侧余量 94,601。核总量后做订单号双向差集，另查重复。",
+    "y-order-reconcile": "两端各 5,399 笔，库存均为 94,601。已核总量，逐笔还需订单号双向差集和查重。",
     "n-routing-scope": "业务方向看覆盖，实际分支看路由。闪退归技术，重复扣款归账务。",
     "n-recall-merge": "每路 5 条 → 型号过滤 → 片段 ID 首次出现优先 → 最终最多 3 条。",
     "n-budget-scope": "领域任务共用截止时间，召回逐个等结果。改写、重排和校验也要算时间。",
@@ -3596,7 +3596,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     'c-eval-iteration': "先拆意图、检索、回答和工程指标；200 条看分层覆盖且开发集与未见集分离；Bad case 闭环加离线对比后小流量灰度回滚；写操作和鉴权始终留在业务后端。",
     'c-validation-advice': "NexusOps 用 @Valid 和 Bean Validation；雅鉴预约手工校验，主服务 Advice 宽泛兜底，助手单独映射下游状态。演进时用 DTO 约束和精确异常处理，Service 继续维护业务校验。",
     'n-tool-resilience': "召回结果为本地 LRU，512 条、TTL 300 秒。子查询逐个最多等 30 秒，连续 5 次失败开路、60 秒后半开且可并发探测。主模型目前靠回退，独立熔断属于演进。",
-    'c-engineering-toolchain': "Maven 用 dependency:tree 和 effective-pom 定位版本冲突。Compose 复现依赖，Git 追溯，Linux 查端口、线程和响应。雅鉴本机 90 RPS 限 60 秒，5,399 笔受理且最终落库，受理 P95 是 9 ms。",
+    'c-engineering-toolchain': "Maven 用 dependency:tree 和 effective-pom 定位版本冲突。Compose 复现依赖，Git 追溯，Linux 查端口、线程和响应。雅鉴本机 90 RPS 限 60 秒，受理数和落库数均为 5,399，HTTP 受理 P95 为 9 ms。",
     'n-intro':"我用 Java 串起意图识别、混合检索、分域处理和回答校验。以闪退和重复扣款为例，我会重点解释怎样拆分证据、保留部分成功，以及如何复现超时。",
     'n-request':'请求依次读取记忆、识别意图与补全实体、条件检索、领域执行、答案校验，再写回会话并触发画像更新。领域阶段的预算只覆盖其中一段。',
     'n-stack':'Spring Boot 组织 HTTP 服务，Spring AI 接模型，LangChain4j 用于文档切分。Redis 存近期消息与摘要，主要召回走本地 BM25 和向量余弦。',
@@ -3697,6 +3697,15 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
   };
   // 补充参数和例外随题目进入原有的源码与证据层，仍可按关键词检索。
   const referencePoints = {
+    "n-intro": [
+      ["参考基础和改动","先交代模型调用和领域路由，再讲自己调整的分支输入。沿 AgentOrchestrator.scopedRequest 和 AgentRoutingRegressionTest 解释一次改动，区分框架提供的功能与个人实现。"],
+      ["怎样验收","技术分支不带账务日期，账务分支仍保留“昨天”。还可以交换子句顺序再测，防止依赖固定位置。遇到日期归属不明的问法要另补样本。"]
+    ],
+    "y-intro": [
+      ["从案例到自己的实现","先说明参考案例提供的业务思路，再选自己确实改过的链路讲设计和验证。没有原版差异记录时，把替代方案当作设计比较。"],
+      ["消息与重放","沿 seckill.lua、OrderOutboxPublisher 和 OrderConsumer 解释两个窗口。预扣后还没发出靠待发记录，发送成功但清理前宕机则要按原订单号重投并防重。"],
+      ["缓存与预约","更新和重建共用商铺锁，提交后在锁内删缓存，删除失败仍需处理。预约确认由主服务校验当前用户，联合唯一键兜住并发重试。"]
+    ],
     "n-intent": [["三路投票","把模型分类、基于示例的字符 N-gram Jaccard、关键词规则各自的置信度按 0.7/0.2/0.1 加权，再按类别累加取最高分。实体提取另行处理。"],["细类修正","如果投票只得到泛类且得分低于 0.8，具体规则的置信度达到 0.5 时可以细化为规则对应的类别。其他低置信情形走阈值判断，必要时归为 OTHER。"],["模型失败回退","模型解析或调用失败后，优先用有效的具体类别规则，其次用有效字符相似度，再尝试一般规则，最后回到 OTHER。"]],
     "n-hybrid": [["分数尺度","BM25 没有跨查询、语料通用的固定上界，余弦相似度有界。两路分数直接相加会被数值尺度主导，所以每个查询里先按各路最大正分归一化，再按配置权重融合。"],["本地 BGE 不可用怎么办？","auto 在本地模型或解释器缺失时选哈希，显式 bge 配置要求模型可用，不能把两种向量混算。标准镜像使用哈希，RAG 镜像可挂载权重。通过 /knowledge/stats 核实。"],["为什么还没上 HNSW？","实验知识库只有 39 个父块、45 个检索段，全量余弦扫描适合作为精确基线。扩容时在相同过滤条件下对照 HNSW 的 Recall@K、P95、索引构建和内存开销。"]],
     "n-cache": [["并发保护","访问顺序模式下连 get() 都可能改链表，裸 LinkedHashMap 不能并发使用。项目用 Collections.synchronizedMap 保护单次 get 和 put，查库及回填之间仍可能有并发重复计算。"],["过期时机","成功回填时记下 300 秒期限，读取时检查是否过期。到期后读到同一键才重新召回并回填，旧代次条目仍可能占容量，多实例没有统一的代次广播。"]],
@@ -3724,7 +3733,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     "c-jvm-memory": [["共享区","堆存对象。方法区是规范的逻辑区域，HotSpot 的元空间用本地内存存类元数据。"],["线程私有区","虚拟机栈存栈帧，本地方法栈支持 native 调用，程序计数器记录当前指令位置，是 JVM 规范中唯一未规定抛出 OutOfMemoryError 的区域。"],["常见报错","Java heap space 看对象分配与存活，Metaspace 看类加载和类加载器，Direct buffer memory 看直接缓冲，unable to create native thread 看线程数、栈和系统限额。递归等使栈深度超过上限会抛 StackOverflowError。"],["取证","加 -XX:+HeapDumpOnOutOfMemoryError，必要时用 jmap -dump 或 jcmd GC.heap_dump 获取堆快照，再用 MAT 看 retained size 与 GC Roots 引用链。堆外故障配合 JVM 和系统指标。"]],
     "c-gc": [["GC Roots","典型根包括活线程栈帧里的对象引用、已加载类的静态引用和 JNI 引用。对象仍可达但业务已用不到时也可能形成内存泄漏。"],["三种算法","标记清除直接释放不可达空间，可能有碎片。复制把存活对象拷到另一块区域，适合存活率低的年轻代。标记整理移动存活对象并集中空闲空间。"],["收集器","HotSpot 在典型服务器环境下，JDK 8 默认 Parallel，JDK 9+（含 21）默认 G1。Parallel 偏吞吐，G1 用 Region 分批回收，ZGC 适合低停顿目标。"],["实测排查","用 jstat -gcutil <pid> 观察各区占用和回收次数，JDK 9+ 用 -Xlog:gc* 记录暂停原因、回收前后空间和阶段耗时。JDK 8 用 PrintGCDetails 等旧参数。"]],
     "c-validation-advice": [["NexusOps 现状","EchoMindController 的 /chat 和批量入库用 @Valid @RequestBody，配 @NotBlank、@NotEmpty 与嵌套 @Valid。当前未自写 @RestControllerAdvice，MVC 校验走默认处理，Marker 故障显式抛 ResponseStatusException。"],["雅鉴异常边界","ReservationService 手工校验格式、未来 30 天和商铺存在性并抛 ResponseStatusException；主服务 WebExceptionAdvice 宽泛兜底 RuntimeException 会接住该异常，需按实测状态核验。独立助手 ApiErrors 单独映射并保留下游状态码。"],["生产落点","格式放 DTO（@NotBlank/@Size/@Pattern + @Valid，分组用 @Validated），查库和时效规则留 Service。Advice 分层处理 MethodArgumentNotValidException（MVC 6.1+ 另留意 HandlerMethodValidationException）、业务异常和 500 兜底。"],["响应与回归","保留准确 HTTP 状态并统一错误码与字段错误；用 MockMvc 覆盖无效 DTO、商铺不存在和未知异常，服务端日志关联 requestId。"]],
-    "c-engineering-toolchain": [["Maven 依赖冲突","遇 NoSuchMethodError 用 mvn dependency:tree -Dincludes=... 和 help:effective-pom 查版本来源；Maven 按最短路径与先声明调解，用 BOM、dependencyManagement 或 exclusion 收敛。三套环境：NexusOps Java 21/Boot 3.5，雅鉴主服务 Java 8/Boot 2.3、助手 Java 17/Boot 3.5。"],["Compose 与 Git","NexusOps 的 Compose 编排应用、Redis、Chroma、Prometheus 和 Grafana 并配健康检查；雅鉴 docker-compose.kafka.yml 仅起本地单 Broker Kafka。协作用 feature 分支、PR 和 git diff/log 核对范围。"],["Linux 排障取证","先 docker compose ps/logs 看依赖就绪；Linux 用 top -Hp 和 jcmd <pid> Thread.print 查线程，ss -lntp 查监听，curl 验接口与 Actuator 指标，NexusOps 结合 Prometheus/Grafana 与 Trace 定位。"],["雅鉴压测口径","本机容器 JMeter 32 线程、限速约 90 RPS 跑 60 秒，5,399 笔受理且全部落库，受理 HTTP P95 为 9 ms，Redis/MySQL 库存均剩 94,601；这是限速历史结果，不能当成系统极限上限。"]],
+    "c-engineering-toolchain": [["Maven 依赖冲突","遇 NoSuchMethodError 用 mvn dependency:tree -Dincludes=... 和 help:effective-pom 查版本来源；Maven 按最短路径与先声明调解，用 BOM、dependencyManagement 或 exclusion 收敛。三套环境：NexusOps Java 21/Boot 3.5，雅鉴主服务 Java 8/Boot 2.3、助手 Java 17/Boot 3.5。"],["Compose 与 Git","NexusOps 的 Compose 编排应用、Redis、Chroma、Prometheus 和 Grafana 并配健康检查；雅鉴 docker-compose.kafka.yml 仅起本地单 Broker Kafka。协作用 feature 分支、PR 和 git diff/log 核对范围。"],["Linux 排障取证","先 docker compose ps/logs 看依赖就绪；Linux 用 top -Hp 和 jcmd <pid> Thread.print 查线程，ss -lntp 查监听，curl 验接口与 Actuator 指标，NexusOps 结合 Prometheus/Grafana 与 Trace 定位。"],["雅鉴压测口径","本机容器 JMeter 32 线程、限速约 90 RPS 跑 60 秒，HTTP 受理 P95 为 9 ms。受理数和落库数均为 5,399，两端库存均剩 94,601。这轮只核对总量，无法据此推算系统峰值。"]],
     "c-ai-collab-debug": [["逐层找最早偏差","以 NexusOps 日期误归为例，沿全局提取 → 子任务 scopedRequest 分配 → 共享上下文 → 最终汇总拆假设，一次验一个假设，避免凭最终一句答复直接拍脑袋改 Prompt。"],["四类主张独立核验","API 或组件行为查版本文档与实测（如慢 HTTP 验 Future 超时不等于远端停止）；业务规则以冻结文档为准；性能成本固定分母与资源；副作用看落库状态，不把模型文本或 HTTP 200 当成功。"]],
     "c-eval-iteration": [["Bad case 闭环","按采集脱敏输入与版本 → 去重归类 → 找最早偏差 → 最小修复 → 原例与相邻反例回归 → 观察复发运转；当前 NexusOps 是文件、脚本与报告沉淀，尚未建生产工单闭环。"],["模型更新与灰度回滚","固定数据、Prompt、知识与评分版本做离线对比，再小流量灰度并设退化阈值与回滚配置；带副作用工具用隔离或只读影子防重复写库。当前有 Profile 与 baseline 基础，缺自动灰度平台。"],["自主循环与权限底线","NexusOps 靠代码控流、校验失败最多修订一次；雅鉴限连续工具调用最多 5 轮（非 5 个工具），正式预约须经后端鉴权与幂等落库。写操作和授权始终留在业务后端。"]],
     "c-string": [["封装与版本","String 是 final 类，JDK 8 用 private final char[] value，JDK 9+ Compact Strings 用 private final byte[] value 和 coder 表示 Latin-1 或 UTF-16。实现不暴露可写数组，重赋值只会切换引用。"],["常量池与哈希","常量池可让相同字面量共享实例。内容稳定可缓存 hashCode，作为 Map key 时哈希定位不会因内容变化失效。内容比较用 equals，引用比较用 ==。"],["循环拼接","循环追加用一个 StringBuilder，最后转成 String，减少临时对象。StringBuffer 的单个方法带同步，多步操作需要额外协调。"]],
@@ -6545,7 +6554,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
         title: '秒杀接口压测',
         context: '2026-09-08 在本机容器环境用 JMeter 压测旧构建。受理接口计时到 HTTP 响应；最终订单落库需等待 Kafka 消费并单独核对。',
         results: [
-          ['限速 90 请求/秒 · 32 线程 · 60 秒', '90.3 请求/秒 · P95 9 ms', '5,399 笔成功受理并最终落库，业务失败 0。Redis 和 MySQL 剩余库存均为 94,601。该轮用了限速配置。']
+          ['限速 90 请求/秒 · 32 线程 · 60 秒', '90.3 请求/秒 · P95 9 ms', '受理 5,399 笔，排空后查到 5,399 笔订单，业务失败 0。Redis 和 MySQL 库存均剩 94,601。P95 只计 HTTP 受理，历史记录只支持总量核对。']
         ],
         source: "雅鉴生活志 docs/interview-audit.md",
         archive: {
@@ -6695,6 +6704,24 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     const groups=state.interview.unit==='all'?T.units.map(unit=>({label:String(unit.order).padStart(2,'0')+' · '+unit.name,items:visible.filter(q=>q.syllabus===unit.id)})):['common','nexus','yajian'].map(bank=>({label:interviewOwnerName(bank),items:visible.filter(q=>q.bank===bank)}));
     return groups.filter(group=>group.items.length).map(group=>`<section class="interview-directory-group"><h4>${e(group.label)} · ${group.items.length} 题</h4>${rows(group.items)}</section>`).join('');
   }
+  const oralPrompts = {
+    'n-intro': [
+      ['为什么不直接让一个模型回答？','简单咨询可以走单分支。复合问题拆开后，日期、证据和错误能分别检查，也能保留部分成功。代价是调用和汇总开销。比较时应固定模型和题集，同时看答全率、耗时与用量。']
+    ],
+    'y-intro': [
+      ['和参考项目相比，哪一处最能体现你的判断？','我会挑预扣后的投递窗口。直接发消息实现简单，但进程可能在两步之间退出。把待发记录和预扣放进同一段 Lua 后可以重投，代价是要处理重复消费、积压和 Redis 自身的持久化风险。']
+    ],
+    'c-ai-collab-debug': [
+      ['模拟审查：AI 建议清空所有日期，怎么判断？','这样技术侧不再串用日期，账务侧需要的日期也丢了。先断言“闪退，昨天多扣了一笔”只给账务侧日期，再测“昨天闪退，多扣了一笔”。两个方向都要验证。'],
+      ['不用 AI，现场怎么写并发收集逻辑？','先写两个任务共享的截止时刻，用剩余时间等待。即使预算耗尽，也尝试零等待读取已完成任务，核对实际完成时刻。用第一个超时、第二个提前完成的例子验收，再补拒绝处理和取消。'],
+      ['新需求来了，怎么防止 AI 改坏旧行为？','例如同一预约请求号携带不同参数时改为报冲突。先确认当前会返回原单，再设计参数摘要、旧数据兼容和冲突响应。回归同参重试、异参冲突、跨用户隔离与并发唯一约束。这是设计练习，当前接口尚未这样实现。']
+    ]
+  };
+  function oralPromptView(q) {
+    return (oralPrompts[q.id] || []).map(([title, hint]) =>
+      `<details class="interview-answer-layer oral-prompt"><summary>${e(title)}</summary><p>${e(hint)}</p></details>`
+    ).join('');
+  }
   function interviewTask(q){
     if(!q.task && q.kind==='简历追问' && q.practice==='闭卷推演，再对照证据，'+q.points.at(-1)+'。')return '';
     if(!q.task)return `<h4>用一个小练习确认</h4><p>${e(q.practice)}</p>`;
@@ -6734,7 +6761,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     }).join('');
     return `<section class="answer-reference interview-answer" id="interview-answer">
       <h4>第一层 · 参考回答</h4>${window.ChainAnswer.render(q.answer)}
-      <details class="interview-answer-layer"><summary>第二层 · 展开口述速记与追问</summary><p>${e(q.brief)}</p><h4>下一句可能怎么追问</h4><p>${e(q.follow[0])}</p><details><summary>展开追问参考</summary><p>${e(q.follow[1])}</p></details></details>
+      <details class="interview-answer-layer"><summary>第二层 · 展开口述速记与追问</summary><p>${e(q.brief)}</p><h4>下一句可能怎么追问</h4><p>${e(q.follow[0])}</p><details><summary>展开追问参考</summary><p>${e(q.follow[1])}</p></details>${oralPromptView(q)}</details>
       <h4>逐项自查</h4><ul class="check-list">${q.points.map((point,i)=>{
         const key='interview:'+q.id+':'+i;
         return `<li><label><input type="checkbox" id="interview-check-${i}" data-check="${e(key)}" ${state.checks[key]?'checked':''}><span>${e(point)}</span></label></li>`;
@@ -6762,7 +6789,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     ]],
     ["雅鉴生活志", [
       {"label":"异步下单","quote":"异步下单　使用 Redis Lua 原子校验购买资格、预扣库存并写入 Outbox。Kafka 确认后删除待投递记录，未确认时按原订单号重投。消费端通过唯一约束和 MySQL 本地事务防止重复下单。","follow":["发送超时后为什么能重投？消费确认前进程宕机会重复扣库存吗？"],"speech":"Lua 同步写预扣和 Redis outbox。Kafka 发出但确认未知时保留事件，用原 orderId 重投。消费先查原订单并核对字段，再由一人一券唯一约束和 MySQL 事务兜底。生产还要按 Redis 恢复点对账，并明确异常消息的处置方式。","links":[["接口幂等方案横评","project-flows.html?question=c-idempotence#interview"],["发送超时和重投","project-flows.html?question=y-kafka-timeout#interview"],["订单消息防重原题","interview-recap.html#N37"],["Outbox 图解","tea-backend.html#kafka@456"],["幂等生产者仍会重投","project-flows.html?question=y-producer-repeat#interview"],["Outbox 还是消费积压","project-flows.html?question=y-backlog-source#interview"]]},
-      {"label":"压测与核对","quote":"压测与核对　在本地容器环境用 JMeter 以约 90 RPS 限速压测 60 秒，HTTP 受理接口 P95 为 9 ms。异步消费完成后核对 MySQL 与 Redis，确认受理的 5,399 笔订单全部落库，两端库存一致。","follow":["5399 笔是受理还是最终完成？9 ms 能算 Kafka 到 MySQL 的完整耗时吗？"],"speech":"那轮 JMeter 本机 32 线程，以约 90 RPS 限速 60 秒。Lua 预扣后异步消费，5,399 笔受理且最终都落库，两侧库存都是 94,601。9 ms 是 HTTP 受理 P95。生产容量还要在固定资源下测积压、排空和失败率。","links":[["秒杀受理主链路","project-flows.html?question=y-seckill#interview"],["限速压测与对账","project-flows.html?question=c-engineering-toolchain#interview"],["逐笔核对 5,399 单","project-flows.html?question=y-order-reconcile#interview"]]},
+      {"label":"压测与核对","quote":"压测与核对　在本地容器环境用 JMeter 以约 90 RPS 限速压测 60 秒，HTTP 受理接口 P95 为 9 ms。异步消费完成后核对 MySQL 与 Redis，确认受理的 5,399 笔订单全部落库，两端库存一致。","follow":["受理数和落库数相等，能排除少一单又多一单吗？9 ms 计到哪一步？"],"speech":"那轮 JMeter 本机 32 线程，以约 90 RPS 限速 60 秒。HTTP 受理 P95 为 9 ms。受理 5,399 笔，排空后数据库订单数也是 5,399，两侧库存均剩 94,601。这轮核对的是总量。要证明逐笔一致，还要比对两边的订单号。","links":[["秒杀受理主链路","project-flows.html?question=y-seckill#interview"],["限速压测与对账","project-flows.html?question=c-engineering-toolchain#interview"],["5,399 单核对到哪一步？","project-flows.html?question=y-order-reconcile#interview"]]},
       {"label":"热点缓存","quote":"热点缓存　采用 Cache Aside 模式，商铺更新与缓存重建按商铺 ID 共用分布式锁，数据库提交后在锁内删除缓存，防止旧值回填。通过空值缓存缓解穿透，结合逻辑过期与互斥重建缓解缓存击穿。","follow":["持同一把锁能保证强一致吗？数据库提交后删缓存失败还有什么窗口？"],"speech":"雅鉴走 Cache Aside，商铺更新与缓存重建用相同的商铺锁，提交数据库后仍持锁删除，压住旧重建晚回填。逻辑过期会先返旧值，删缓存失败和锁提前失效仍有窗口。生产可加可靠失效重试，并用 TTL 和对账限制影响。","links":[["雅鉴更新和重建共锁","project-flows.html?question=y-cache-consistency#interview"],["Cache Aside 原理","project-flows.html?question=c-cache-consistency#interview"],["缓存读写图解","tea-backend.html#redis@129"],["共锁能防哪些旧值","project-flows.html?question=y-rebuild-order#interview"]]},
       {"label":"智能客服","quote":"智能客服　基于 LangChain4j 和百炼模型实现工具调用（Function Calling），支持商铺查询与到店预约。按登录身份隔离数据，用户确认预约草稿后再幂等写入 MySQL，避免重复预约。","follow":["模型能直接创建预约吗？重复提交怎样保证只有一条？"],"speech":"助手用 LangChain4j 调用读工具和草稿工具，主服务用登录身份核验归属。用户确认后独立接口提交，Redis 存会话，MySQL 用用户和 requestId 联合唯一键拦并发重复。生产上继续把工具授权、入参和审计固定在后端。","links":[["助手与用户确认","project-flows.html?question=y-tool-boundary#interview"],["预约唯一键和重查","project-flows.html?question=y-res-id#interview"],["权限与工具题库","interview-map.html#all-questions"],["预约同键异参","project-flows.html?question=y-res-payload#interview"]]}
     ]]
