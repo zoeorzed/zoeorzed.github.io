@@ -334,8 +334,10 @@ function init(publicData, localData = null) {
     const filtered = month || project.value || keyword || tag.value || mode!=='all'
     $('summary').innerHTML = filtered && shown.length ? `找到 ${shown.length} 条记录 <button data-clear>清除筛选</button>` : ''
     if (!shown.length) {
-      $('feed').innerHTML = `<div class="empty">${icon('search')}<h2>没有找到匹配的记录</h2>
-        <p>试试其他关键词、项目或标签。</p><button class="outline" data-clear>清除筛选</button></div>`
+      const caughtUp = mode === 'raw' && !month && !project.value && !keyword && !tag.value
+        && scopedRecords().some(e => e.commits.length)
+      $('feed').innerHTML = `<div class="empty">${icon('search')}<h2>${caughtUp ? '当前提交已全部整理' : '没有找到匹配的记录'}</h2>
+        <p>${caughtUp ? '展开因果链路，可查看关联的原始提交。' : '试试其他关键词、项目或标签。'}</p><button class="outline" data-clear>清除筛选</button></div>`
       return
     }
     const days = new Map()

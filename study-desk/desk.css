@@ -241,3 +241,10 @@ footer { display:flex; justify-content:flex-end; border-top:1px solid var(--line
   .catalog { padding:16px 0; }
   .tools { padding:18px 0; }
 }
+
+/* Mobile touch targets and secondary labels. */
+@media (max-width:600px) {
+  .masthead nav .site-nav a, .masthead nav > a, .masthead .desk-hub-palette, .masthead .desk-hub-theme { height:36px; }
+  .studyPlan summary { line-height:36px; }
+  .studyPlan { margin-top:5px; }
+}

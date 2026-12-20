@@ -155,3 +155,13 @@ html[data-hub-view=personal] .projectOnly {display:none!important}
   .bar #brandName { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .bar .brand::after { content:"Hub"; font-size:15px; }
 }
+
+/* Mobile touch targets and secondary labels. */
+@media (max-width:600px) {
+  header #hubViews button { height:36px; padding-inline:6px; font-size:13px; }
+  header .barTools :is(#homeSearch,#cmdBtn,#palette,#theme), #siteNav a { min-height:36px; }
+  #home .tiles small { font-size:13px; }
+  @media (max-width:370px) {
+    header #hubViews button { padding-inline:5px; }
+  }
+}

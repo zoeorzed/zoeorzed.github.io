@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-20T09:34:13.442Z",
+  "syncedAt": "2026-12-20T09:50:03.515Z",
   "projects": [
     {
       "id": "study-desk",
@@ -7,8 +7,8 @@
       "color": "#117857",
       "description": "后端知识整理与面试复习",
       "icon": "book",
-      "commitCount": 57,
-      "chainCount": 11,
+      "commitCount": 58,
+      "chainCount": 16,
       "updated": "2026-12-20"
     },
     {
@@ -47,8 +47,8 @@
       "color": "#b84a62",
       "description": "个人兴趣陈列馆与灵感卡片墙",
       "icon": "curio",
-      "commitCount": 10,
-      "chainCount": 3,
+      "commitCount": 11,
+      "chainCount": 5,
       "updated": "2026-12-20"
     },
     {
@@ -57,12 +57,243 @@
       "color": "#1d5fd1",
       "description": "后端与 AI 高频概念微图解速查卡",
       "icon": "cards",
-      "commitCount": 12,
-      "chainCount": 5,
+      "commitCount": 13,
+      "chainCount": 7,
       "updated": "2026-12-20"
     }
   ],
   "chains": [
+    {
+      "id": "curio-phone-labels",
+      "projectId": "curio-gallery",
+      "title": "放大陈列馆标签和卡片操作，保留横向分类栏",
+      "date": "2026-12-20",
+      "status": "completed",
+      "tags": [
+        "卡片排版",
+        "手机操作"
+      ],
+      "motivation": "手机上图片说明和标签偏小，星标和编辑按钮相邻，容易点错。",
+      "changes": [
+        "调整横幅与卡片间距，分类超过屏宽时可横向浏览。",
+        "将卡片标签和图片说明调到 13 像素，扩大星标、编辑和类型筛选的点击范围。"
+      ],
+      "nextSteps": [
+        "用长标签和不同宽高的图片检查卡片换行。"
+      ],
+      "commits": [
+        "433536a1",
+        "834ad128"
+      ],
+      "prevChainIds": [
+        "curio-stroll"
+      ]
+    },
+    {
+      "id": "cards-phone-diagram",
+      "projectId": "backend-cards",
+      "title": "让四步图解在窄屏按箭头换行，放大抽背和收藏按钮",
+      "date": "2026-12-20",
+      "status": "completed",
+      "tags": [
+        "窄屏图解",
+        "手机操作"
+      ],
+      "motivation": "四个节点横排时，最窄的手机会挤压节点文字。切换术语卡和抽背练习时，按钮也偏小。",
+      "changes": [
+        "在窄屏把四步图解排成两行，用转向箭头保留原来的阅读顺序。",
+        "把模式切换、分类和星标按钮的点击高度增至 36 像素，放大图解提示文字。"
+      ],
+      "nextSteps": [
+        "在手机上沿箭头复述线程池入队与拒绝的顺序。"
+      ],
+      "commits": [
+        "db9564a5",
+        "345a5155"
+      ],
+      "prevChainIds": [
+        "cards-topic-draw"
+      ]
+    },
+    {
+      "id": "desk-phone-reading",
+      "projectId": "study-desk",
+      "title": "放大书桌复习入口，方便单手切换课程配色",
+      "date": "2026-12-20",
+      "status": "completed",
+      "tags": [
+        "手机阅读",
+        "学习导航"
+      ],
+      "motivation": "手机上书桌页头占用空间较多，复习安排的点击范围却只有一行文字，课程页的主题按钮也偏小。",
+      "changes": [
+        "给站名加上像素书本，收紧欢迎区和进度区间距，保留原有学习入口。",
+        "在 600 像素及以下的视口增大复习安排、站点导航和课程页配色按钮的点击高度，保留原有学习记录。"
+      ],
+      "nextSteps": [
+        "从复习安排进入课程，再返回检查进度和配色。"
+      ],
+      "commits": [
+        "5a76d0fb",
+        "5353f6e8"
+      ],
+      "prevChainIds": [
+        "desk-theme-return"
+      ]
+    },
+    {
+      "id": "curio-stroll",
+      "projectId": "curio-gallery",
+      "title": "从小屋直接随机漫步，按需展开标签",
+      "date": "2026-12-19",
+      "status": "completed",
+      "tags": [
+        "随机漫步",
+        "标签筛选"
+      ],
+      "motivation": "想随手看一件收藏时，固定展开的标签会占用首屏，从小屋进入后也需要再找入口。",
+      "changes": [
+        "在陈列馆横幅加入随机漫步入口，支持从小屋通过 #stroll 直接触发。",
+        "将标签栏改为可展开，保留当前标签提示。离线跳转及后退时同步配色。"
+      ],
+      "nextSteps": [
+        "从小屋进入随机漫步，返回列表后再按标签查找收藏。"
+      ],
+      "commits": [
+        "1c1d3683",
+        "b3a1cdf6"
+      ],
+      "prevChainIds": [
+        "curio-mobile-web"
+      ]
+    },
+    {
+      "id": "cards-topic-draw",
+      "projectId": "backend-cards",
+      "title": "支持随机抽卡和手机专题跳转，返回时沿用原配色",
+      "date": "2026-12-19",
+      "status": "completed",
+      "tags": [
+        "图解复习",
+        "随机抽卡"
+      ],
+      "motivation": "卡片增多后，临时抽一道题或跳到后面的专题都要滚动很久，跨页复习也容易丢失配色。",
+      "changes": [
+        "在书柜横幅提供随机抽卡入口，查看后可以再抽一张。手机端用专题目录直接跳转。",
+        "离线跳转时传递主题与配色，从缓存恢复时重新同步选择。"
+      ],
+      "nextSteps": [
+        "从专题目录跳到并发专题，再返回书桌核对配色。"
+      ],
+      "commits": [
+        "e5d7112c",
+        "c2c765a8"
+      ],
+      "prevChainIds": [
+        "cards-v4-sync-map"
+      ]
+    },
+    {
+      "id": "desk-order-audit",
+      "projectId": "study-desk",
+      "title": "区分压测受理量和实际订单数，补齐个人贡献追问",
+      "date": "2026-12-20",
+      "status": "completed",
+      "tags": [
+        "压测核对",
+        "面试复盘"
+      ],
+      "motivation": "只报接口受理量无法说明异步订单是否落库。面试还需要讲清个人负责的部分和如何验证 AI 建议。",
+      "changes": [
+        "把 5,399 笔受理、队列排空后查到的 5,399 笔订单和库存核对分开写，标明统计时点。",
+        "在原有练习里补入个人贡献、AI 辅助排查与人工复核，并把 HR 常见问题和反问接入复盘。"
+      ],
+      "nextSteps": [
+        "用一轮压测说明三项统计各能证明什么，再举例说明自己如何复核代码。"
+      ],
+      "commits": [
+        "81a19f70"
+      ],
+      "prevChainIds": [
+        "desk-recall-first"
+      ]
+    },
+    {
+      "id": "desk-recall-first",
+      "projectId": "study-desk",
+      "title": "先闭卷复述，再按需查看参考答案和历史结果",
+      "date": "2026-12-20",
+      "status": "completed",
+      "tags": [
+        "闭卷复习",
+        "搜索"
+      ],
+      "motivation": "相近的追问容易答成同一套话，过早看到长答案和历史成绩也会干扰回忆。",
+      "changes": [
+        "缩短参考答案，用不同的追问角度区分相似题目，把历史结果放进可展开区域。",
+        "把简历练习和复盘细节按需展开，搜索结果按来源分组，方便从题目定位证据。"
+      ],
+      "nextSteps": [
+        "任选两道相近题目，先说清各自问的是什么，再展开答案核对。"
+      ],
+      "commits": [
+        "c43c399f",
+        "3c7f94a3"
+      ],
+      "prevChainIds": [
+        "desk-resume-questions"
+      ]
+    },
+    {
+      "id": "desk-resume-questions",
+      "projectId": "study-desk",
+      "title": "把 20 道简历追问接入已有项目练习",
+      "date": "2026-12-20",
+      "status": "completed",
+      "tags": [
+        "简历追问",
+        "面试练习"
+      ],
+      "motivation": "简历上的数字能找到出处，还需要练习解释测试条件、实现细节和结论的边界。",
+      "changes": [
+        "将 20 道追问放入现有项目练习，关联考点地图和口述材料。",
+        "修订相关答案的依据，让练习时能从问题回到项目实现和评测记录。"
+      ],
+      "nextSteps": [
+        "闭卷复述一次故障注入，解释请求成功与工具调用失败为什么能同时出现。"
+      ],
+      "commits": [
+        "300f2105"
+      ],
+      "prevChainIds": [
+        "desk-resume-evidence"
+      ]
+    },
+    {
+      "id": "desk-theme-return",
+      "projectId": "study-desk",
+      "title": "从课程返回书桌时沿用刚选的配色",
+      "date": "2026-12-19",
+      "status": "completed",
+      "tags": [
+        "离线阅读",
+        "主题同步"
+      ],
+      "motivation": "离线打开不同课程时，各页面的配色可能不同。用浏览器后退，还可能恢复离开前的旧主题。",
+      "changes": [
+        "离线跳转时随链接带上明暗模式和配色，进入页面后校验并应用。",
+        "从浏览器缓存恢复页面时，重新读取选择，让书桌和课程页显示一致。"
+      ],
+      "nextSteps": [
+        "切换主题后，分别用课程链接和浏览器后退检查配色。"
+      ],
+      "commits": [
+        "f2d2c07e"
+      ],
+      "prevChainIds": [
+        "desk-mobile-dark-web"
+      ]
+    },
     {
       "id": "desk-resume-evidence",
       "projectId": "study-desk",
@@ -950,12 +1181,20 @@
   ],
   "entries": [
     {
-      "kind": "raw",
-      "id": "5a76d0fb444e7b777c41d2378bea301752307aa1",
+      "kind": "chain",
+      "id": "desk-phone-reading",
       "projectId": "study-desk",
       "date": "2026-12-20",
-      "timestamp": 1797759252000,
+      "timestamp": 1797760144000,
       "commits": [
+        {
+          "hash": "5353f6e8eeaad48644daa2c667296a0985619127",
+          "shortHash": "5353f6e",
+          "date": "2026-12-20",
+          "timestamp": 1797760144000,
+          "subject": "改善手机端复习入口和课程页主题按钮的点击区域",
+          "body": ""
+        },
         {
           "hash": "5a76d0fb444e7b777c41d2378bea301752307aa1",
           "shortHash": "5a76d0f",
@@ -967,12 +1206,20 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "433536a1df012384ce8dc02bee248cfb917b7760",
+      "kind": "chain",
+      "id": "curio-phone-labels",
       "projectId": "curio-gallery",
       "date": "2026-12-20",
-      "timestamp": 1797759252000,
+      "timestamp": 1797760144000,
       "commits": [
+        {
+          "hash": "834ad1284ea0f88185b6803c807ef687799c15e5",
+          "shortHash": "834ad12",
+          "date": "2026-12-20",
+          "timestamp": 1797760144000,
+          "subject": "改善手机端陈列馆标签文字与编辑按钮",
+          "body": ""
+        },
         {
           "hash": "433536a1df012384ce8dc02bee248cfb917b7760",
           "shortHash": "433536a",
@@ -984,12 +1231,20 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "db9564a5cad378029d39db88e6ede312050f3404",
+      "kind": "chain",
+      "id": "cards-phone-diagram",
       "projectId": "backend-cards",
       "date": "2026-12-20",
-      "timestamp": 1797759252000,
+      "timestamp": 1797760144000,
       "commits": [
+        {
+          "hash": "345a5155c3a94e2b00af1b4d748f3888ae7bd8ae",
+          "shortHash": "345a515",
+          "date": "2026-12-20",
+          "timestamp": 1797760144000,
+          "subject": "改善手机端概念卡模式切换、分类与收藏按钮",
+          "body": ""
+        },
         {
           "hash": "db9564a5cad378029d39db88e6ede312050f3404",
           "shortHash": "db9564a",
@@ -1001,8 +1256,8 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "81a19f703aace55934d558ff3a0ca300271d314a",
+      "kind": "chain",
+      "id": "desk-order-audit",
       "projectId": "study-desk",
       "date": "2026-12-20",
       "timestamp": 1797757905000,
@@ -1018,8 +1273,8 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "3c7f94a30d8be9953e2a771de13c64fad699c44b",
+      "kind": "chain",
+      "id": "desk-recall-first",
       "projectId": "study-desk",
       "date": "2026-12-20",
       "timestamp": 1797706631000,
@@ -1031,16 +1286,7 @@
           "timestamp": 1797706631000,
           "subject": "Streamline closed-book practice, group search results and fold resume and recap details",
           "body": ""
-        }
-      ]
-    },
-    {
-      "kind": "raw",
-      "id": "c43c399f7f28929db97ef62069b76064680de25e",
-      "projectId": "study-desk",
-      "date": "2026-12-20",
-      "timestamp": 1797705668000,
-      "commits": [
+        },
         {
           "hash": "c43c399f7f28929db97ef62069b76064680de25e",
           "shortHash": "c43c399",
@@ -1052,8 +1298,8 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "300f21058a2c5242303f88971f2028ff98cc034e",
+      "kind": "chain",
+      "id": "desk-resume-questions",
       "projectId": "study-desk",
       "date": "2026-12-20",
       "timestamp": 1797704609000,
@@ -1069,8 +1315,8 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "f2d2c07ebd6d229a092732b7f82609ec5ea60125",
+      "kind": "chain",
+      "id": "desk-theme-return",
       "projectId": "study-desk",
       "date": "2026-12-19",
       "timestamp": 1797685390000,
@@ -1086,8 +1332,8 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "b3a1cdf6456d5d7cb3efcb67abb87a753c90eae1",
+      "kind": "chain",
+      "id": "curio-stroll",
       "projectId": "curio-gallery",
       "date": "2026-12-19",
       "timestamp": 1797685389000,
@@ -1099,12 +1345,20 @@
           "timestamp": 1797685389000,
           "subject": "fix: sync theme and palette across offline links and pageshow",
           "body": ""
+        },
+        {
+          "hash": "1c1d368345aa1ca0e840a496d1e7820a6b3d05fc",
+          "shortHash": "1c1d368",
+          "date": "2026-12-19",
+          "timestamp": 1797682210000,
+          "subject": "feat: add gallery intro banner, hash stroll trigger, and collapsible tag bar",
+          "body": ""
         }
       ]
     },
     {
-      "kind": "raw",
-      "id": "c2c765a88c3c4777c3b0d27cd85fa0e98e49ffdc",
+      "kind": "chain",
+      "id": "cards-topic-draw",
       "projectId": "backend-cards",
       "date": "2026-12-19",
       "timestamp": 1797685389000,
@@ -1115,6 +1369,14 @@
           "date": "2026-12-19",
           "timestamp": 1797685389000,
           "subject": "fix: sync theme and palette across offline links and pageshow",
+          "body": ""
+        },
+        {
+          "hash": "e5d7112cbdecde6cb65ab43e46bb43bf5203c88b",
+          "shortHash": "e5d7112",
+          "date": "2026-12-19",
+          "timestamp": 1797682210000,
+          "subject": "feat: add concept-card intro banner, random draw, and mobile topic jump",
           "body": ""
         }
       ]
@@ -1156,40 +1418,6 @@
           "date": "2026-12-18",
           "timestamp": 1797596308000,
           "subject": "feat: sync 2026-12-18 RAG upgrades, add dynamic evidence window lab and 21 oral answer cards",
-          "body": ""
-        }
-      ]
-    },
-    {
-      "kind": "raw",
-      "id": "1c1d368345aa1ca0e840a496d1e7820a6b3d05fc",
-      "projectId": "curio-gallery",
-      "date": "2026-12-19",
-      "timestamp": 1797682210000,
-      "commits": [
-        {
-          "hash": "1c1d368345aa1ca0e840a496d1e7820a6b3d05fc",
-          "shortHash": "1c1d368",
-          "date": "2026-12-19",
-          "timestamp": 1797682210000,
-          "subject": "feat: add gallery intro banner, hash stroll trigger, and collapsible tag bar",
-          "body": ""
-        }
-      ]
-    },
-    {
-      "kind": "raw",
-      "id": "e5d7112cbdecde6cb65ab43e46bb43bf5203c88b",
-      "projectId": "backend-cards",
-      "date": "2026-12-19",
-      "timestamp": 1797682210000,
-      "commits": [
-        {
-          "hash": "e5d7112cbdecde6cb65ab43e46bb43bf5203c88b",
-          "shortHash": "e5d7112",
-          "date": "2026-12-19",
-          "timestamp": 1797682210000,
-          "subject": "feat: add concept-card intro banner, random draw, and mobile topic jump",
           "body": ""
         }
       ]

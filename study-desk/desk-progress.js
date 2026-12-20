@@ -110,6 +110,12 @@
         .desk-hub-strip .desk-hub-ico{width:17px;height:17px}
         .desk-homebar,.homebar,header.topline{flex-wrap:wrap}
         @media(max-width:720px){.desk-hub-strip .desk-hub-sub{display:none}.desk-hub-palette span{display:none}.desk-hub-palette{padding:0 8px}}
+/* Mobile touch targets and secondary labels. */
+@media (max-width:600px) {
+  .desk-hub-strip a, .desk-hub-strip .desk-hub-palette, .desk-hub-strip .desk-hub-theme { height:36px; font-size:13px; }
+  .desk-hub-strip .desk-hub-theme { width:36px; }
+}
+
       `;
       document.head.appendChild(style);
     }

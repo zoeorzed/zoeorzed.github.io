@@ -402,3 +402,15 @@ header .bar :is(#palette,#theme):focus-visible { outline-offset:2px; }
   #jumpGroup { right:12px; bottom:max(12px,env(safe-area-inset-bottom)); font-size:13px; min-height:36px; }
   .browseLayout { padding-bottom:48px; }
 }
+
+/* Mobile touch targets and secondary labels. */
+@media (max-width:600px) {
+  .bar .modeSwitch button, .catBar .catTabs button,
+  .bar #addCardBtn { min-height:36px; font-size:13px; }
+  .bar .modeSwitch button { padding-inline:7px; }
+  .bar .siteNav a, .bar .barTools button { min-height:36px; }
+  .catBar .catTabs .cnt { font-size:13px; }
+  .starBtn { width:36px; height:36px; }
+  .dgHint, .dgLegend { font-size:13px; }
+  header .bar :is(#palette,#theme) { min-height:36px; }
+}

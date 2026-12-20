@@ -434,3 +434,19 @@ header .bar :is(#palette,#theme):focus-visible { outline-offset:2px; }
   .tools #modes button { font-size:12px; padding:0 2px; }
   .tools > .outline { font-size:12px; padding:0 4px; }
 }
+
+/* Mobile touch targets and secondary labels. */
+@media (max-width:600px) {
+  .bar .siteNav a, .bar button, .top .iconBtn, #feed .expandStory { min-height:36px; }
+  .scopeTabs button, .tools #modes button, .tools > .outline, .top .organize,
+  .headline button, #feed .prev { font-size:13px; min-height:36px; }
+  .headline button { min-height:32px; padding-inline:8px; }
+  .scopeTabs button { padding-inline:9px; }
+  #feed .top :is(.status,.projectLabel,time), .batch small, #sync { font-size:13px; }
+  @media (max-width:365px) {
+    .tools { gap:5px; }
+    .tools #modes button { padding-inline:1px; }
+    .scopeTabs button { padding-inline:6px; }
+  }
+  header .bar :is(#palette,#theme) { min-height:36px; }
+}

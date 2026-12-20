@@ -547,3 +547,16 @@ header .bar :is(#palette,#theme):focus-visible { outline-offset:2px; }
   .companionBtns button { min-height:30px; }
   .projectOnly .badge,.projectOnly .bannerHead span { font-size:12px; }
 }
+
+/* Mobile touch targets and secondary labels. */
+@media (max-width:600px) {
+  .projectOnly #filters button, .projectOnly #sortToggle, .companionBtns button,
+  .bookmarks :is(.bmItem a,.bmAdd), .projectOnly .statusBtn { min-height:36px; font-size:13px; }
+  .projectOnly #filters button { padding-inline:3px; }
+  .projectOnly .statusBtn { line-height:1.5; }
+  .projectOnly .card .rawBadge { min-height:32px; font-size:13px; }
+  .projectOnly .card :is(.launch,.copy,.more,.square) { min-height:36px; }
+  @media (max-width:374px) {
+    .projectOnly #filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+}

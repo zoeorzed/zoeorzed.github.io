@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T09:34:14.340Z",
+  "generatedAt": "2026-12-20T09:50:04.446Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -114,53 +114,53 @@
       "role": "project",
       "timelineProjectId": "study-desk",
       "stats": {
-        "commitCount": 57,
-        "chainCount": 11,
-        "rawCount": 6,
+        "commitCount": 58,
+        "chainCount": 16,
+        "rawCount": 0,
         "updated": "2026-12-20",
         "latestCommit": {
           "date": "2026-12-20",
-          "timestamp": 1797759252000,
-          "title": "统一站点导航与移动端排版，改善图文可读性"
+          "timestamp": 1797760144000,
+          "title": "改善手机端复习入口和课程页主题按钮的点击区域"
         },
         "chains": [
           {
-            "id": "desk-resume-evidence",
+            "id": "desk-phone-reading",
             "projectId": "study-desk",
             "name": "我的学习书桌",
             "color": "#117857",
-            "title": "把投递版的 14 条简历陈述接到口述练习和评测报告",
-            "date": "2026-12-19",
+            "title": "放大书桌复习入口，方便单手切换课程配色",
+            "date": "2026-12-20",
             "version": "",
-            "motivation": "把每条技术陈述对应到可以复述的场景、追问和实验依据。",
+            "motivation": "手机上书桌页头占用空间较多，复习安排的点击范围却只有一行文字，课程页的主题按钮也偏小。",
             "nextSteps": [
-              "闭卷解释 147 项测试、172 次进程内请求与 24 次 HTTP 故障请求的区别。"
+              "从复习安排进入课程，再返回检查进度和配色。"
             ]
           },
           {
-            "id": "desk-practice-and-map",
+            "id": "desk-order-audit",
             "projectId": "study-desk",
             "name": "我的学习书桌",
             "color": "#117857",
-            "title": "新增项目与工业实践对照专题并重构 106 题闭卷间隔复习考点地图",
-            "date": "2026-12-16",
+            "title": "区分压测受理量和实际订单数，补齐个人贡献追问",
+            "date": "2026-12-20",
             "version": "",
-            "motivation": "既需要把 NexusOps 与雅鉴生活志的选型放到公开工业实践里用动画对照讲清，也需要把原本停留在二元勾选的 Java 面试考点地图升级成带闭卷计时、三级自评、个人诊断图与全站联动的完整题库。",
+            "motivation": "只报接口受理量无法说明异步订单是否落库。面试还需要讲清个人负责的部分和如何验证 AI 建议。",
             "nextSteps": [
-              "在考点地图按薄弱诊断图刷模拟 10 题，卡壳时联动「项目与工业实践对照」和概念卡核对底层机制。"
+              "用一轮压测说明三项统计各能证明什么，再举例说明自己如何复核代码。"
             ]
           },
           {
-            "id": "desk-mobile-dark-web",
+            "id": "desk-recall-first",
             "projectId": "study-desk",
             "name": "我的学习书桌",
             "color": "#117857",
-            "title": "适配网页版站群深链并优化暗夜实心主色与移动端顶栏",
-            "date": "2026-12-16",
+            "title": "先闭卷复述，再按需查看参考答案和历史结果",
+            "date": "2026-12-20",
             "version": "",
-            "motivation": "上线 GitHub Pages 后需要支持根路径跨站与概念卡深链跳转；同时手机暗夜实测发现首页主卡、子页激活按钮过亮、导图下拉框呈纯白且首页顶栏堆叠成 4 行。",
+            "motivation": "相近的追问容易答成同一套话，过早看到长答案和历史成绩也会干扰回忆。",
             "nextSteps": [
-              "结合已入库的第 18 集微服务与手机暗夜体验继续推进真题闭卷复盘。"
+              "任选两道相近题目，先说清各自问的是什么，再展开答案核对。"
             ]
           }
         ]
@@ -414,16 +414,42 @@
       "role": "project",
       "timelineProjectId": "curio-gallery",
       "stats": {
-        "commitCount": 10,
-        "chainCount": 3,
-        "rawCount": 3,
+        "commitCount": 11,
+        "chainCount": 5,
+        "rawCount": 0,
         "updated": "2026-12-20",
         "latestCommit": {
           "date": "2026-12-20",
-          "timestamp": 1797759252000,
-          "title": "统一站点导航与移动端排版，改善图文可读性"
+          "timestamp": 1797760144000,
+          "title": "改善手机端陈列馆标签文字与编辑按钮"
         },
         "chains": [
+          {
+            "id": "curio-phone-labels",
+            "projectId": "curio-gallery",
+            "name": "Karen's Curio",
+            "color": "#b84a62",
+            "title": "放大陈列馆标签和卡片操作，保留横向分类栏",
+            "date": "2026-12-20",
+            "version": "",
+            "motivation": "手机上图片说明和标签偏小，星标和编辑按钮相邻，容易点错。",
+            "nextSteps": [
+              "用长标签和不同宽高的图片检查卡片换行。"
+            ]
+          },
+          {
+            "id": "curio-stroll",
+            "projectId": "curio-gallery",
+            "name": "Karen's Curio",
+            "color": "#b84a62",
+            "title": "从小屋直接随机漫步，按需展开标签",
+            "date": "2026-12-19",
+            "version": "",
+            "motivation": "想随手看一件收藏时，固定展开的标签会占用首屏，从小屋进入后也需要再找入口。",
+            "nextSteps": [
+              "从小屋进入随机漫步，返回列表后再按标签查找收藏。"
+            ]
+          },
           {
             "id": "curio-mobile-web",
             "projectId": "curio-gallery",
@@ -435,32 +461,6 @@
             "motivation": "上线公开网页后需修正跨站相对路径；手机窄屏下顶栏第 3 行搜索框被工具按钮挤压截断，且多层标签墙占据大片首屏。",
             "nextSteps": [
               "在手机端日常随手记录新摘录或角色设定图并定期导出备份。"
-            ]
-          },
-          {
-            "id": "curio-tx-conflict",
-            "projectId": "curio-gallery",
-            "name": "Karen's Curio",
-            "color": "#b84a62",
-            "title": "加固陈列馆事务回滚、三方冲突合并与导入快照撤销",
-            "date": "2026-12-14",
-            "version": "",
-            "motivation": "防止浏览器 localStorage 异常导致导入或重置时数据受损，并在仓库预置更新时无损保留本地修改。",
-            "nextSteps": [
-              "日常新增灵感或设定图后定期导出 items.json 固化到仓库。"
-            ]
-          },
-          {
-            "id": "curio-launch",
-            "projectId": "curio-gallery",
-            "name": "Karen's Curio",
-            "color": "#b84a62",
-            "title": "搭建个人灵感陈列馆与卡片分享墙",
-            "date": "2026-12-14",
-            "version": "",
-            "motivation": "在学习书桌和主力工程之外，需要一个轻盈的离线小站收纳金句摘录、角色画廊与宝藏链接。",
-            "nextSteps": [
-              "随手贴入几张常看的 Lance / Amicus 设定图或最近触动你的摘录。"
             ]
           }
         ]
@@ -531,16 +531,42 @@
       "role": "project",
       "timelineProjectId": "backend-cards",
       "stats": {
-        "commitCount": 12,
-        "chainCount": 5,
-        "rawCount": 3,
+        "commitCount": 13,
+        "chainCount": 7,
+        "rawCount": 0,
         "updated": "2026-12-20",
         "latestCommit": {
           "date": "2026-12-20",
-          "timestamp": 1797759252000,
-          "title": "统一站点导航与移动端排版，改善图文可读性"
+          "timestamp": 1797760144000,
+          "title": "改善手机端概念卡模式切换、分类与收藏按钮"
         },
         "chains": [
+          {
+            "id": "cards-phone-diagram",
+            "projectId": "backend-cards",
+            "name": "Backend Cards",
+            "color": "#1d5fd1",
+            "title": "让四步图解在窄屏按箭头换行，放大抽背和收藏按钮",
+            "date": "2026-12-20",
+            "version": "",
+            "motivation": "四个节点横排时，最窄的手机会挤压节点文字。切换术语卡和抽背练习时，按钮也偏小。",
+            "nextSteps": [
+              "在手机上沿箭头复述线程池入队与拒绝的顺序。"
+            ]
+          },
+          {
+            "id": "cards-topic-draw",
+            "projectId": "backend-cards",
+            "name": "Backend Cards",
+            "color": "#1d5fd1",
+            "title": "支持随机抽卡和手机专题跳转，返回时沿用原配色",
+            "date": "2026-12-19",
+            "version": "",
+            "motivation": "卡片增多后，临时抽一道题或跳到后面的专题都要滚动很久，跨页复习也容易丢失配色。",
+            "nextSteps": [
+              "从专题目录跳到并发专题，再返回书桌核对配色。"
+            ]
+          },
           {
             "id": "cards-v4-sync-map",
             "projectId": "backend-cards",
@@ -552,32 +578,6 @@
             "motivation": "结合学习书桌考点地图扩充与小红书高频后端八股核查，补齐概念卡在集合底层、二级缓存、限流算法与 Kafka 零拷贝四块高频微图解缺口，并与考点地图形成双向跳转。",
             "nextSteps": [
               "在抽背模式下过完新增的 4 张概念卡，卡壳时一键跳到考点地图做闭卷追问演练。"
-            ]
-          },
-          {
-            "id": "cards-mobile-web",
-            "projectId": "backend-cards",
-            "name": "Backend Cards",
-            "color": "#1d5fd1",
-            "title": "适配网页版书桌深链并收紧移动端顶栏与双横滑筛选",
-            "date": "2026-12-16",
-            "version": "",
-            "motivation": "上线公开网页后需要打通至书桌的根路径深链；手机端顶栏搜索框被截断，双层分类/专题筛选墙占去首屏过半高度且四节点流程图折行悬挂箭头。",
-            "nextSteps": [
-              "在手机端用碎片时间刷完 34 张概念卡抽背。"
-            ]
-          },
-          {
-            "id": "cards-v3-tx-kafka",
-            "projectId": "backend-cards",
-            "name": "Backend Cards",
-            "color": "#1d5fd1",
-            "title": "加固本地存储原子事务并新增 Kafka 积压与防丢概念卡",
-            "date": "2026-12-15",
-            "version": "",
-            "motivation": "防范浏览器存储配额或权限异常时出现部分写入，并结合消息队列高频面试追问补齐 Kafka 积压止血与全链路防丢考点。",
-            "nextSteps": [
-              "用抽背模式巩固新增的两张 Kafka 积压与防丢概念卡，串联对比 RabbitMQ 差异。"
             ]
           }
         ]
@@ -652,10 +652,10 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 121,
-    "chainCount": 32,
-    "rawCount": 12,
-    "syncedAt": "2026-12-20T09:34:13.442Z",
+    "commitCount": 124,
+    "chainCount": 41,
+    "rawCount": 0,
+    "syncedAt": "2026-12-20T09:50:03.515Z",
     "timeZone": "Asia/Shanghai",
     "streak": 11,
     "activity": [
@@ -998,25 +998,25 @@
       },
       {
         "date": "2026-12-20",
-        "count": 7,
+        "count": 10,
         "projects": [
           {
             "id": "study-desk",
             "name": "我的学习书桌",
             "color": "#117857",
-            "count": 5
+            "count": 6
           },
           {
             "id": "backend-cards",
             "name": "Backend Cards",
             "color": "#1d5fd1",
-            "count": 1
+            "count": 2
           },
           {
             "id": "curio-gallery",
             "name": "Karen's Curio",
             "color": "#b84a62",
-            "count": 1
+            "count": 2
           }
         ]
       }
@@ -1024,16 +1024,42 @@
   },
   "recent": [
     {
-      "id": "desk-resume-evidence",
+      "id": "desk-phone-reading",
       "projectId": "study-desk",
       "name": "我的学习书桌",
       "color": "#117857",
-      "title": "把投递版的 14 条简历陈述接到口述练习和评测报告",
-      "date": "2026-12-19",
+      "title": "放大书桌复习入口，方便单手切换课程配色",
+      "date": "2026-12-20",
       "version": "",
-      "motivation": "把每条技术陈述对应到可以复述的场景、追问和实验依据。",
+      "motivation": "手机上书桌页头占用空间较多，复习安排的点击范围却只有一行文字，课程页的主题按钮也偏小。",
       "nextSteps": [
-        "闭卷解释 147 项测试、172 次进程内请求与 24 次 HTTP 故障请求的区别。"
+        "从复习安排进入课程，再返回检查进度和配色。"
+      ]
+    },
+    {
+      "id": "curio-phone-labels",
+      "projectId": "curio-gallery",
+      "name": "Karen's Curio",
+      "color": "#b84a62",
+      "title": "放大陈列馆标签和卡片操作，保留横向分类栏",
+      "date": "2026-12-20",
+      "version": "",
+      "motivation": "手机上图片说明和标签偏小，星标和编辑按钮相邻，容易点错。",
+      "nextSteps": [
+        "用长标签和不同宽高的图片检查卡片换行。"
+      ]
+    },
+    {
+      "id": "cards-phone-diagram",
+      "projectId": "backend-cards",
+      "name": "Backend Cards",
+      "color": "#1d5fd1",
+      "title": "让四步图解在窄屏按箭头换行，放大抽背和收藏按钮",
+      "date": "2026-12-20",
+      "version": "",
+      "motivation": "四个节点横排时，最窄的手机会挤压节点文字。切换术语卡和抽背练习时，按钮也偏小。",
+      "nextSteps": [
+        "在手机上沿箭头复述线程池入队与拒绝的顺序。"
       ]
     },
     {
@@ -1047,32 +1073,6 @@
       "motivation": "确认测试实际执行了哪些分支，并区分受控回归和真实 HTTP 演练。",
       "nextSteps": [
         "补充未参与调试的复合意图和边界样本，单独统计误路由。"
-      ]
-    },
-    {
-      "id": "cards-v4-sync-map",
-      "projectId": "backend-cards",
-      "name": "Backend Cards",
-      "color": "#1d5fd1",
-      "title": "对照高频题库补齐 4 张核心后端微图解卡并打通考点地图双向深链",
-      "date": "2026-12-16",
-      "version": "",
-      "motivation": "结合学习书桌考点地图扩充与小红书高频后端八股核查，补齐概念卡在集合底层、二级缓存、限流算法与 Kafka 零拷贝四块高频微图解缺口，并与考点地图形成双向跳转。",
-      "nextSteps": [
-        "在抽背模式下过完新增的 4 张概念卡，卡壳时一键跳到考点地图做闭卷追问演练。"
-      ]
-    },
-    {
-      "id": "curio-mobile-web",
-      "projectId": "curio-gallery",
-      "name": "Karen's Curio",
-      "color": "#b84a62",
-      "title": "适配网页版跨站导航并重构移动端顶栏与横滑标签",
-      "date": "2026-12-16",
-      "version": "",
-      "motivation": "上线公开网页后需修正跨站相对路径；手机窄屏下顶栏第 3 行搜索框被工具按钮挤压截断，且多层标签墙占据大片首屏。",
-      "nextSteps": [
-        "在手机端日常随手记录新摘录或角色设定图并定期导出备份。"
       ]
     },
     {
@@ -1094,6 +1094,96 @@
     "endDate": "2026-12-20",
     "timeZone": "Asia/Shanghai",
     "chains": [
+      {
+        "id": "desk-phone-reading",
+        "projectId": "study-desk",
+        "name": "我的学习书桌",
+        "color": "#117857",
+        "title": "放大书桌复习入口，方便单手切换课程配色",
+        "date": "2026-12-20",
+        "version": "",
+        "motivation": "手机上书桌页头占用空间较多，复习安排的点击范围却只有一行文字，课程页的主题按钮也偏小。"
+      },
+      {
+        "id": "curio-phone-labels",
+        "projectId": "curio-gallery",
+        "name": "Karen's Curio",
+        "color": "#b84a62",
+        "title": "放大陈列馆标签和卡片操作，保留横向分类栏",
+        "date": "2026-12-20",
+        "version": "",
+        "motivation": "手机上图片说明和标签偏小，星标和编辑按钮相邻，容易点错。"
+      },
+      {
+        "id": "cards-phone-diagram",
+        "projectId": "backend-cards",
+        "name": "Backend Cards",
+        "color": "#1d5fd1",
+        "title": "让四步图解在窄屏按箭头换行，放大抽背和收藏按钮",
+        "date": "2026-12-20",
+        "version": "",
+        "motivation": "四个节点横排时，最窄的手机会挤压节点文字。切换术语卡和抽背练习时，按钮也偏小。"
+      },
+      {
+        "id": "desk-order-audit",
+        "projectId": "study-desk",
+        "name": "我的学习书桌",
+        "color": "#117857",
+        "title": "区分压测受理量和实际订单数，补齐个人贡献追问",
+        "date": "2026-12-20",
+        "version": "",
+        "motivation": "只报接口受理量无法说明异步订单是否落库。面试还需要讲清个人负责的部分和如何验证 AI 建议。"
+      },
+      {
+        "id": "desk-recall-first",
+        "projectId": "study-desk",
+        "name": "我的学习书桌",
+        "color": "#117857",
+        "title": "先闭卷复述，再按需查看参考答案和历史结果",
+        "date": "2026-12-20",
+        "version": "",
+        "motivation": "相近的追问容易答成同一套话，过早看到长答案和历史成绩也会干扰回忆。"
+      },
+      {
+        "id": "desk-resume-questions",
+        "projectId": "study-desk",
+        "name": "我的学习书桌",
+        "color": "#117857",
+        "title": "把 20 道简历追问接入已有项目练习",
+        "date": "2026-12-20",
+        "version": "",
+        "motivation": "简历上的数字能找到出处，还需要练习解释测试条件、实现细节和结论的边界。"
+      },
+      {
+        "id": "desk-theme-return",
+        "projectId": "study-desk",
+        "name": "我的学习书桌",
+        "color": "#117857",
+        "title": "从课程返回书桌时沿用刚选的配色",
+        "date": "2026-12-19",
+        "version": "",
+        "motivation": "离线打开不同课程时，各页面的配色可能不同。用浏览器后退，还可能恢复离开前的旧主题。"
+      },
+      {
+        "id": "curio-stroll",
+        "projectId": "curio-gallery",
+        "name": "Karen's Curio",
+        "color": "#b84a62",
+        "title": "从小屋直接随机漫步，按需展开标签",
+        "date": "2026-12-19",
+        "version": "",
+        "motivation": "想随手看一件收藏时，固定展开的标签会占用首屏，从小屋进入后也需要再找入口。"
+      },
+      {
+        "id": "cards-topic-draw",
+        "projectId": "backend-cards",
+        "name": "Backend Cards",
+        "color": "#1d5fd1",
+        "title": "支持随机抽卡和手机专题跳转，返回时沿用原配色",
+        "date": "2026-12-19",
+        "version": "",
+        "motivation": "卡片增多后，临时抽一道题或跳到后面的专题都要滚动很久，跨页复习也容易丢失配色。"
+      },
       {
         "id": "desk-resume-evidence",
         "projectId": "study-desk",

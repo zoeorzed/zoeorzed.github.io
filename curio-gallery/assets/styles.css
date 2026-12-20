@@ -375,3 +375,13 @@ header .bar :is(#palette,#theme):focus-visible { outline-offset:2px; }
   #typeFilters button { min-height:32px; }
   .spaceIntro .vignette { max-height:60px; }
 }
+
+/* Mobile touch targets and secondary labels. */
+@media (max-width:600px) {
+  .bar .siteNav a, .bar .barTools button { min-height:36px; }
+  .bar #add, #typeFilters button, #starToggle, #showTags { min-height:36px; font-size:13px; }
+  .miniIconBtn { width:36px; height:36px; }
+  .visualCaption, .cardTag, .typeBadge, .card time { font-size:13px; }
+  button.cardTag { min-height:32px; }
+  header .bar :is(#palette,#theme) { min-height:36px; }
+}
