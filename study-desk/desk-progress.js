@@ -88,6 +88,12 @@
         .desk-homebar{background:var(--map-panel,var(--panel,var(--homebar-bg)))!important;color:var(--map-brand,var(--primary,var(--homebar-ink)))!important;border-bottom-color:var(--map-line,var(--line,var(--homebar-line)))!important;height:auto!important;min-height:38px;padding-top:3px;padding-bottom:3px}
         .desk-hub-strip{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:wrap;font-size:12.5px}
         .desk-hub-strip a{display:inline-flex;align-items:center;height:28px;padding:0 8px;border-radius:7px;text-decoration:none;color:inherit;opacity:.78;font-weight:500;white-space:nowrap;transition:background .16s,color .16s,opacity .16s}
+        @media(min-width:1000px){
+          .desk-hub-strip a{height:34px;font-size:13.5px;border-radius:9px;opacity:.9}
+        }
+        @media(max-width:720px){
+          .desk-hub-strip a{min-height:32px;font-size:13px;opacity:.9}
+        }
         .desk-hub-strip a:hover{opacity:1;background:color-mix(in srgb,currentColor 10%,transparent);text-decoration:none}
         .desk-hub-strip a[aria-current="page"]{opacity:1;font-weight:650;background:color-mix(in srgb,currentColor 12%,transparent)}
         .desk-hub-tools{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:10px;border-left:1px solid var(--line,color-mix(in srgb,currentColor 18%,transparent))}

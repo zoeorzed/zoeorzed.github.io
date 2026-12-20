@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T13:03:45.476Z",
+  "generatedAt": "2026-12-20T09:34:14.340Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -114,14 +114,14 @@
       "role": "project",
       "timelineProjectId": "study-desk",
       "stats": {
-        "commitCount": 52,
+        "commitCount": 57,
         "chainCount": 11,
-        "rawCount": 1,
-        "updated": "2026-12-19",
+        "rawCount": 6,
+        "updated": "2026-12-20",
         "latestCommit": {
-          "date": "2026-12-19",
-          "timestamp": 1797685390000,
-          "title": "fix: sync theme and palette across offline links and pageshow"
+          "date": "2026-12-20",
+          "timestamp": 1797759252000,
+          "title": "统一站点导航与移动端排版，改善图文可读性"
         },
         "chains": [
           {
@@ -414,14 +414,14 @@
       "role": "project",
       "timelineProjectId": "curio-gallery",
       "stats": {
-        "commitCount": 9,
+        "commitCount": 10,
         "chainCount": 3,
-        "rawCount": 2,
-        "updated": "2026-12-19",
+        "rawCount": 3,
+        "updated": "2026-12-20",
         "latestCommit": {
-          "date": "2026-12-19",
-          "timestamp": 1797685389000,
-          "title": "fix: sync theme and palette across offline links and pageshow"
+          "date": "2026-12-20",
+          "timestamp": 1797759252000,
+          "title": "统一站点导航与移动端排版，改善图文可读性"
         },
         "chains": [
           {
@@ -531,14 +531,14 @@
       "role": "project",
       "timelineProjectId": "backend-cards",
       "stats": {
-        "commitCount": 11,
+        "commitCount": 12,
         "chainCount": 5,
-        "rawCount": 2,
-        "updated": "2026-12-19",
+        "rawCount": 3,
+        "updated": "2026-12-20",
         "latestCommit": {
-          "date": "2026-12-19",
-          "timestamp": 1797685389000,
-          "title": "fix: sync theme and palette across offline links and pageshow"
+          "date": "2026-12-20",
+          "timestamp": 1797759252000,
+          "title": "统一站点导航与移动端排版，改善图文可读性"
         },
         "chains": [
           {
@@ -652,18 +652,13 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 114,
+    "commitCount": 121,
     "chainCount": 32,
-    "rawCount": 5,
-    "syncedAt": "2026-12-19T13:03:44.154Z",
+    "rawCount": 12,
+    "syncedAt": "2026-12-20T09:34:13.442Z",
     "timeZone": "Asia/Shanghai",
-    "streak": 10,
+    "streak": 11,
     "activity": [
-      {
-        "date": "2026-11-20",
-        "count": 0,
-        "projects": []
-      },
       {
         "date": "2026-11-21",
         "count": 2,
@@ -1000,6 +995,30 @@
             "count": 1
           }
         ]
+      },
+      {
+        "date": "2026-12-20",
+        "count": 7,
+        "projects": [
+          {
+            "id": "study-desk",
+            "name": "我的学习书桌",
+            "color": "#117857",
+            "count": 5
+          },
+          {
+            "id": "backend-cards",
+            "name": "Backend Cards",
+            "color": "#1d5fd1",
+            "count": 1
+          },
+          {
+            "id": "curio-gallery",
+            "name": "Karen's Curio",
+            "color": "#b84a62",
+            "count": 1
+          }
+        ]
       }
     ]
   },
@@ -1071,8 +1090,8 @@
     }
   ],
   "weeklyDigest": {
-    "startDate": "2026-12-13",
-    "endDate": "2026-12-19",
+    "startDate": "2026-12-14",
+    "endDate": "2026-12-20",
     "timeZone": "Asia/Shanghai",
     "chains": [
       {
@@ -1244,36 +1263,6 @@
         "date": "2026-12-14",
         "version": "",
         "motivation": "大块长笔记适合系统理解，但考前 30 秒口述自测需要轻量的微图解速查与键盘抽背工具。"
-      },
-      {
-        "id": "rijian-offline",
-        "projectId": "rijian",
-        "name": "任务规划软件",
-        "color": "#bd591e",
-        "title": "日笺支持离线复习与笔记自评",
-        "date": "2026-12-13",
-        "version": "1.9.4",
-        "motivation": "没有网络或还没配置模型时，也希望能按计划完成当天的复习。"
-      },
-      {
-        "id": "rijian-review",
-        "projectId": "rijian",
-        "name": "任务规划软件",
-        "color": "#bd591e",
-        "title": "把间隔复习放进今日便签",
-        "date": "2026-12-13",
-        "version": "1.9.3",
-        "motivation": "笔记积累之后容易忘记回看，需要把复习安排和每天的待办放在一起。"
-      },
-      {
-        "id": "desk-course",
-        "projectId": "study-desk",
-        "name": "我的学习书桌",
-        "color": "#117857",
-        "title": "补齐分库分表、JVM、并发与操作系统内存课程",
-        "date": "2026-12-13",
-        "version": "",
-        "motivation": "复习后端基础时，需要从知识点直接找到课程中的图解。"
       }
     ]
   }

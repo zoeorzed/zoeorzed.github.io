@@ -906,6 +906,7 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     const hasAnyBookmark = allBookmarks.length > 0 || unavailableLocalCount > 0
     const shownMarks = allBookmarks.filter(b => !category && match(b.name, b.note, b.group, b.href, '书签 常用 深链'))
     const bmEl = $('bookmarks')
+    const marksOpen = document.getElementById('moreMarks')?.getAttribute('aria-expanded') === 'true'
     bmEl.hidden = !hasAnyBookmark || (!shownMarks.length && !!term) || !!category
     if (!bmEl.hidden) {
       const grouped = new Map()
@@ -928,7 +929,19 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
       }
       const addLabel = unavailableLocalCount > 0 ? `添加 / 管理 (${unavailableLocalCount} 项待用)` : '添加'
       chunks.push(`<button type="button" class="bmAdd" data-add-bm title="添加或管理本地快捷书签">${icon('plus')}<span>${addLabel}</span></button>`)
+      // Searches show all matching links, including the less-used groups.
+      if (!term && chunks.length > 2) chunks.splice(1, 0,
+        '<button id="moreMarks" class="bmAdd" type="button"></button>')
       bmEl.innerHTML = chunks.join('')
+      const toggle = $('moreMarks')
+      if (toggle) {
+        const show = open => {
+          toggle.setAttribute('aria-expanded', String(open))
+          toggle.textContent = open ? '收起书签 ↑' : '更多书签 ↓'
+        }
+        show(marksOpen)
+        toggle.onclick = () => show(toggle.getAttribute('aria-expanded') !== 'true')
+      }
     }
 
     renderFocusBar()

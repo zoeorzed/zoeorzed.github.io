@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-19T13:03:44.154Z",
+  "syncedAt": "2026-12-20T09:34:13.442Z",
   "projects": [
     {
       "id": "study-desk",
@@ -7,9 +7,9 @@
       "color": "#117857",
       "description": "后端知识整理与面试复习",
       "icon": "book",
-      "commitCount": 52,
+      "commitCount": 57,
       "chainCount": 11,
-      "updated": "2026-12-19"
+      "updated": "2026-12-20"
     },
     {
       "id": "rijian",
@@ -47,9 +47,9 @@
       "color": "#b84a62",
       "description": "个人兴趣陈列馆与灵感卡片墙",
       "icon": "curio",
-      "commitCount": 9,
+      "commitCount": 10,
       "chainCount": 3,
-      "updated": "2026-12-19"
+      "updated": "2026-12-20"
     },
     {
       "id": "backend-cards",
@@ -57,9 +57,9 @@
       "color": "#1d5fd1",
       "description": "后端与 AI 高频概念微图解速查卡",
       "icon": "cards",
-      "commitCount": 11,
+      "commitCount": 12,
       "chainCount": 5,
-      "updated": "2026-12-19"
+      "updated": "2026-12-20"
     }
   ],
   "chains": [
@@ -949,6 +949,125 @@
     }
   ],
   "entries": [
+    {
+      "kind": "raw",
+      "id": "5a76d0fb444e7b777c41d2378bea301752307aa1",
+      "projectId": "study-desk",
+      "date": "2026-12-20",
+      "timestamp": 1797759252000,
+      "commits": [
+        {
+          "hash": "5a76d0fb444e7b777c41d2378bea301752307aa1",
+          "shortHash": "5a76d0f",
+          "date": "2026-12-20",
+          "timestamp": 1797759252000,
+          "subject": "统一站点导航与移动端排版，改善图文可读性",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "433536a1df012384ce8dc02bee248cfb917b7760",
+      "projectId": "curio-gallery",
+      "date": "2026-12-20",
+      "timestamp": 1797759252000,
+      "commits": [
+        {
+          "hash": "433536a1df012384ce8dc02bee248cfb917b7760",
+          "shortHash": "433536a",
+          "date": "2026-12-20",
+          "timestamp": 1797759252000,
+          "subject": "统一站点导航与移动端排版，改善图文可读性",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "db9564a5cad378029d39db88e6ede312050f3404",
+      "projectId": "backend-cards",
+      "date": "2026-12-20",
+      "timestamp": 1797759252000,
+      "commits": [
+        {
+          "hash": "db9564a5cad378029d39db88e6ede312050f3404",
+          "shortHash": "db9564a",
+          "date": "2026-12-20",
+          "timestamp": 1797759252000,
+          "subject": "统一站点导航与移动端排版，改善图文可读性",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "81a19f703aace55934d558ff3a0ca300271d314a",
+      "projectId": "study-desk",
+      "date": "2026-12-20",
+      "timestamp": 1797757905000,
+      "commits": [
+        {
+          "hash": "81a19f703aace55934d558ff3a0ca300271d314a",
+          "shortHash": "81a19f7",
+          "date": "2026-12-20",
+          "timestamp": 1797757905000,
+          "subject": "Clarify order totals and integrate contribution, AI review and HR practice into existing lessons",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "3c7f94a30d8be9953e2a771de13c64fad699c44b",
+      "projectId": "study-desk",
+      "date": "2026-12-20",
+      "timestamp": 1797706631000,
+      "commits": [
+        {
+          "hash": "3c7f94a30d8be9953e2a771de13c64fad699c44b",
+          "shortHash": "3c7f94a",
+          "date": "2026-12-20",
+          "timestamp": 1797706631000,
+          "subject": "Streamline closed-book practice, group search results and fold resume and recap details",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "c43c399f7f28929db97ef62069b76064680de25e",
+      "projectId": "study-desk",
+      "date": "2026-12-20",
+      "timestamp": 1797705668000,
+      "commits": [
+        {
+          "hash": "c43c399f7f28929db97ef62069b76064680de25e",
+          "shortHash": "c43c399",
+          "date": "2026-12-20",
+          "timestamp": 1797705668000,
+          "subject": "Shorten interview answers, distinguish related prompts and fold historical results",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "300f21058a2c5242303f88971f2028ff98cc034e",
+      "projectId": "study-desk",
+      "date": "2026-12-20",
+      "timestamp": 1797704609000,
+      "commits": [
+        {
+          "hash": "300f21058a2c5242303f88971f2028ff98cc034e",
+          "shortHash": "300f210",
+          "date": "2026-12-20",
+          "timestamp": 1797704609000,
+          "subject": "Integrate 20 resume follow-ups with existing interview practice and revise evidence",
+          "body": ""
+        }
+      ]
+    },
     {
       "kind": "raw",
       "id": "f2d2c07ebd6d229a092732b7f82609ec5ea60125",

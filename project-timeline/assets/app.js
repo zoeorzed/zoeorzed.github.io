@@ -265,7 +265,62 @@ function init(publicData, localData = null) {
       ${prev}<dl>${row('idea','动机 / 问题',esc(n.motivation))}${row('list','改动内容',list(n.changes))}
       ${row('commit','关联提交',related)}${row('flag','下一步建议',list(n.nextSteps))}</dl></article>`
   }
+  const moreTools = $('moreTools')
+  const extraTools = $('extraTools')
+  function filterLabel() {
+    const active = [project.value, tag.value, $('month').value, reverse, density.value === 'full'].filter(Boolean).length
+    moreTools.textContent = (extraTools.hidden ? '更多筛选' : '收起筛选') + (active ? ` · ${active}` : '')
+  }
+  function showFilters(open) {
+    extraTools.hidden = !open
+    moreTools.setAttribute('aria-expanded', String(open))
+    filterLabel()
+  }
+  moreTools.onclick = () => showFilters(extraTools.hidden)
+  extraTools.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.target.matches('select')) return
+    event.stopPropagation()
+    showFilters(false)
+    moreTools.focus()
+  })
+  showFilters(Boolean(project.value || tag.value))
+
+  // Fold repeated commit titles only within one day and one privacy scope.
+  // A search, raw-only mode or full density always shows each original record.
+  function dayContent(items, keyword) {
+    if (keyword || mode !== 'all' || density.value === 'full') {
+      return items.map(e => article(e, keyword)).join('')
+    }
+    const stories = []
+    const groups = new Map()
+    for (const entry of items) {
+      if (entry.node) {
+        stories.push(article(entry, keyword))
+        continue
+      }
+      const commit = entry.commits[0]
+      const title = (commit.subject || '').trim().toLowerCase().replace(/\s+/g, ' ')
+      const key = JSON.stringify([entry.localOnly, title || commit.hash])
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key).push(entry)
+    }
+    for (const entries of groups.values()) {
+      const rows = entries.map(e => article(e, keyword)).join('')
+      const projects = [...new Set(entries.map(e => byProject.get(e.projectId).name))]
+      if (entries.length === 1 || projects.length === 1) {
+        stories.push(rows)
+        continue
+      }
+      const heading = entries[0].commits[0].subject
+      const privacy = entries[0].localOnly ? '本机私密 · ' : ''
+      stories.push(`<details class="batch"><summary>${icon('right')}<span>
+        <small>${privacy}${entries.length} 条待整理提交 · ${esc(projects.join('、'))}</small>
+        <b>${esc(heading)}</b></span></summary>${rows}</details>`)
+    }
+    return stories.join('')
+  }
   function render() {
+    filterLabel()
     const keyword = q.value.trim().toLowerCase()
     const month = $('month').value
     const shown = scopedRecords().filter(e => e.date.startsWith(month) && (!project.value || e.projectId===project.value)
@@ -292,7 +347,7 @@ function init(publicData, localData = null) {
       const [year,m,d]=date.split('-')
       const day='日一二三四五六'[new Date(date).getUTCDay()]
       return `<section class="day"><time datetime="${date}"><b>${+m} 月 ${+d} 日</b><small>${year} · 星期${day}</small></time>
-        <div class="stack">${items.map(e => article(e, keyword)).join('')}</div></section>`
+        <div class="stack">${dayContent(items, keyword)}</div></section>`
     }).join('')
   }
   $('month').onchange = render
@@ -384,7 +439,10 @@ function init(publicData, localData = null) {
       mode=data.mode
       if (mode==='raw') tag.value=''
     }
-    if (data.tag) tag.value = tag.value===data.tag ? '' : data.tag
+    if (data.tag) {
+      tag.value = tag.value===data.tag ? '' : data.tag
+      if (tag.value) showFilters(true)
+    }
     if (data.project || data.mode || data.tag) render()
   }
   render()

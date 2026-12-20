@@ -337,3 +337,41 @@ dialog.dragOver {outline:3px dashed var(--brand); outline-offset:-6px}
   margin:auto 0; font:600 19px/1.75 SimSun,serif; padding:10px 0 10px 14px; text-wrap:balance
 }
 @media(max-width:680px){.pinnedGrid .quoteBlock {font-size:17px}}
+
+/* Header rhythm, small type and narrow screens */
+@media (min-width: 1181px) {
+  header .bar { min-height:72px; gap:14px; }
+  header .brand { font-size:20px; letter-spacing:-.025em; gap:9px; }
+  header .brand img { width:32px; height:32px; }
+}
+header .bar :is(#palette,#theme) { min-width:34px; min-height:34px; border-radius:9px; }
+header .bar :is(#palette,#theme):focus-visible { outline-offset:2px; }
+@media (max-width:600px) {
+  header .bar { row-gap:6px; }
+  header .brand img { width:26px; height:26px; }
+  header .bar :is(#palette,#theme) { min-width:32px; padding-inline:6px; }
+}
+
+@media (min-width:1181px) {
+  header .siteNav a { height:34px; font-size:14px; padding:0 9px; border-radius:9px; }
+  header .search { height:38px; border-radius:10px; }
+}
+@media (max-width:680px) {
+  header .siteNav { gap:2px; align-items:center; }
+  header .siteNav a { display:inline-flex; align-items:center; justify-content:center; height:34px; flex:1 0 auto; padding:0 5px; font-size:13px; border-radius:8px; }
+  header .bar .search { height:36px; margin:0; }
+}
+
+@media (max-width:680px) {
+  main .spaceIntro { margin:12px 0; padding:13px 14px; min-height:104px; gap:8px; }
+  .bar .barTools { gap:4px; }
+}
+
+.visualCaption,.typeBadge,.cardTag,.zoomHint,#typeFilters .cnt { font-size:12px; line-height:1.45; }
+.cardTag,.typeBadge { padding-block:3px; }
+@media(max-width:680px) {
+  .heading { gap:8px; margin-block:12px; }
+  #typeFilters { max-width:100%; overflow-x:auto; scrollbar-width:thin; }
+  #typeFilters button { min-height:32px; }
+  .spaceIntro .vignette { max-height:60px; }
+}

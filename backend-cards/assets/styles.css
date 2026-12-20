@@ -343,3 +343,62 @@ dialog[open] {display:flex; flex-direction:column; max-height:88dvh}
   .bar .search {min-width:0; flex-basis:138px}
   .modeSwitch button {padding-inline:6px}
 }
+
+/* Header rhythm, small type and narrow screens */
+@media (min-width: 1181px) {
+  header .bar { min-height:72px; gap:14px; }
+  header .brand { font-size:20px; letter-spacing:-.025em; gap:9px; }
+  header .brand img { width:32px; height:32px; }
+}
+header .bar :is(#palette,#theme) { min-width:34px; min-height:34px; border-radius:9px; }
+header .bar :is(#palette,#theme):focus-visible { outline-offset:2px; }
+@media (max-width:600px) {
+  header .bar { row-gap:6px; }
+  header .brand img { width:26px; height:26px; }
+  header .bar :is(#palette,#theme) { min-width:32px; padding-inline:6px; }
+}
+
+@media (min-width:1181px) {
+  header .siteNav a { height:34px; font-size:14px; padding:0 9px; border-radius:9px; }
+  header .search { height:38px; border-radius:10px; }
+}
+@media (max-width:680px) {
+  header .siteNav { gap:2px; align-items:center; }
+  header .siteNav a { display:inline-flex; align-items:center; justify-content:center; height:34px; flex:1 0 auto; padding:0 5px; font-size:13px; border-radius:8px; }
+  header .bar .search { height:36px; margin:0; }
+}
+
+@media (max-width:680px) {
+  main .spaceIntro { margin:12px 0; padding:13px 14px; min-height:104px; gap:8px; }
+  .bar .barTools { gap:4px; }
+}
+
+.dgHint,.dgNode small,.dgLegend,.dgMini small,.dgPill,.dgRow.sm .dgPill,.tocTitle,.catTabs .cnt { font-size:12px; line-height:1.5; }
+.dgHint { padding-top:2px; }
+.dgPill,.dgRow.sm .dgPill { padding-inline:6px; }
+.dgRow { row-gap:6px; }
+.dgFlow { gap:4px; }
+.dgFlow .dgNode { min-width:0; padding-inline:4px; }
+.dgFlow .dgNode small { white-space:normal; text-align:center; }
+@media(max-width:420px) {
+  .dgFlow { gap:3px; }
+  .dgFlow .dgNode { padding-inline:3px; }
+  .dgFlow:has(.dgNode:nth-child(7)):not(:has(.dgNode:nth-child(9))) { flex-wrap:nowrap; }
+  .dgFlow:has(.dgNode:nth-child(7)):not(:has(.dgNode:nth-child(9))) .dgNode { flex:1 1 0; }
+  .dgFlow .dgNode b { white-space:normal; text-align:center; overflow-wrap:anywhere; }
+}
+/* The four-step diagrams turn at the right edge on narrow phones. */
+@media(max-width:369px) {
+  .dgFlow:has(> .dgNode:nth-child(7):last-child) { display:grid; grid-template-columns:1fr 16px 1fr; grid-template-rows:auto 12px auto; align-items:stretch; }
+  .dgFlow:has(> .dgNode:nth-child(7):last-child) > .dgArr { place-self:center; }
+  .dgFlow:has(> .dgNode:nth-child(7):last-child) > :nth-child(4) { grid-area:2/3; transform:rotate(90deg); }
+  .dgFlow:has(> .dgNode:nth-child(7):last-child) > :nth-child(5) { grid-area:3/3; }
+  .dgFlow:has(> .dgNode:nth-child(7):last-child) > :nth-child(6) { grid-area:3/2; transform:rotate(180deg); }
+  .dgFlow:has(> .dgNode:nth-child(7):last-child) > :nth-child(7) { grid-area:3/1; }
+}
+@media(max-width:760px) {
+  .catBar { min-height:42px; padding:4px 0; gap:6px; }
+  .modeSwitch button { min-height:30px; }
+  #jumpGroup { right:12px; bottom:max(12px,env(safe-area-inset-bottom)); font-size:13px; min-height:36px; }
+  .browseLayout { padding-bottom:48px; }
+}
