@@ -1070,8 +1070,7 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     // SVG gradient IDs must not collide with the project dashboard's hidden banner.
     $('lake').innerHTML = illustration.replaceAll('beaconGrad', 'homeGrad').replaceAll('beaconHalo', 'homeHalo') +
       '<button class="spot sunSpot" aria-label="切换昼夜"><span>切换昼夜</span></button>' +
-      (curioHref ? anchor(curioHref + '#stroll', '<span>随机漫步</span>', 'spot beaconSpot', '点亮灯塔，随机漫步') : '') +
-      `<div class="shoreHint" aria-hidden="true">点太阳切昼夜${curioHref ? ' · 点灯塔随机漫步' : ''}</div>`
+      (curioHref ? anchor(curioHref + '#stroll', '<span>随机漫步</span>', 'spot beaconSpot', '点亮灯塔，随机漫步') : '')
     $('lake').querySelector('button').onclick = () => $('theme').click()
     $('turnPost').onclick = () => {
       postIndex = (postIndex + 1) % postcards.length
