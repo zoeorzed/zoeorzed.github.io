@@ -333,11 +333,9 @@ pre { padding:12px; white-space:pre-wrap; overflow-wrap:anywhere }
 
 .memoryBar {display:flex; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap}
 .memoryBar select {border:1px solid var(--line); background:var(--paper); padding:7px 10px; border-radius:9px; height:38px}
-.memoryBar + #projects.expanded {margin-top:16px}
 #pickMemory {margin-left:auto; color:var(--brand)}
 #pickMemory:disabled {opacity:.5; cursor:default}
 .tools {margin:15px 0 22px}
-#projects:not(.expanded),
 .expandStory[aria-expanded=false] ~ :is(.prev,dl) {display:none}
 .expandStory {color:var(--brand); font-weight:600; padding:6px 0; font-size:13px}
 @media(max-width:550px){
@@ -398,8 +396,7 @@ header .bar :is(#palette,#theme):focus-visible { outline-offset:2px; }
 #extraTools select { font-size:14px; color:var(--text); }
 #extraTools .selectBox select { width:100%; height:100%; padding-inline:30px; background:transparent; border:0; }
 #extraTools select option { background:var(--paper); }
-#projects.expanded { margin-bottom:22px; }
-#sync,.top code,.status,.projectFoot,.projectHead small,.scopeNote { font-size:12px; line-height:1.5; }
+#sync,.top code,.status,.scopeNote { font-size:12px; line-height:1.5; }
 #feed .stack > article:not(.raw) { border-inline-start:3px solid var(--tint); }
 #feed .headline h2 { line-height:1.45; }
 .stack > .raw { background:color-mix(in srgb,var(--paper) 60%,var(--bg)); box-shadow:none; padding-block:12px; }
@@ -423,6 +420,7 @@ header .bar :is(#palette,#theme):focus-visible { outline-offset:2px; }
 }
 @media(max-width:600px) {
   #extraTools { grid-template-columns:repeat(2,minmax(0,1fr)); padding:8px; }
+  #extraTools > :last-child { grid-column:1 / -1; }
   #extraTools > *, #extraTools select { font-size:13px; }
   .tools #modes button { padding:0 3px; font-size:13px; }
   .tools > .outline { font-size:13px; padding-inline:8px; }

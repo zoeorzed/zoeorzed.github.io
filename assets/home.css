@@ -36,6 +36,7 @@ html[data-hub-view=personal] .projectOnly {display:none!important}
 #lake .sunSpot {left:52%; top:26%; height:32%}
 .spot span {position:absolute; opacity:0; transform:translateY(6px); white-space:nowrap; transition:opacity .2s, transform .2s; background:var(--paper); color:var(--brand); border-radius:12px; font-size:13px; font-weight:600; box-shadow:var(--shadow); padding:6px 12px; pointer-events:none}
 .spot:hover span,.spot:focus-visible span {opacity:1; transform:none}
+.shoreHint {position:absolute; right:14px; bottom:10px; padding:3px 10px; border-radius:999px; font-size:12px; line-height:1.4; color:var(--muted); background:color-mix(in srgb,var(--paper) 78%,transparent); backdrop-filter:blur(4px); pointer-events:none; white-space:nowrap}
 .welcome {position:relative; pointer-events:none}
 #homeDate {font-weight:600; letter-spacing:1.4px; color:var(--brand); font-size:14px}
 #home h1 {font-size:clamp(32px,3.35vw,48px); line-height:1.23; margin:12px 0 23px; letter-spacing:-1.5px}
@@ -95,7 +96,8 @@ html[data-hub-view=personal] .projectOnly {display:none!important}
   [data-hub-view=personal] .brand {font-size:17px; gap:7px}
   #homeSearch {padding:0; width:32px; min-height:34px}
   #homeSearch span,.cmdFoot {display:none}
-  .shore {padding:22px 21px 28%; align-items:start; border-radius:18px}
+  .shore {padding:22px 21px 32%; align-items:start; border-radius:18px}
+  .shoreHint {right:10px; bottom:8px; font-size:11.5px; padding:2px 8px}
   #lake {width:112%}
   #lake>svg {mask-image:linear-gradient(0deg,black 83%,transparent)}
   #lake .spot {min-height:42px}
@@ -143,25 +145,20 @@ html[data-hub-view=personal] .projectOnly {display:none!important}
 }
 #home .tiles small, #home .cap button, #home summary small { font-size:13px; line-height:1.5; }
 @media (max-width:600px) {
+  header #hubViews button { height:36px; padding-inline:6px; font-size:13px; }
+  header .barTools :is(#homeSearch,#cmdBtn,#palette,#theme), #siteNav a { min-height:36px; }
   #home .homePair { gap:18px; margin-top:20px; }
   #home .tiles a { padding:13px; }
-  #home .tiles small { font-size:12px; }
+  #home .tiles small { font-size:13px; }
 }
 @media (max-width:410px) {
   [data-hub-view] header .bar #palette { display:inline-flex; align-items:center; justify-content:center; width:32px; }
   [data-hub-view] header .barTools { gap:2px; }
 }
-@media (max-width:350px) {
+@media (max-width:375px) {
   .bar #brandName { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .bar .brand::after { content:"Hub"; font-size:15px; }
 }
-
-/* Mobile touch targets and secondary labels. */
-@media (max-width:600px) {
-  header #hubViews button { height:36px; padding-inline:6px; font-size:13px; }
-  header .barTools :is(#homeSearch,#cmdBtn,#palette,#theme), #siteNav a { min-height:36px; }
-  #home .tiles small { font-size:13px; }
-  @media (max-width:370px) {
-    header #hubViews button { padding-inline:5px; }
-  }
+@media (max-width:370px) {
+  header #hubViews button { padding-inline:5px; }
 }

@@ -281,7 +281,8 @@
         groups.get(entry.kind).push(entry);
       }
       const priority = ['面试原题','项目题库','考点地图','项目原理','评测证据','课程','面试准备'];
-      results.replaceChildren(...[...groups].sort(([a],[b]) => priority.indexOf(a) - priority.indexOf(b))
+      const rankKind = k => { const i = priority.indexOf(k); return i < 0 ? priority.length : i; };
+      results.replaceChildren(...[...groups].sort(([a],[b]) => rankKind(a) - rankKind(b))
         .map(([kind,items]) => searchGroup(kind,items)));
       results.hidden = !listed.length;
       resultStatus.textContent = !hasQuery ? (originalQuestions.length ? '可查面试原题、项目实现、评测证据和课程章节。' : '可查课程和学习章节。')

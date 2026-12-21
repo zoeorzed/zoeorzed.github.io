@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-20T09:50:03.515Z",
+  "syncedAt": "2026-12-21T06:11:48.670Z",
   "projects": [
     {
       "id": "study-desk",
@@ -7,9 +7,9 @@
       "color": "#117857",
       "description": "后端知识整理与面试复习",
       "icon": "book",
-      "commitCount": 58,
+      "commitCount": 59,
       "chainCount": 16,
-      "updated": "2026-12-20"
+      "updated": "2026-12-21"
     },
     {
       "id": "rijian",
@@ -47,9 +47,9 @@
       "color": "#b84a62",
       "description": "个人兴趣陈列馆与灵感卡片墙",
       "icon": "curio",
-      "commitCount": 11,
+      "commitCount": 12,
       "chainCount": 5,
-      "updated": "2026-12-20"
+      "updated": "2026-12-21"
     },
     {
       "id": "backend-cards",
@@ -57,9 +57,9 @@
       "color": "#1d5fd1",
       "description": "后端与 AI 高频概念微图解速查卡",
       "icon": "cards",
-      "commitCount": 13,
+      "commitCount": 14,
       "chainCount": 7,
-      "updated": "2026-12-20"
+      "updated": "2026-12-21"
     }
   ],
   "chains": [
@@ -1180,6 +1180,57 @@
     }
   ],
   "entries": [
+    {
+      "kind": "raw",
+      "id": "11c48f658aaf788ae8c6532a315441f73ca84a69",
+      "projectId": "study-desk",
+      "date": "2026-12-21",
+      "timestamp": 1797833506000,
+      "commits": [
+        {
+          "hash": "11c48f658aaf788ae8c6532a315441f73ca84a69",
+          "shortHash": "11c48f6",
+          "date": "2026-12-21",
+          "timestamp": 1797833506000,
+          "subject": "fix: add fallback rank for unknown search result groups",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "7638c0f8ac66c003967c1e453e90fa2d3f6adfd3",
+      "projectId": "curio-gallery",
+      "date": "2026-12-21",
+      "timestamp": 1797833505000,
+      "commits": [
+        {
+          "hash": "7638c0f8ac66c003967c1e453e90fa2d3f6adfd3",
+          "shortHash": "7638c0f",
+          "date": "2026-12-21",
+          "timestamp": 1797833505000,
+          "subject": "fix: fix mobile card meta selector, replace placeholder seeds, and rename NexusOps",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "id": "7f434de4e708d2d8b5ddf5df6e425251f6a9c771",
+      "projectId": "backend-cards",
+      "date": "2026-12-21",
+      "timestamp": 1797833505000,
+      "commits": [
+        {
+          "hash": "7f434de4e708d2d8b5ddf5df6e425251f6a9c771",
+          "shortHash": "7f434de",
+          "date": "2026-12-21",
+          "timestamp": 1797833505000,
+          "subject": "docs: update NexusOps evaluation link label",
+          "body": ""
+        }
+      ]
+    },
     {
       "kind": "chain",
       "id": "desk-phone-reading",

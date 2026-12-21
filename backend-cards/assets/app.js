@@ -128,7 +128,7 @@ if (siteNav && (isFile || isLocal || samePortMount)) {
 function deskLinkFor(card) {
   if (!isFile && !isLocal && !samePortMount) return null
   const base = samePortMount ? '/study-desk/learn/' : (isFile ? '../study-desk/dist/learn/' : 'http://127.0.0.1:4175/learn/')
-  if (card.id === 'ai-rag' || card.id === 'ai-agent-bounds') return { href: base + 'project-evaluation.html', label: '去书桌看《EchoMindJava 评测与排障》' }
+  if (card.id === 'ai-rag' || card.id === 'ai-agent-bounds') return { href: base + 'project-evaluation.html', label: '去书桌看《NexusOps 评测与排障》' }
   const direct = {
     'java-hashmap': ['interview-map.html?question=hashmap', '去考点地图练《HashMap 冲突与并发》'],
     'redis-caffeine-l2': ['interview-map.html?question=caffeine-l2', '去考点地图练《二级缓存与多节点失效》'],

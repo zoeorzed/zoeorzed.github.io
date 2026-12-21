@@ -379,6 +379,7 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
   let category=''
   let selectedPulseDate=''
   let editingStatus=false
+  let marksOpen=false
   const siteName = profile.name || "Karen's Hub"
   const updateTitle = () => {
     document.title = siteName + ' · ' + (html.dataset.hubView === 'project' ? '工作台' : '小屋')
@@ -410,25 +411,6 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
   const curioQuotes = byId.get('curio-gallery')?.curioStats?.featuredQuotes || []
   const nowDate = new Date()
   const daySeed = nowDate.getFullYear() * 366 + (nowDate.getMonth() + 1) * 31 + nowDate.getDate()
-  let echoOffset = 0
-
-  function renderDailyEcho() {
-    const el = $('dailyEcho')
-    if (!el || !curioQuotes.length) {
-      if (el) el.hidden = true
-      return
-    }
-    const item = curioQuotes[(daySeed + echoOffset) % curioQuotes.length]
-    el.hidden = false
-    el.innerHTML = `<div class="echoBody">
-        <span class="echoTag">${icon('spark')}今日馆藏回响</span>
-        <p>“${esc(item.body)}”${item.source ? `<cite>—— ${esc(item.source)}</cite>` : ''}</p>
-      </div>
-      <div class="echoActions">
-        ${curioQuotes.length > 1 ? `<button type="button" class="chipBtn" data-echo-next title="换一条馆藏回响">${icon('swap')}<span>换一条</span></button>` : ''}
-        ${curioHref ? `<a class="textLink" href="${esc(curioHref)}">逛陈列馆${icon('external')}</a>` : ''}
-      </div>`
-  }
 
   function renderSortBtn() {
     const btn = $('sortToggle')
@@ -577,7 +559,6 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
   }
   renderStatusLine()
   renderCompanion()
-  renderDailyEcho()
   renderSortBtn()
   const button=(label,cls,node='')=>{
     if (!key) return detailBtn(home,label,cls)
@@ -906,7 +887,6 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     const hasAnyBookmark = allBookmarks.length > 0 || unavailableLocalCount > 0
     const shownMarks = allBookmarks.filter(b => !category && match(b.name, b.note, b.group, b.href, '书签 常用 深链'))
     const bmEl = $('bookmarks')
-    const marksOpen = document.getElementById('moreMarks')?.getAttribute('aria-expanded') === 'true'
     bmEl.hidden = !hasAnyBookmark || (!shownMarks.length && !!term) || !!category
     if (!bmEl.hidden) {
       const grouped = new Map()
@@ -936,11 +916,12 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
       const toggle = $('moreMarks')
       if (toggle) {
         const show = open => {
+          marksOpen = open
           toggle.setAttribute('aria-expanded', String(open))
           toggle.textContent = open ? '收起书签 ↑' : '更多书签 ↓'
         }
         show(marksOpen)
-        toggle.onclick = () => show(toggle.getAttribute('aria-expanded') !== 'true')
+        toggle.onclick = () => show(!marksOpen)
       }
     }
 
@@ -1089,7 +1070,8 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     // SVG gradient IDs must not collide with the project dashboard's hidden banner.
     $('lake').innerHTML = illustration.replaceAll('beaconGrad', 'homeGrad').replaceAll('beaconHalo', 'homeHalo') +
       '<button class="spot sunSpot" aria-label="切换昼夜"><span>切换昼夜</span></button>' +
-      (curioHref ? anchor(curioHref + '#stroll', '<span>随机漫步</span>', 'spot beaconSpot', '点亮灯塔，随机漫步') : '')
+      (curioHref ? anchor(curioHref + '#stroll', '<span>随机漫步</span>', 'spot beaconSpot', '点亮灯塔，随机漫步') : '') +
+      `<div class="shoreHint" aria-hidden="true">点太阳切昼夜${curioHref ? ' · 点灯塔随机漫步' : ''}</div>`
     $('lake').querySelector('button').onclick = () => $('theme').click()
     $('turnPost').onclick = () => {
       postIndex = (postIndex + 1) % postcards.length
@@ -1421,10 +1403,6 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
       editingStatus = false
       renderStatusLine()
       return showToast('已恢复默认主线')
-    }
-    if (event.target.closest('[data-echo-next]')) {
-      echoOffset++
-      return renderDailyEcho()
     }
     if (event.target.closest('[data-quote]')) {
       quoteIndex++

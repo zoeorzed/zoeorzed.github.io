@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T09:50:04.446Z",
+  "generatedAt": "2026-12-21T06:11:50.012Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -114,14 +114,14 @@
       "role": "project",
       "timelineProjectId": "study-desk",
       "stats": {
-        "commitCount": 58,
+        "commitCount": 59,
         "chainCount": 16,
-        "rawCount": 0,
-        "updated": "2026-12-20",
+        "rawCount": 1,
+        "updated": "2026-12-21",
         "latestCommit": {
-          "date": "2026-12-20",
-          "timestamp": 1797760144000,
-          "title": "改善手机端复习入口和课程页主题按钮的点击区域"
+          "date": "2026-12-21",
+          "timestamp": 1797833506000,
+          "title": "fix: add fallback rank for unknown search result groups"
         },
         "chains": [
           {
@@ -414,14 +414,14 @@
       "role": "project",
       "timelineProjectId": "curio-gallery",
       "stats": {
-        "commitCount": 11,
+        "commitCount": 12,
         "chainCount": 5,
-        "rawCount": 0,
-        "updated": "2026-12-20",
+        "rawCount": 1,
+        "updated": "2026-12-21",
         "latestCommit": {
-          "date": "2026-12-20",
-          "timestamp": 1797760144000,
-          "title": "改善手机端陈列馆标签文字与编辑按钮"
+          "date": "2026-12-21",
+          "timestamp": 1797833505000,
+          "title": "fix: fix mobile card meta selector, replace placeholder seeds, and rename NexusOps"
         },
         "chains": [
           {
@@ -466,36 +466,41 @@
         ]
       },
       "curioStats": {
-        "itemCount": 7,
-        "pinnedCount": 2,
-        "quoteCount": 2,
-        "visualCount": 3,
+        "itemCount": 8,
+        "pinnedCount": 4,
+        "quoteCount": 4,
+        "visualCount": 2,
         "linkCount": 2,
-        "updated": "2026-12-13",
+        "updated": "2026-12-20",
         "latestItem": {
-          "date": "2026-12-13",
-          "title": "关于好工具的分寸感"
+          "date": "2026-12-20",
+          "title": "把大问题拆成今天可验证的一小步"
         },
         "featuredQuote": {
-          "title": "关于好工具的分寸感",
-          "body": "好的工具不抢注意力，只在你需要时刚好递到手里。",
-          "source": "设计随笔"
+          "title": "把大问题拆成今天可验证的一小步",
+          "body": "与其在脑海里把方案反复推演十遍，不如先做出一个能跑通、能核对的最小闭环。",
+          "source": "日常随笔"
         },
         "featuredQuotes": [
+          {
+            "title": "把大问题拆成今天可验证的一小步",
+            "body": "与其在脑海里把方案反复推演十遍，不如先做出一个能跑通、能核对的最小闭环。",
+            "source": "日常随笔"
+          },
+          {
+            "title": "用日常场景讲清复杂原理",
+            "body": "能不靠术语堆砌、用一个具体例子讲顺的原理，才算真正装进了自己的工具箱。",
+            "source": "学习笔记"
+          },
           {
             "title": "关于好工具的分寸感",
             "body": "好的工具不抢注意力，只在你需要时刚好递到手里。",
             "source": "设计随笔"
           },
           {
-            "title": "Lance · 冬夜守望",
-            "body": "写完一段代码记得起来活动一下肩膀、喝口水。保持节奏比一口气冲刺更重要。",
-            "source": "Lance 桌宠 · 角色档案"
-          },
-          {
             "title": "可观测性复盘原则",
             "body": "接口返回 200 不等于系统健康，真正的风险常藏在排队时长、重试风暴与恢复后的尾部延迟里。",
-            "source": "EchoMindJava 故障演练笔记"
+            "source": "NexusOps 故障演练笔记"
           }
         ]
       }
@@ -531,14 +536,14 @@
       "role": "project",
       "timelineProjectId": "backend-cards",
       "stats": {
-        "commitCount": 13,
+        "commitCount": 14,
         "chainCount": 7,
-        "rawCount": 0,
-        "updated": "2026-12-20",
+        "rawCount": 1,
+        "updated": "2026-12-21",
         "latestCommit": {
-          "date": "2026-12-20",
-          "timestamp": 1797760144000,
-          "title": "改善手机端概念卡模式切换、分类与收藏按钮"
+          "date": "2026-12-21",
+          "timestamp": 1797833505000,
+          "title": "docs: update NexusOps evaluation link label"
         },
         "chains": [
           {
@@ -652,25 +657,13 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 124,
+    "commitCount": 127,
     "chainCount": 41,
-    "rawCount": 0,
-    "syncedAt": "2026-12-20T09:50:03.515Z",
+    "rawCount": 3,
+    "syncedAt": "2026-12-21T06:11:48.670Z",
     "timeZone": "Asia/Shanghai",
-    "streak": 11,
+    "streak": 12,
     "activity": [
-      {
-        "date": "2026-11-21",
-        "count": 2,
-        "projects": [
-          {
-            "id": "study-desk",
-            "name": "我的学习书桌",
-            "color": "#117857",
-            "count": 2
-          }
-        ]
-      },
       {
         "date": "2026-11-22",
         "count": 3,
@@ -1019,6 +1012,30 @@
             "count": 2
           }
         ]
+      },
+      {
+        "date": "2026-12-21",
+        "count": 3,
+        "projects": [
+          {
+            "id": "study-desk",
+            "name": "我的学习书桌",
+            "color": "#117857",
+            "count": 1
+          },
+          {
+            "id": "backend-cards",
+            "name": "Backend Cards",
+            "color": "#1d5fd1",
+            "count": 1
+          },
+          {
+            "id": "curio-gallery",
+            "name": "Karen's Curio",
+            "color": "#b84a62",
+            "count": 1
+          }
+        ]
       }
     ]
   },
@@ -1090,8 +1107,8 @@
     }
   ],
   "weeklyDigest": {
-    "startDate": "2026-12-14",
-    "endDate": "2026-12-20",
+    "startDate": "2026-12-15",
+    "endDate": "2026-12-21",
     "timeZone": "Asia/Shanghai",
     "chains": [
       {
@@ -1283,76 +1300,6 @@
         "date": "2026-12-15",
         "version": "",
         "motivation": "防范浏览器存储配额或权限异常时出现部分写入，并结合消息队列高频面试追问补齐 Kafka 积压止血与全链路防丢考点。"
-      },
-      {
-        "id": "desk-tea-ep18",
-        "projectId": "study-desk",
-        "name": "我的学习书桌",
-        "color": "#117857",
-        "title": "新增后端图解课第 18 集（微服务）28 张精选关键帧",
-        "date": "2026-12-14",
-        "version": "",
-        "motivation": "补齐后端图解课微服务专题的图文对照章节，方便结合真实架构演进脉络复盘微服务拆分与治理要点。"
-      },
-      {
-        "id": "curio-tx-conflict",
-        "projectId": "curio-gallery",
-        "name": "Karen's Curio",
-        "color": "#b84a62",
-        "title": "加固陈列馆事务回滚、三方冲突合并与导入快照撤销",
-        "date": "2026-12-14",
-        "version": "",
-        "motivation": "防止浏览器 localStorage 异常导致导入或重置时数据受损，并在仓库预置更新时无损保留本地修改。"
-      },
-      {
-        "id": "desk-chrome-coding-plan",
-        "projectId": "study-desk",
-        "name": "我的学习书桌",
-        "color": "#117857",
-        "title": "补齐 14 天刷题规划、全子页站群导航与深色主题",
-        "date": "2026-12-14",
-        "version": "",
-        "motivation": "10 个学习子页缺少返回总站/概念卡入口且思维导图与真题复盘未响应手动深色切换，同时需要将 14 天刷题规划与书桌检索打通。"
-      },
-      {
-        "id": "curio-launch",
-        "projectId": "curio-gallery",
-        "name": "Karen's Curio",
-        "color": "#b84a62",
-        "title": "搭建个人灵感陈列馆与卡片分享墙",
-        "date": "2026-12-14",
-        "version": "",
-        "motivation": "在学习书桌和主力工程之外，需要一个轻盈的离线小站收纳金句摘录、角色画廊与宝藏链接。"
-      },
-      {
-        "id": "cards-v2-expand",
-        "projectId": "backend-cards",
-        "name": "Backend Cards",
-        "color": "#1d5fd1",
-        "title": "扩充至 32 张概念卡并打通抽背修复与站群深链",
-        "date": "2026-12-14",
-        "version": "",
-        "motivation": "补齐分库分表、操作系统虚拟内存、Kafka 保序幂等、Outbox 与 Function Calling 高频缺口，并修复抽背收藏与缓存同步缺陷。"
-      },
-      {
-        "id": "desk-hub-nav",
-        "projectId": "study-desk",
-        "name": "我的学习书桌",
-        "color": "#117857",
-        "title": "打通学习书桌与总站及 5 站统一导航",
-        "date": "2026-12-14",
-        "version": "",
-        "motivation": "站群从单页书桌扩展为总览、概念卡、陈列馆与时间轴后，需要从书桌直接无缝切换到任意小站。"
-      },
-      {
-        "id": "cards-launch",
-        "projectId": "backend-cards",
-        "name": "Backend Cards",
-        "color": "#1d5fd1",
-        "title": "搭建后端与 AI 高频概念微图解速查卡",
-        "date": "2026-12-14",
-        "version": "",
-        "motivation": "大块长笔记适合系统理解，但考前 30 秒口述自测需要轻量的微图解速查与键盘抽背工具。"
       }
     ]
   }

@@ -202,11 +202,6 @@ function init(publicData, localData = null) {
     if (projs.some(p => p.id === oldProject)) project.value = oldProject
     else project.value = ''
 
-    $('projects').innerHTML = projs.map(p => `<button data-project="${p.id}" style="--accent:${p.color}" aria-pressed="${project.value === p.id}">
-      <span class="projectHead">${pixels.sprite(p.icon)}<span><span class="projectTitleRow"><b>${esc(p.name)}</b>${p.localOnly ? `<span class="privateBadge">${icon('lock')}私密</span>` : ''}</span><small>${esc(p.description)}</small></span></span>
-      <span class="projectFoot"><span>${icon('commit')}${p.commitCount} 提交</span><span>${icon('link')}${p.chainCount} 链路</span>
-      <time title="最近更新 ${p.updated}">${p.updated?.slice(5).replace('-', '/') || '—'}</time></span></button>`).join('')
-
     const oldTag = tag.value
     const tags = [...new Set(scopedChains().flatMap(c => c.tags))]
     tag.innerHTML = '<option value="">全部标签</option>' + tags.map(t => option(t, t)).join('')
@@ -326,7 +321,6 @@ function init(publicData, localData = null) {
     const shown = scopedRecords().filter(e => e.date.startsWith(month) && (!project.value || e.projectId===project.value)
       && (mode==='all' || mode===e.kind) && (!tag.value || e.node?.tags.includes(tag.value)) && e.index.includes(keyword))
     if (reverse) shown.reverse()
-    for (const btn of $('projects').children) btn.setAttribute('aria-pressed',btn.dataset.project===project.value)
     for (const btn of $('modes').children) btn.setAttribute('aria-pressed',btn.dataset.mode===mode)
     $('order').innerHTML = icon(reverse?'asc':'desc') + (reverse?'时间正序':'时间倒序')
     $('order').setAttribute('aria-pressed',reverse)
@@ -357,11 +351,6 @@ function init(publicData, localData = null) {
     try { localStorage.setItem('timeline-density', density.value) } catch {}
     expanded.clear()
     render()
-  }
-  $('showProjects').onclick = event => {
-    const open = $('projects').classList.toggle('expanded')
-    event.currentTarget.setAttribute('aria-expanded', String(open))
-    event.currentTarget.textContent = open ? '收起项目' : '展开项目'
   }
   let lastPick = ''
   $('pickMemory').title = '随机查看一条当前筛选中的公开链路'
@@ -436,7 +425,6 @@ function init(publicData, localData = null) {
       const [pid,hash] = data.raw.split(':')
       return open(pid,null,hash)
     }
-    if (data.project) project.value = project.value===data.project ? '' : data.project
     if (data.mode) {
       mode=data.mode
       if (mode==='raw') tag.value=''
@@ -445,7 +433,7 @@ function init(publicData, localData = null) {
       tag.value = tag.value===data.tag ? '' : data.tag
       if (tag.value) showFilters(true)
     }
-    if (data.project || data.mode || data.tag) render()
+    if (data.mode || data.tag) render()
   }
   render()
   const siteNav = $('siteNav')
