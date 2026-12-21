@@ -134,6 +134,14 @@ function init(publicData, localData = null) {
   const allEntries = [...pubEntries, ...privEntries].sort((a, b) => b.date.localeCompare(a.date) || b.timestamp - a.timestamp)
   const byProject = new Map(allProjects.map(p => [p.id, p]))
   const byId = new Map(allChains.map(c => [c.id, c]))
+  const nextById = new Map()
+  for (const c of allChains) {
+    for (const pid of c.prevChainIds || []) {
+      if (!nextById.has(pid)) nextById.set(pid, [])
+      nextById.get(pid).push(c)
+    }
+  }
+  for (const list of nextById.values()) list.sort((a, b) => a.date.localeCompare(b.date))
   const available = new Set(allEntries.filter(e => e.kind === 'chain').map(e => e.id))
   const latestSyncedIso = (localData?.syncedAt && Date.parse(localData.syncedAt) > Date.parse(publicData.syncedAt))
     ? localData.syncedAt : publicData.syncedAt
@@ -235,7 +243,8 @@ function init(publicData, localData = null) {
   function article(e, keyword) {
     const p = byProject.get(e.projectId)
     const n = e.node
-    const label = `<span class="projectLabel"><i></i>${esc(p.name)}</span>${p.localOnly ? `<span class="privateBadge">${icon('lock')}本机私密</span>` : ''}`
+    const activeProj = project.value === p.id
+    const label = `<button type="button" class="projectLabel" data-project="${p.id}" aria-pressed="${activeProj}" title="${activeProj ? '取消项目筛选' : '按「' + esc(p.name) + '」筛选'}"><i></i>${esc(p.name)}</button>${p.localOnly ? `<span class="privateBadge">${icon('lock')}本机私密</span>` : ''}`
     if (!n) {
       const [c] = e.commits
       return `<article class="raw" style="--accent:${p.color}">
@@ -246,6 +255,15 @@ function init(publicData, localData = null) {
     const isOpen = Boolean(keyword) || (expanded.get('node-' + n.id) ?? (density.value === 'full'))
     const prev = (n.prevChainIds || []).map(id => `<button class="prev" data-prev="${id}" ${available.has(id)?'':'disabled'}>
       ${icon('prev')}承接自：${esc(byId.get(id)?.title || id)}${available.has(id)?'':'（未同步）'}</button>`).join('')
+    const nextNodes = (nextById.get(n.id) || []).filter(x => {
+      if (scope === 'public') return !byProject.get(x.projectId)?.localOnly
+      if (scope === 'private') return !!byProject.get(x.projectId)?.localOnly
+      return true
+    })
+    const nextHtml = nextNodes.length
+      ? `<div class="nextLinks">${nextNodes.map(x => `<button type="button" class="prev nextLink" data-prev="${x.id}" ${available.has(x.id)?'':'disabled'}>
+          ${icon('right')}后续演进：${esc(x.title)}${available.has(x.id)?'':'（未同步）'}</button>`).join('')}</div>`
+      : ''
     const list = items => items.length > 1 ? `<ul>${items.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>` : esc(items[0] || '暂无')
     const row = (i,label,content) => `<dt>${icon(i)}${label}</dt><dd>${content}</dd>`
     const commitHit = keyword && e.commits.some(c => matchesCommit(c, keyword))
@@ -258,7 +276,7 @@ function init(publicData, localData = null) {
       <div class="headline"><h2>${esc(n.title)}</h2>${n.tags.map(t=>`<button data-tag="${esc(t)}"># ${esc(t)}</button>`).join('')}</div>
       <button type="button" class="expandStory" aria-expanded="${isOpen}">${isOpen ? "收起经过 ↑" : "展开经过 ↓"}</button>
       ${prev}<dl>${row('idea','动机 / 问题',esc(n.motivation))}${row('list','改动内容',list(n.changes))}
-      ${row('commit','关联提交',related)}${row('flag','下一步建议',list(n.nextSteps))}</dl></article>`
+      ${row('commit','关联提交',related)}${row('flag','下一步建议',list(n.nextSteps))}</dl>${nextHtml}</article>`
   }
   const moreTools = $('moreTools')
   const extraTools = $('extraTools')
@@ -425,6 +443,10 @@ function init(publicData, localData = null) {
       const [pid,hash] = data.raw.split(':')
       return open(pid,null,hash)
     }
+    if (data.project) {
+      project.value = project.value === data.project ? '' : data.project
+      if (project.value) showFilters(true)
+    }
     if (data.mode) {
       mode=data.mode
       if (mode==='raw') tag.value=''
@@ -433,7 +455,7 @@ function init(publicData, localData = null) {
       tag.value = tag.value===data.tag ? '' : data.tag
       if (tag.value) showFilters(true)
     }
-    if (data.mode || data.tag) render()
+    if (data.project || data.mode || data.tag) render()
   }
   render()
   const siteNav = $('siteNav')
@@ -470,25 +492,54 @@ function setupForm({ publicChains, privateChains, records, projectOptions, byPro
   const chains = [...publicChains, ...privateChains]
   const form = $('form'), f = form.elements, dialog = $('editor')
   const commits = $('commits'), prev = $('prev'), find = $('find'), onlyRaw = $('onlyRaw')
+  const tagSugBox = $('tagSuggestions'), fillBtn = $('fillChanges'), saveBtn = $('saveDirectBtn'), dlBtn = $('downloadBtn')
   const pools = new Map()
   for (const e of records) {
     if (!pools.has(e.projectId)) pools.set(e.projectId,new Map())
     const pool=pools.get(e.projectId)
     for (const c of e.commits) pool.set(c.hash,{...c, grouped:!!e.node})
   }
+  const tagFreq = new Map()
+  for (const c of chains) for (const t of c.tags || []) tagFreq.set(t, (tagFreq.get(t) || 0) + 1)
+  const popularTags = [...tagFreq.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN')).slice(0, 18).map(([t]) => t)
+  let canSaveDirect = false
+  if (isLocalEnv() && location.protocol !== 'file:') {
+    fetch('./api/save-chain', { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(res => {
+        if (!res?.writable) return
+        canSaveDirect = true
+        if (saveBtn) saveBtn.hidden = false
+        if (dlBtn) dlBtn.className = 'outline'
+        syncTargetHints()
+      })
+      .catch(() => {})
+  }
   f.projectId.innerHTML = projectOptions
   let currentId, editing, history
   const checked = parent => [...parent.querySelectorAll('input:checked')].map(input=>input.value)
   const isPrivateProject = pid => !!byProject.get(pid)?.localOnly
+  const parseTagInput = () => [...new Set(f.tags.value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean))]
+  function renderTagSuggestions() {
+    if (!tagSugBox) return
+    if (!popularTags.length) { tagSugBox.hidden = true; return }
+    tagSugBox.hidden = false
+    const active = new Set(parseTagInput())
+    tagSugBox.innerHTML = `<small>已有标签：</small>` + popularTags.map(t =>
+      `<button type="button" class="tagChip" data-pick-tag="${esc(t)}" aria-pressed="${active.has(t)}"># ${esc(t)}</button>`
+    ).join('')
+  }
   function syncTargetHints(selectedPrevIds = null) {
     const priv = isPrivateProject(f.projectId.value)
     const targetFile = priv ? 'chains.local.json' : 'chains.json'
     if ($('exportHint')) {
-      $('exportHint').textContent = priv
-        ? '当前为本机私密项目：下载后替换 data/chains.local.json（已被 .gitignore 忽略，不进公开仓库），再运行 npm run sync。'
-        : '下载后用完整文件替换 data/chains.json，再运行 npm run sync。页面不会直接写入磁盘。'
+      $('exportHint').textContent = canSaveDirect
+        ? `当前在本机预览服务下：点击「保存并同步」可直接写入 data/${targetFile} 并自动刷新时间轴快照；也可下载 JSON 备份。`
+        : (priv
+          ? '当前为本机私密项目：下载后替换 data/chains.local.json（已被 .gitignore 忽略，不进公开仓库），再运行 npm run sync。'
+          : '下载后用完整文件替换 data/chains.json，再运行 npm run sync。页面不会直接写入磁盘。')
     }
-    const dlLabel = $('downloadBtn')?.querySelector('span')
+    const dlLabel = dlBtn?.querySelector('span')
     if (dlLabel) dlLabel.textContent = '下载 ' + targetFile
     const keepIds = selectedPrevIds ?? checked(prev)
     const excluded = new Set([currentId])
@@ -537,8 +588,34 @@ function setupForm({ publicChains, privateChains, records, projectOptions, byPro
   }
   function update() {
     $('notice').textContent=''
-    $('picked').textContent=`（已选 ${checked(commits).length}）`
+    const pickedRefs = checked(commits)
+    $('picked').textContent=`（已选 ${pickedRefs.length}）`
+    if (fillBtn) fillBtn.disabled = !pickedRefs.length
+    renderTagSuggestions()
     $('preview').textContent=JSON.stringify(node(),null,2)
+  }
+  if (tagSugBox) {
+    tagSugBox.onclick = event => {
+      const btn = event.target.closest('[data-pick-tag]')
+      if (!btn) return
+      const t = btn.dataset.pickTag
+      const current = parseTagInput()
+      const next = current.includes(t) ? current.filter(x => x !== t) : [...current, t]
+      f.tags.value = next.join('，')
+      update()
+    }
+  }
+  if (fillBtn) {
+    fillBtn.onclick = () => {
+      const refs = checked(commits)
+      const subjects = history.filter(c => refs.includes(c.shortHash)).map(c => (c.subject || '').trim()).filter(Boolean)
+      if (!subjects.length) return
+      const existing = f.changes.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+      const merged = [...existing, ...subjects.filter(s => !existing.includes(s))]
+      f.changes.value = merged.join('\n')
+      if (!f.title.value.trim()) f.title.value = subjects[0]
+      update()
+    }
   }
   form.oninput = event => {
     if (commits.contains(event.target)) selectedDate()
@@ -575,6 +652,26 @@ function setupForm({ publicChains, privateChains, records, projectOptions, byPro
         selection.removeAllRanges()
       }
       message.textContent='已复制片段'
+      return
+    }
+    if (event.submitter?.value === 'save' && canSaveDirect) {
+      if (saveBtn) saveBtn.disabled = true
+      message.textContent = '正在保存并同步…'
+      try {
+        const res = await fetch('./api/save-chain', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chain: draft, editing })
+        })
+        const body = await res.json().catch(() => ({}))
+        if (!res.ok || !body.ok) throw new Error(body.error || 'HTTP ' + res.status)
+        message.textContent = `已写入 ${body.file} 并同步，正在刷新…`
+        setTimeout(() => location.reload(), 450)
+      } catch (err) {
+        message.textContent = '保存失败：' + (err?.message || '请改用下载 JSON')
+      } finally {
+        if (saveBtn) saveBtn.disabled = false
+      }
       return
     }
     const priv = isPrivateProject(draft.projectId)

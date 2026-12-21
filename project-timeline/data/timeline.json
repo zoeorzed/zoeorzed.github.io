@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-21T06:11:48.670Z",
+  "syncedAt": "2026-12-21T06:34:35.876Z",
   "projects": [
     {
       "id": "study-desk",
@@ -47,7 +47,7 @@
       "color": "#b84a62",
       "description": "个人兴趣陈列馆与灵感卡片墙",
       "icon": "curio",
-      "commitCount": 12,
+      "commitCount": 13,
       "chainCount": 5,
       "updated": "2026-12-21"
     },
@@ -1180,6 +1180,23 @@
     }
   ],
   "entries": [
+    {
+      "kind": "raw",
+      "id": "298062e6079b831327ca26751e2f4ca26acd1f94",
+      "projectId": "curio-gallery",
+      "date": "2026-12-21",
+      "timestamp": 1797834874000,
+      "commits": [
+        {
+          "hash": "298062e6079b831327ca26751e2f4ca26acd1f94",
+          "shortHash": "298062e",
+          "date": "2026-12-21",
+          "timestamp": 1797834874000,
+          "subject": "feat: balance 4-card pinned grid, theme vignette SVG, add sort toggle and storage quota",
+          "body": ""
+        }
+      ]
+    },
     {
       "kind": "raw",
       "id": "11c48f658aaf788ae8c6532a315441f73ca84a69",

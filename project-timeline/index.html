@@ -88,8 +88,12 @@
         <label>日期<input type="date" name="date" required></label>
         <label>版本（可选）<input name="version" placeholder="例如 1.9.4"></label>
         <label class="wide">标签<input name="tags" placeholder="多个标签用逗号分隔"></label>
+        <div class="wide tagSuggestions" id="tagSuggestions" aria-label="已有标签快选"></div>
         <label class="wide">动机 / 问题<textarea name="motivation" required rows="2" placeholder="为什么需要这次更新？"></textarea></label>
-        <label class="wide">改动内容<textarea name="changes" required rows="3" placeholder="每行一项"></textarea></label>
+        <div class="wide fieldGroup">
+          <div class="fieldHead"><strong>改动内容</strong><button type="button" id="fillChanges" class="miniAction">从已选提交填入</button></div>
+          <textarea name="changes" required rows="3" placeholder="每行一项" aria-label="改动内容"></textarea>
+        </div>
         <label class="wide">遗留与下一步<textarea name="nextSteps" rows="2" placeholder="每行一项，可留空"></textarea></label>
         <div class="wide"><strong>承接自（可跨项目）</strong><div class="picker" id="prev"></div></div>
         <div class="wide"><strong>单条 JSON 预览</strong><pre id="preview"></pre></div>
@@ -99,6 +103,7 @@
         <span id="notice" role="status"></span>
         <button type="submit" value="copy" class="outline"><i data-icon="copy"></i>复制片段</button>
         <button type="submit" value="download" class="primary" id="downloadBtn"><i data-icon="download"></i><span>下载 chains.json</span></button>
+        <button type="submit" value="save" class="primary" id="saveDirectBtn" hidden><i data-icon="done"></i><span>保存并同步</span></button>
       </div>
     </form>
   </dialog>

@@ -917,6 +917,9 @@ function init(seedRaw) {
   let activeType = ''
   let activeTag = ''
   let onlyStarred = false
+  let sortMode = 'newest' // 'newest' | 'oldest' | 'shuffle'
+  let shuffleSeed = 1
+  let pinnedExpanded = false
   let lastStrollId = ''
   let lastColCount = 0
   const q = $('query')
@@ -937,7 +940,7 @@ function init(seedRaw) {
 
   function filteredItems() {
     const term = q.value.trim().toLowerCase()
-    return items
+    const list = items
       .filter(it => {
         if (activeType && it.type !== activeType) return false
         if (onlyStarred && !it.pinned) return false
@@ -946,7 +949,9 @@ function init(seedRaw) {
         return [it.title, it.body, it.source, it.url, it.visual?.caption, TYPE_META[it.type].label, ...it.tags]
           .filter(Boolean).join(' ').toLowerCase().includes(term)
       })
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    if (sortMode === 'oldest') return list.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    if (sortMode === 'shuffle') return list.sort((a, b) => hashString(a.id + ':' + shuffleSeed).localeCompare(hashString(b.id + ':' + shuffleSeed)))
+    return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   }
 
   function renderFilters() {
@@ -962,9 +967,11 @@ function init(seedRaw) {
       ['visual', '角色画廊', counts.visual],
       ['link', '宝藏收藏', counts.link]
     ]
+    const sortLabels = { newest: '最新优先', oldest: '最早收藏', shuffle: '随机排布' }
     $('typeFilters').innerHTML = tabs.map(([val, label, n]) =>
       `<button type="button" data-type="${val}" aria-pressed="${activeType === val}">${label}<span class="cnt">${n}</span></button>`
     ).join('') + `<button type="button" class="starToggle" data-star-filter aria-pressed="${onlyStarred}">${icon('star')}<span>星标</span><span class="cnt">${counts.star}</span></button>`
+      + `<button type="button" class="sortToggle" data-cycle-sort title="切换排序（最新 / 最早 / 随机）" aria-pressed="${sortMode !== 'newest'}">${icon('shuffle')}<span>${sortLabels[sortMode]}</span></button>`
 
     const tagCounts = new Map()
     for (const it of items) {
@@ -1047,9 +1054,15 @@ function init(seedRaw) {
     const splitPinned = !onlyStarred && pinned.length > 0 && rest.length > 0
     const pinSec = $('pinnedSection')
     if (splitPinned) {
+      const limit = 4
+      const canCollapse = pinned.length > limit
+      const visiblePinned = canCollapse && !pinnedExpanded ? pinned.slice(0, limit) : pinned
+      const toggleHtml = canCollapse
+        ? `<button type="button" class="pinExpandBtn" data-toggle-pinned aria-expanded="${pinnedExpanded}">${pinnedExpanded ? '收起精选 ↑' : `展开全部 ${pinned.length} 张 ↓`}</button>`
+        : ''
       pinSec.hidden = false
-      pinSec.innerHTML = `<div class="sectionLabel">${icon('star')}<span>星标精选</span><small>${pinned.length} 张</small></div>
-        <div class="pinnedGrid">${pinned.map(cardHtml).join('')}</div>`
+      pinSec.innerHTML = `<div class="sectionLabel">${icon('star')}<span>星标精选</span><small>${pinned.length} 张</small>${toggleHtml}</div>
+        <div class="pinnedGrid">${visiblePinned.map(cardHtml).join('')}</div>`
       $('wall').innerHTML = renderMasonry(rest)
     } else {
       pinSec.hidden = true
@@ -1419,6 +1432,19 @@ function init(seedRaw) {
 
   function refreshBackupDialog() {
     $('backupStats').textContent = `当前共 ${items.length} 张卡片（星标 ${items.filter(x => x.pinned).length} 张） · ${hasUnbackedChanges ? '有未导出的本地修改' : (hasLocalOverride ? '已导出最新备份' : '使用初始预置数据')}`
+    const quotaEl = $('storageQuota')
+    if (quotaEl) {
+      const rawBytes = new Blob([JSON.stringify(items)]).size
+      const limitBytes = 5 * 1024 * 1024
+      const pct = Math.min(100, Math.round((rawBytes / limitBytes) * 1000) / 10)
+      const kb = rawBytes >= 1024 * 1024 ? (rawBytes / 1024 / 1024).toFixed(2) + ' MB' : Math.max(1, Math.round(rawBytes / 1024)) + ' KB'
+      const warn = pct >= 70
+      const inlineImgs = items.filter(it => it.visual?.src?.startsWith('data:image/')).length
+      quotaEl.className = 'quotaBox' + (warn ? ' warn' : '')
+      quotaEl.innerHTML = `<div class="quotaHead"><span>本地存储估算：<b>${kb}</b> / 5 MB（约 ${pct}%）</span>${inlineImgs ? `<small>含 ${inlineImgs} 张内嵌图片</small>` : ''}</div>
+        <div class="quotaTrack"><div class="quotaFill" style="width:${Math.max(pct, 2)}%"></div></div>
+        ${warn ? '<small class="quotaTip">占用较高：建议先导出 JSON 备份，大体积图片可改放 ./assets/ 目录以相对路径引用。</small>' : ''}`
+    }
     $('restoreImportSnapshot').hidden = !lastImportSnapshot
     renderConflictBox()
   }
@@ -1541,6 +1567,16 @@ function init(seedRaw) {
     }
     if (event.target.closest('[data-star-filter]')) {
       onlyStarred = !onlyStarred
+      return render()
+    }
+    if (event.target.closest('[data-cycle-sort]')) {
+      const order = ['newest', 'oldest', 'shuffle']
+      sortMode = order[(order.indexOf(sortMode) + 1) % order.length]
+      if (sortMode === 'shuffle') shuffleSeed = Date.now()
+      return render()
+    }
+    if (event.target.closest('[data-toggle-pinned]')) {
+      pinnedExpanded = !pinnedExpanded
       return render()
     }
     const spotTagBtn = event.target.closest('[data-spot-tag]')

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T06:11:50.012Z",
+  "generatedAt": "2026-12-21T06:34:37.420Z",
   "profile": {
     "name": "Karen's Hub",
     "status": "近期主线：完善个人工具链与后端面试复习",
@@ -414,14 +414,14 @@
       "role": "project",
       "timelineProjectId": "curio-gallery",
       "stats": {
-        "commitCount": 12,
+        "commitCount": 13,
         "chainCount": 5,
-        "rawCount": 1,
+        "rawCount": 2,
         "updated": "2026-12-21",
         "latestCommit": {
           "date": "2026-12-21",
-          "timestamp": 1797833505000,
-          "title": "fix: fix mobile card meta selector, replace placeholder seeds, and rename NexusOps"
+          "timestamp": 1797834874000,
+          "title": "feat: balance 4-card pinned grid, theme vignette SVG, add sort toggle and storage quota"
         },
         "chains": [
           {
@@ -657,10 +657,10 @@
   ],
   "timeline": {
     "projectCount": 6,
-    "commitCount": 127,
+    "commitCount": 128,
     "chainCount": 41,
-    "rawCount": 3,
-    "syncedAt": "2026-12-21T06:11:48.670Z",
+    "rawCount": 4,
+    "syncedAt": "2026-12-21T06:34:35.876Z",
     "timeZone": "Asia/Shanghai",
     "streak": 12,
     "activity": [
@@ -1015,8 +1015,14 @@
       },
       {
         "date": "2026-12-21",
-        "count": 3,
+        "count": 4,
         "projects": [
+          {
+            "id": "curio-gallery",
+            "name": "Karen's Curio",
+            "color": "#b84a62",
+            "count": 2
+          },
           {
             "id": "study-desk",
             "name": "我的学习书桌",
@@ -1027,12 +1033,6 @@
             "id": "backend-cards",
             "name": "Backend Cards",
             "color": "#1d5fd1",
-            "count": 1
-          },
-          {
-            "id": "curio-gallery",
-            "name": "Karen's Curio",
-            "color": "#b84a62",
             "count": 1
           }
         ]
