@@ -20,6 +20,24 @@ const pixels = (() => {
       ' gggoygggggggg      ',
       '    rr              '
     ],
+    journal: [
+      '   gggggggggggggg   ',
+      '  gmmyyylllllllllg  ',
+      '  gmmyyylllllllllg  ',
+      '  gmmyyyllllwwwllg  ',
+      '  gmmylyllllwwwllg  ',
+      '  gmmllllllllllllg  ',
+      '  gmmllllmmllllglg  ',
+      '  gmmlllmmmmllgggg  ',
+      '  gmmllmmmmmmggggg  ',
+      '  gmmlmmmmmmgggggg  ',
+      '  gmmmmmmmgggggggg  ',
+      '  ggggggggggyygggg  ',
+      '  gwwwwwwwwwyywwwg  ',
+      '  gfffffffffyyfffg  ',
+      '   gggggggggyyggg   ',
+      '            yy      '
+    ],
     calendar: [
       '     kk      kk    ',
       '    kwk     kwk    ',

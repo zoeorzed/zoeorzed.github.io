@@ -6761,6 +6761,7 @@ code.project-source-path { display:block; color:var(--sub); font-size:.8rem; ove
     }).join('');
     return `<section class="answer-reference interview-answer" id="interview-answer">
       <h4>第一层 · 参考回答</h4>${window.ChainAnswer.render(q.answer)}
+      ${['y-backlog-source','y-order-reconcile','c-kafka-order'].includes(q.id)?'<p><a href="kafka-backlog.html">动手实验 · Kafka 消息积压排查与治理 →</a></p>':''}
       <details class="interview-answer-layer"><summary>第二层 · 展开口述速记与追问</summary><p>${e(q.brief)}</p><h4>下一句可能怎么追问</h4><p>${e(q.follow[0])}</p><details><summary>展开追问参考</summary><p>${e(q.follow[1])}</p></details>${oralPromptView(q)}</details>
       <h4>逐项自查</h4><ul class="check-list">${q.points.map((point,i)=>{
         const key='interview:'+q.id+':'+i;

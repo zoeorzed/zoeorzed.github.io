@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN" data-desk-page="kafka-backlog">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kafka 消息积压排查与治理实战 · 我的学习书桌</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="../desk.css">
+  <link rel="stylesheet" href="kafka-backlog.css">
+  <script defer src="../desk-progress.js"></script>
+  <script defer src="kafka-model.js"></script>
+  <script defer src="kafka-backlog.js"></script>
+</head>
+<body>
+<header class="homebar">
+  <a href="../index.html#catalog">← 返回书桌</a>
+  <a href="practice.html#yajian">雅鉴专题</a>
+  <a href="#review">排查清单</a>
+</header>
+<main class="frame">
+  <div class="intro">
+    <div><small>雅鉴生活志　 /　秒杀异步下单</small>
+      <h1>Kafka 消息积压排查与治理实战</h1></div>
+    <a href="#question">练一道面试题 ↓</a>
+  </div>
+  <details class="case">
+    <summary><strong>历史实测</strong>　30 秒受理 33,312 笔，等了 180 秒还没排空。订单卡在哪里？</summary>
+    <div class="casebody">
+      <p>2026 年 9 月 8 日，本机 JMeter 对旧构建做了两轮压测。每轮初始库存 100,000，接口在 Redis 预扣并写入待发事件后就返回订单号。</p>
+      <div class="twins">
+        <p><b>限速组 · 32 线程，60 秒</b>90.3 请求/秒，HTTP P95 为 9 ms。受理 5,399 笔，最终查到 5,399 笔，Redis 和 MySQL 都剩 94,601 件。</p>
+        <p><b>突发组 · 16 线程，30 秒</b>受理 1,120.3 请求/秒，HTTP P95 为 22 ms。等待 180 秒仍未排空。重启应用后核对到 33,312 笔，两边都剩 66,688 件。</p>
+      </div>
+      <p>这些数据能核对总数和库存。要定位瓶颈，还缺同一时间窗内的 Outbox、分区 lag 和数据库提交曲线。重启后恢复也无法证明故障原因。</p>
+      <small>依据　雅鉴生活志 / docs/interview-audit.md · 压测答辩数字</small>
+    </div>
+  </details>
+  <section id="lab" aria-label="订单链路模拟器">
+    <div class="modes"><b>教学模拟</b><div id="presets" role="group" aria-label="切换场景并重新演示"></div></div>
+    <p id="task"></p>
+    <div class="workbench">
+      <section class="monitor">
+        <div class="playback">
+          <strong id="clock"></strong>
+          <button id="toggle" class="primary">播放</button><button id="step">走 1 秒</button>
+          <button id="skip">快进 10 秒</button><button id="reset">重置</button>
+        </div>
+        <div id="flow">
+          <div class="station"><span>HTTP 受理</span><b id="accepted"></b><small id="inRate"></small></div>
+          <i class="track" aria-hidden="true"></i>
+          <div class="station out"><span>Outbox 待发</span><b id="out"></b><small id="sent"></small><div class="buffer" aria-hidden="true"><i></i></div></div>
+          <i class="track" aria-hidden="true"></i>
+          <div class="station lag"><span>Kafka lag</span><b id="lag"></b><small id="lagDelta"></small><div class="buffer" aria-hidden="true"><i></i></div></div>
+          <i class="track" aria-hidden="true"></i>
+          <div class="station"><span>MySQL 落库</span><b id="done"></b><small id="saved"></small></div>
+        </div>
+        <div class="partition-head"><b>分区待处理量</b><small id="parallel"></small></div>
+        <div id="lanes"></div>
+        <figure>
+          <figcaption><b>积压趋势</b><span class="out">━ 待发</span><span class="lag">┅ 消费滞后</span><small id="change"></small></figcaption>
+          <div class="plot">
+            <small id="scale"></small><small class="zero">0</small>
+            <svg viewBox="0 0 600 112" preserveAspectRatio="none" aria-hidden="true">
+              <path class="grid" d="M0 1H600M0 56H600M0 111H600"/>
+              <path id="outPath" class="out"/><path id="lagPath" class="lag" stroke-dasharray="5 4"/>
+              <path id="marker"/>
+            </svg>
+            <div class="axis"><small id="left"></small><small id="event"></small><small id="right"></small></div>
+          </div>
+        </figure>
+        <div class="insight"><b id="diagnosis"></b><p id="why"></p></div>
+      </section>
+      <aside aria-label="实验参数">
+        <h2>调整链路</h2>
+        <div id="readout"></div>
+        <div id="controls"></div>
+        <label class="check"><input type="checkbox" id="blocked"> P0 重试阻塞所属线程</label>
+        <div class="actions"><button id="cut">停止受理</button><button class="primary" id="fix">尝试治理</button></div>
+        <p id="capacity"></p>
+        <p id="response" role="status"></p>
+      </aside>
+    </div>
+    <p class="note">动画中的点代表流动方向，色条按队列笔数填充。曲线显示最近 60 秒，虚线竖标指示最近一次调整。模拟参数与曲线均为教学假设。</p>
+    <details class="rules"><summary>模拟怎么算？哪些地方跟雅鉴的真实代码有差别？</summary>
+      <p>待发和 lag 色条使用相同刻度，分区条另用一个刻度。两者都从 500 笔满格开始，超出时刻度翻倍。每秒先受理，再发布，最后提交。普通场景按固定受理量运行。突发场景只借用历史总量，把 33,312 笔均摊到 30 秒，随后停流。手调受理速率会切换到恒定流量。</p>
+      <p>假设每笔订单一条消息、分区均匀、无丢失和重复、事务成功即提交位点。于是累计受理 = Outbox 待发 + 各分区 lag 之和 + 累计落库。真实 lag 衡量位点差，还要核对重试、提交时机和订单表。</p>
+      <p>一个消费组内按轮转分配分区。每线程每秒最多处理 min（消费上限，向下取整的 1000 ÷ 单笔落库毫秒数），假设线程之间没有数据库资源争用。阻塞会暂停 P0 所在线程的全部分区。切换分区数会开启新实验，其他调整保留在途订单。</p>
+      <p>发布上限是可调的假设值。雅鉴的 OrderOutboxPublisher 每轮最多 100 条，逐条等 Broker 确认，整轮结束再等 200 ms。哪怕每条只等 5 ms，满批也约需 700 ms，理想吞吐约 143 笔/秒。实际还受扫描、删除和异常影响。</p>
+    </details>
+  </section>
+  <section id="review">
+    <small>从模拟回到源码</small><h2>沿一笔订单查三处</h2>
+    <ol>
+      <li><h3>Redis 有多少笔还没发出去？</h3>
+        <p>在同一时间窗记录 <code>HLEN seckill:outbox</code>、发送确认耗时和失败次数。补记事件受理时间，观察最老一笔等了多久。待发持续增加且 lag 很低，先查发布器与 Broker。</p>
+        <p><b>治理实验</b>　对照逐条等待和有上限的并发发送。只删除确认成功的事件，超时保留待重投，用订单号保证消费幂等。发送超时就回补库存可能导致超卖。</p>
+        <small>seckill.lua → OrderOutboxPublisher.java</small></li>
+      <li><h3>每个分区都慢，还是一条消息反复失败？</h3>
+        <p>对比各分区的末端位点和消费组提交位点，按分区、offset 和订单号追踪异常。雅鉴的重试间隔为 1 秒，配置了无限次重试。反复失败可能拖住同一线程的其他分区。</p>
+        <p><b>治理实验</b>　先隔离故障入口，核对预扣和订单终态，修复后幂等重放。可以再设计有限重试与异常队列，记录失败原因并告警，保留人工核对和重放路径。直接跳过会留下未处理的预扣。</p>
+        <small>KafkaOrderConfig.java → OrderConsumer.java</small></li>
+      <li><h3>数据库能按消费速度提交吗？</h3>
+        <p>把每秒事务提交量与受理量对齐，检查用户锁等待、连接池、慢 SQL 和回滚。先限流争取排空时间，再针对瓶颈调优。有空闲分区且数据库有余量时，再加消费者。</p>
+        <p><b>验收</b>　同一构建和负载下复测，分别记 HTTP 受理 P95、逐单受理到提交 P95、积压峰值和排空时间。停流后检查待发、lag 与异常记录，再按订单号双向比对，查重复购买并核对两侧库存。</p>
+        <small>VoucherOrderServiceImpl.java → scripts/reconcile_orders.py（只读总量核对）</small></li>
+    </ol>
+  </section>
+  <section id="question">
+    <small>闭卷练习</small><h2>每秒发来 300 笔，每秒也落库 300 笔，之前积压的 900 笔怎么办？</h2>
+    <div id="answers"><button>3 秒后清零</button><button>维持 900 笔</button><button>每秒再多 300 笔</button></div>
+    <p id="feedback" role="status"></p>
+    <details><summary>面试复述 · 你怎么定位雅鉴那次积压？</summary>
+      <p>突发压测受理了 33,312 笔，180 秒内没排空，重启后核对到了全部订单。我们没有那一轮完整的分段曲线，所以我会先对齐 Redis 待发量和最老事件年龄、Kafka 各分区 lag 与数据库提交速率。待发涨而 lag 低就检查逐条等待确认。单分区 lag 涨就追重复失败的订单。多个分区一起涨再查事务耗时和锁等待。治理后我会在同样负载下比较排空时间和逐单延迟，并核对订单与库存。</p>
+    </details>
+  </section>
+  <footer><a href="tea-backend.html#kafka@829">图解课 · 消费积压</a><a href="practice.html?topic=consistency#demo-outbox">可靠投递动画</a><a href="project-flows.html?question=y-backlog-source#interview">回到雅鉴项目题库 →</a></footer>
+</main>
+</body>
+</html>

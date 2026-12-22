@@ -1,3 +1,32 @@
+/* Original-question review and seven-day activity */
+#weak-topics { margin:16px 0; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+#weak-topics summary { cursor:pointer; padding:14px 18px; font-size:.95rem; color:var(--strong); font-weight:600; }
+#weak-body { padding:0 18px 16px; font-size:.91rem; }
+#weak-body p { color:var(--sub); margin:12px 0; font-size:.86rem; }
+.week-activity { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); align-items:end; text-align:center; background:var(--soft); padding:14px 0; border-radius:9px; }
+.week-activity div { display:grid; gap:4px; justify-items:center; color:var(--strong); font-variant-numeric:tabular-nums; }
+.week-activity i { min-height:2px; width:min(48%,42px); background:var(--accent); border-radius:4px 4px 0 0; }
+.week-activity small { font-size:.77rem; color:var(--sub); }
+#weak-body details { border-top:1px solid var(--line); }
+#weak-body summary { display:grid; grid-template-columns:minmax(0,1fr) 22% auto; align-items:center; gap:14px; padding:12px 0; }
+#weak-body summary b::before { content:"＋ "; }
+#weak-body details[open] summary b::before { content:"－ "; }
+#weak-body summary span { font-weight:500; font-size:.86rem; }
+.weak-meter,.weak-meter i { display:block; background:var(--soft); border-radius:4px; height:7px; }
+.weak-meter i { background:var(--accent); }
+#weak-body a { display:flex; flex-wrap:wrap; justify-content:space-between; text-decoration:none; gap:4px 14px; color:var(--strong); background:var(--soft); padding:10px 14px; margin-bottom:8px; border-radius:8px; }
+#weak-body a:hover { text-decoration:underline; }
+#weak-body small { color:var(--sub); font-size:.81rem; }
+#desk-oral-rating .obstacle { flex-basis:100%; font-size:.9rem; font-weight:500; }
+#desk-obstacle { font:inherit; color:inherit; border:1px solid var(--line,#a3b2aa); border-radius:7px; background:var(--paper,transparent); padding:7px; margin-left:6px; }
+@media(max-width:580px){
+  #weak-topics #weak-title { font-size:.85rem; padding:13px 10px; text-wrap:balance; }
+  #weak-body { padding:0 10px 10px; }
+  #weak-body summary { grid-template-columns:1fr auto; gap:6px; font-size:.88rem; }
+  #weak-body .weak-meter { grid-row:2; grid-column:span 2; }
+  #weak-body .week-activity small { font-size:.71rem; }
+}
+
 .desk-study-panel {
   margin: 0 0 20px;
   padding: clamp(16px, 3vw, 24px);

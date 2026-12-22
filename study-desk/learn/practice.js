@@ -34,6 +34,7 @@
     const choices=[...byId('filters').querySelectorAll('button')];
     const select=filter=>{
       for(const button of choices) button.setAttribute('aria-pressed',String(button.value===filter));
+      byId('kafka-lab').hidden=filter==='nexus';
       let total=0;
       byId('catalogue').innerHTML=areas.map(([name,hint],i)=>{
         const rows=chapters.filter(c=>c.area===i).map(c=>{

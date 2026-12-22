@@ -38,7 +38,8 @@
   const ratings=['again','hint','good'];
   function sanitizeReview(value){
     if(!value||typeof value!=='object'||!validDay(value.lastDay)||!validDay(value.dueDay)||value.dueDay<value.lastDay||!ratings.includes(value.rating))return null;
-    return {lastDay:value.lastDay,dueDay:value.dueDay,rating:value.rating,streak:Math.max(0,Math.min(4,Number.isInteger(value.streak)?value.streak:0)),attempts:Math.max(1,Math.min(100000,Number.isInteger(value.attempts)?value.attempts:1)),history:Array.isArray(value.history)?value.history.filter(item=>item&&validDay(item.day)&&ratings.includes(item.rating)).slice(-20).map(item=>({day:item.day,rating:item.rating})):[]};
+    const activity=Array.isArray(value.activity)?value.activity.filter(validDay).slice(-7):[];
+    return {activity,lastDay:value.lastDay,dueDay:value.dueDay,rating:value.rating,streak:Math.max(0,Math.min(4,Number.isInteger(value.streak)?value.streak:0)),attempts:Math.max(1,Math.min(100000,Number.isInteger(value.attempts)?value.attempts:1)),history:Array.isArray(value.history)?value.history.filter(item=>item&&validDay(item.day)&&ratings.includes(item.rating)).slice(-20).map(item=>({day:item.day,rating:item.rating})):[]};
   }
   function rate(previous,rating,today=day()){
     if(!ratings.includes(rating)||!validDay(today))throw new Error('Invalid review rating');
@@ -47,7 +48,9 @@
     if(rating==='good')streak=old?.rating==='good'?Math.min(4,old.streak+(old.lastDay<today?1:0)):1;
     if(rating==='good')streak=Math.max(1,streak);
     const interval=rating==='good'?[1,3,7,14][streak-1]:1;
-    return {lastDay:today,dueDay:addDays(today,interval),rating,streak,attempts:(old?.attempts||0)+1,history:[...(old?.history||[]),{day:today,rating}].slice(-20)};
+    const activity=[...new Set([...(old?.activity||[]),...(old?.history||[]).map(x=>x.day),old?.lastDay,today])]
+      .filter(date=>date && date>=addDays(today,-6) && date<=today).sort();
+    return {activity,lastDay:today,dueDay:addDays(today,interval),rating,streak,attempts:(old?.attempts||0)+1,history:[...(old?.history||[]),{day:today,rating}].slice(-20)};
   }
 
   function recapReviewStats(today) {
@@ -98,6 +101,76 @@
     const rank = item => tokens.every(token => item.title.includes(token)) ? 0
       : tokens.every(token => item.keywords.includes(token)) ? 1 : 2;
     return matching.sort((a,b) => rank(a) - rank(b) || order[a.entry.kind] - order[b.entry.kind]).map(item => item.entry);
+  }
+
+  const obstacles = {concept:'原理没想通',recall:'细节想不起来',speech:'表达不顺',example:'缺项目例子'};
+  function renderWeakTopics(today,records) {
+    const box=byId('weak-topics');
+    if(!box)return;
+    const groups=new Map();
+    const days=Array.from({length:7},(_,i)=>addDays(today,i-6));
+    const counts=days.map(()=>0);
+    const saved=reviews();
+    let recent=0, needsWork=0;
+    for(const entry of originalQuestions){
+      const record=records.get(entry.id);
+      if(!record)continue;
+      const practiced=new Set([record.lastDay,...record.activity,...record.history.map(h=>h.day)]);
+      if(days.some(date=>practiced.has(date)))recent++;
+      days.forEach((date,i)=>{if(practiced.has(date))counts[i]++;});
+      const topic=entry.topic||'其他真题';
+      if(!groups.has(topic))groups.set(topic,{topic,practiced:0,weak:[]});
+      const group=groups.get(topic);
+      group.practiced++;
+      if(record.rating==='good')continue;
+      needsWork++;
+      group.weak.push({entry,record,reason:saved[entry.id]?.obstacle});
+    }
+    byId('weak-title').textContent=records.size
+      ? '真题薄弱点　·　近 7 天练过 '+recent+' 题，当前 '+needsWork+' 题待加强'
+      : '真题薄弱点与近 7 天复盘';
+    const content=byId('weak-body');
+    const openGroups=new Set([...content.querySelectorAll('details[open]')].map(d=>d.dataset.topic));
+    content.replaceChildren();
+    const chart=node('div','','week-activity');
+    days.forEach((date,i)=>{
+      const col=node('div');
+      const bar=node('i');
+      bar.style.height=(counts[i]*50/Math.max(1,...counts))+'px';
+      col.append(node('b',String(counts[i])),bar,node('small',i===6?'今天':date.slice(5).replace('-','/')));
+      chart.append(col);
+    });
+    content.append(chart,node('p','按北京时间逐日统计自评过的真题，同一天重复练习只计一题。下方按每题最近一次自评归类，未练题不参与。'));
+    if(!needsWork){
+      const link=node('a',records.size?'最近自评都能独立讲清，继续选题 →':'先选一道真题，复述并自评 →');
+      link.href='learn/interview-recap.html#question-search';
+      content.append(link);
+      return;
+    }
+    const sorted=[...groups.values()].filter(g=>g.weak.length).sort((a,b)=>b.weak.length-a.weak.length);
+    for(const {topic,weak,practiced} of sorted){
+      const section=node('details');
+      section.dataset.topic=topic;
+      section.open=openGroups.has(topic);
+      const summary=node('summary');
+      const meter=node('span','','weak-meter');
+      const fill=node('i');
+      fill.style.width=100*weak.length/practiced+'%';
+      meter.append(fill);
+      summary.append(node('b',topic),meter,node('span',weak.length+' / '+practiced+' 题待加强'));
+      section.append(summary);
+      weak.sort((a,b)=>Number(a.record.rating==='hint')-Number(b.record.rating==='hint')||a.record.dueDay.localeCompare(b.record.dueDay));
+      for(const {entry,record,reason} of weak){
+        const row=node('a');
+        row.href=originalPracticeHref(entry);
+        const label=record.rating==='again'?'卡住了':'需要提示';
+        const tag=Object.hasOwn(obstacles,reason)?' · '+obstacles[reason]:'';
+        const due=record.dueDay<=today?'已到期':record.dueDay.slice(5)+' 复习';
+        row.append(node('span',entry.title),node('small',label+tag+' · '+due+' →'));
+        section.append(row);
+      }
+      content.append(section);
+    }
   }
 
   function reviewQueue(today = day()) {
@@ -306,6 +379,7 @@
       if (!totalEl) return;
       const total = originalQuestions.length;
       const {records, mastered, dueCount} = recapReviewStats(today);
+      renderWeakTopics(today,records);
       const practiced = records.size;
       totalEl.textContent = String(total);
       const goodEl = byId('recap-good');
@@ -429,6 +503,8 @@
       else question.open = true;
       question.scrollIntoView({block:'start'});
     }
+    const obstacle=byId('desk-obstacle');
+    for(const [key,label] of Object.entries(obstacles))obstacle.add(new Option(label,key));
     function practice(id) {
       const entry = originalById.get(id);
       const card = cards.get(id);
@@ -440,6 +516,7 @@
       title.textContent = entry.title;
       meta.textContent = [entry.area, dateText(sanitizeReview(saved?.review))].filter(Boolean).join(' · ');
       draft.value = saved?.draft ?? '';
+      obstacle.value='';
       answer.replaceChildren(...card.content.map(item => item.cloneNode(true)));
       const dictionary = (entry.related ?? []).filter(item => item.kind === '图解字典');
       const items = dictionary.map(evidenceItem);
@@ -563,7 +640,7 @@
       if (!selected || ratingsPanel.hidden || !ratings.includes(rating)) return;
       const id = selected.id;
       const review = rate(reviews()[id]?.review, rating);
-      const saved = update(id, {review, draft: draft.value});
+      const saved = update(id, {review, draft: draft.value, obstacle:rating==='good'?'':obstacle.value});
       rememberQuestion(selected);
       completed.add(id);
       graded = true;

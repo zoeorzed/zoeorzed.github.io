@@ -229,7 +229,7 @@
     capacity: [["172 次受控回归","project-flows.html?question=n-load-rejection#interview"]],
     parallel: [["按完成时刻保留结果","project-flows.html?question=n-deadline-sibling#interview"],["Future.get 与 JMM","project-flows.html?question=c-future-jmm#interview"]],
     compress: [["多轮并发会乱序吗","project-flows.html?question=n-turn-order#interview"]],
-    outbox: [["幂等生产者仍会重投","project-flows.html?question=y-producer-repeat#interview"],["Outbox 还是消费积压","project-flows.html?question=y-backlog-source#interview"]],
+    outbox: [["Kafka 积压治理实战","kafka-backlog.html"],["幂等生产者仍会重投","project-flows.html?question=y-producer-repeat#interview"],["Outbox 还是消费积压","project-flows.html?question=y-backlog-source#interview"]],
     receipt: [["5,399 单核对到哪一步？","project-flows.html?question=y-order-reconcile#interview"]],
     recall: [["多路候选怎样合并","project-flows.html?question=n-recall-merge#interview"]],
     breaker: [["两种 30 秒预算","project-flows.html?question=n-budget-scope#interview"]],

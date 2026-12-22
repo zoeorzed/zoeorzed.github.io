@@ -255,6 +255,7 @@ const isExternalLink=href=>{
   try { return new URL(href).origin !== location.origin } catch { return true }
 }
 const anchor=(href,content,cls='',title='')=>`<a href="${esc(href)}" class="${cls}"${isExternalLink(href)?' target="_blank" rel="noopener noreferrer"':''}${title?` title="${esc(title)}" aria-label="${esc(title)}"`:''}>${content}</a>`
+const toolFor = p => window.hubTools?.get(p.id)
 const detailBtn=(p,text,cls='more',start=false)=>`<button class="${cls}" data-show="${p.id}" ${start?'data-start':''}>${text}</button>`
 function copyBtn(p,index=0,compact=true) {
   return `<button class="copy ${compact?'square':''}" data-copy="${p.id}" data-index="${index}" title="复制命令" aria-label="复制命令">${icon('copy')}${compact?'':'复制命令'}</button>`
@@ -319,8 +320,34 @@ function latestActivityOf(p) {
   return candidates[0] || null
 }
 
+// Summaries are keyed to the full source title so newer updates never inherit stale text.
+const updateSummaries = new Map([
+  ['fix: add fallback rank for unknown search result groups', '修复未知检索分组缺少后备排序的问题'],
+  ['docs: update NexusOps evaluation link label', '更新 NexusOps 评测资料链接'],
+  ['NexusOps 发布验证通过 147 项 Java 测试与 15 项编排检查', '发布验证通过 147 项 Java 测试与 15 项编排检查'],
+  ['feat: balance 4-card pinned grid, theme vignette SVG, add sort toggle and storage quota', '优化四卡布局，新增排序切换和存储配额提示']
+])
+
+const toolIds = ['rijian','xingji','lance']
+const projectOrder = ['study-desk','backend-cards','echomind','curio-gallery']
+function groupedCards(projects, recent, draw) {
+  const section = (label, kind, items, order) => {
+    if (!items.length) return ''
+    if (!recent) {
+      const rank = p => order.includes(p.id) ? order.indexOf(p.id) : order.length
+      items.sort((a,b)=>rank(a)-rank(b))
+    }
+    return `<section class="projectGroup" aria-labelledby="${kind}Title">
+      <h2 id="${kind}Title" class="groupTitle">${label}<span>${items.length}</span></h2>
+      <div class="cardGrid ${kind}">${items.map(p=>draw(p, kind === 'toolCards')).join('')}</div>
+    </section>`
+  }
+  return section('常驻工具','toolCards',projects.filter(p=>toolIds.includes(p.id)),toolIds) +
+    section('学习与项目','mainCards',projects.filter(p=>!toolIds.includes(p.id)),projectOrder)
+}
+
 function card(p, opts={}) {
-  const { timelineHref='', hit=false, sparkDays=[] } = opts
+  const { timelineHref='', hit=false, sparkDays=[], compact=false } = opts
   const s=p.stats
   const cs=p.curioStats
   const bs=p.cardsStats
@@ -328,8 +355,17 @@ function card(p, opts={}) {
   const entry=bestLink(p.links)
   const entryHref=entry?resolvedLink(p.links,entry):''
   const main=entry?anchor(entryHref,`${entry==='repoUrl'?'GitHub':esc(p.action)} ${icon('external')}`,'launch')
-    :detailBtn(p,`${icon('term')}启动方式`,'launch',true)
+    :toolFor(p) ? toolFor(p).button
+    :p.commands.length ? detailBtn(p,`${icon('term')}启动方式`,'launch',true)
+    :detailBtn(p,'项目介绍','launch')
   const git=p.links.repoUrl && entry!=='repoUrl'?anchor(p.links.repoUrl,icon('github'),'square','GitHub'):''
+  const start = `<article class="card${hit?' pulseHit':''}" data-id="${p.id}" style="--accent:${p.color}">`
+  const actions = `<div class="actions">${main}${git}${p.commands.length ? copyBtn(p) : ''}${p.commands.length || toolFor(p) ? detailBtn(p,'详情') : ''}</div>`
+  const title = `<h3>${esc(p.name)}</h3>`
+  const description = `<p class="description">${esc(p.description)}</p>`
+  if (compact) return `${start}
+    <div class="cardTop">${art.sprite(p.icon)}${title}</div>
+    ${description}${actions}</article>`
   const rawLink = timelineHref && p.timelineProjectId
     ? `${timelineHref}${timelineHref.includes('?') ? '&' : '?'}project=${encodeURIComponent(p.timelineProjectId)}&mode=raw`
     : timelineHref
@@ -346,9 +382,6 @@ function card(p, opts={}) {
         return `<i class="${d.count>0?'on':''}" style="height:${h}%"></i>`
       }).join('')}</span>`
     : ''
-  const curioPreview = cs?.featuredQuote
-    ? `<p class="curioQuote" title="${esc(cs.featuredQuote.body)}">“${esc(cs.featuredQuote.body)}”</p>`
-    : ''
   const age = item ? daysAgo(item.date) : null
   const rel = relativeDay(age)
   const metaHtml = cs
@@ -356,14 +389,15 @@ function card(p, opts={}) {
     : (bs
       ? `<span>${icon('book')}${bs.cardCount} 概念卡</span><span>${icon('flag')}${bs.categoryCount} 专题</span>${rawBadge}${sparkHtml}`
       : (s ? `<span>${icon('commit')}${s.commitCount} 提交</span><span>${icon('link')}${s.chainCount} 链路</span>${rawBadge}${sparkHtml}` : '暂无联动统计'))
-  return `<article class="card${hit?' pulseHit':''}" data-id="${p.id}" style="--accent:${p.color}">
-    <div class="cardTop">${art.sprite(p.icon)}<span class="badge">${esc(p.status)}</span></div>
-    <h2>${esc(p.name)}</h2><p class="description">${esc(p.description)}</p>
+  const summary = item && (updateSummaries.get(item.title) || item.title)
+  return `${start}
+    <div class="cardTop">${art.sprite(p.icon)}<div class="cardHeading">${title}${description}</div>
+      <span class="badge">${esc(p.status)}</span></div>
     <div class="meta">${metaHtml}</div>
-    ${curioPreview}
-    <div class="latest">${item?`<div><span>${icon('activity')}最近更新</span><time datetime="${item.date}" class="${age>=14?'staleTime':''}">${shortDate(item.date)}${rel?` · ${rel}`:''}</time></div>
-      <p title="${esc(item.title)}">${esc(item.title)}</p>`:'<p>暂无近期更新</p>'}</div>
-    <div class="actions">${main}${git}${copyBtn(p)}${detailBtn(p,'详情')}</div></article>`
+    ${item ? `<div class="latest"><div><span>${icon('activity')}最近更新</span>
+      <time datetime="${item.date}" title="${esc([item.date,rel].filter(Boolean).join(' · '))}">${shortDate(item.date)}</time></div>
+      <p title="${esc(item.title)}">${esc(summary)}</p></div>` : ''}
+    ${actions}</article>`
 }
 
 function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyDigest=null,generatedAt}) {
@@ -418,7 +452,7 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     const active = sortMode === 'recent'
     btn.setAttribute('aria-pressed', String(active))
     btn.innerHTML = `${icon('sort')}<span>${active ? '最近活跃' : '默认顺序'}</span>`
-    btn.title = active ? '当前按最近活跃排序（点击切回默认顺序）' : '当前按默认顺序（点击按最近活跃排序）'
+    btn.title = active ? '当前按组内最近活跃排序（点击切回默认顺序）' : '当前按默认顺序（点击按组内最近活跃排序）'
   }
 
   const stepKeyOf = (chainId, step) => `${chainId}::${step}`
@@ -948,11 +982,12 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
         return db.localeCompare(da) || ((lb?.timestamp || 0) - (la?.timestamp || 0))
       })
     }
-    $('projects').innerHTML=visibleCards.map(p=>card(p, {
+    $('projects').innerHTML=groupedCards(visibleCards, sortMode === 'recent', (p,compact)=>card(p, {
+      compact,
       timelineHref,
       hit: p.timelineProjectId && hitProjectIds.has(p.timelineProjectId),
       sparkDays: sparkFor(p.timelineProjectId)
-    })).join('')
+    }))
     $('feature').innerHTML=found.includes(home)?banner():''
     const rows=recent.filter(c=>{
       const owner=projects.find(p=>p.timelineProjectId===c.projectId)
@@ -1025,6 +1060,7 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
     const s=p.stats
     const stats=s || (p===home?timeline:null)
     const nodes=s?.chains || (p===home?recent:[])
+    const lastCommit = s?.latestCommit
     const history=nodes.map(c=>`<section class="node">
       <div><time>${c.date}</time>${version(c.version)}</div>
       <h4>${key?button(esc(c.title)+icon('external'),'textLink',c.id):esc(c.title)}</h4><p>${esc(c.motivation)}</p>
@@ -1039,12 +1075,14 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
       ${stats?`<div class="facts">${stats.commitCount} 次提交 · ${stats.chainCount} 条链路 · ${stats.rawCount} 条待整理
        ${stats.updated?' · 更新于 '+esc(stats.updated):''}</div>`:''}
       ${links?`<h3>项目入口</h3>${links}`:''}
-      <h3>快捷命令</h3><p>在项目根目录的 PowerShell 中执行。${esc(p.hint)}</p>
-      <div id="commands">${commands}</div><h3>近期更新</h3>
-      ${history || `<p>${esc(s?.latestCommit?.title || '暂无联动记录')}</p>`}`
+      ${commands ? `<h3>快捷命令</h3><p>在项目根目录的 PowerShell 中执行。${esc(p.hint)}</p>
+      <div id="commands">${commands}</div>` : toolFor(p)?.button || ''}
+      ${cs?.featuredQuote ? `<p class="curioQuote">“${esc(cs.featuredQuote.body)}”</p>` : ''}
+      ${lastCommit ? `<h3>最近提交 · ${esc(lastCommit.date)}</h3><p>${esc(lastCommit.title)}</p>` : ''}
+      ${history ? `<h3>近期更新</h3>${history}` : ''}`
     $('detail').showModal()
     $('content').scrollTop=0
-    if (start) $('commands').querySelector('button').focus()
+    if (start && commands) $('commands').querySelector('button').focus()
   }
 
   // Use only the curated public snapshot here, never local journal/collection data.
@@ -1087,7 +1125,7 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
       const href = siteLink(id)
       return href ? anchor(href, art.sprite(byId.get(id).icon) + `<b>${title}</b><small>${sub}</small>`, 'tile') : ''
     }).join('')
-    $('quickTools').innerHTML = projects.filter(p => !spaces.some(([id]) => p.id === id))
+    $('quickTools').innerHTML = projects.filter(p => !toolFor(p) && !spaces.some(([id]) => p.id === id))
       .map(p => detailBtn(p, esc(p.name), 'toolLink')).join('') +
       '<button data-add-bm>＋ 管理书签</button><button id="openDashboard">打开工作台 →</button>'
     $('openDashboard').onclick = () => {
@@ -1136,12 +1174,13 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
         icon: p.role === 'timeline' ? 'route' : 'external',
         title: p.name,
         sub: p.description,
-        badge: entry ? (entry === 'repoUrl' ? 'GitHub' : p.action) : '查看命令',
+        badge: entry ? (entry === 'repoUrl' ? 'GitHub' : p.action) : toolFor(p)?.label || (p.commands.length ? '查看命令' : '项目介绍'),
         keywords: `${p.name} ${p.category} ${p.tags.join(' ')} ${p.description} 项目 打开`,
         cmdText: p.commands[0] || '',
         run: () => {
           if (href) location.href = withThemeParams(href)
-          else show(p, true)
+          else if (toolFor(p)) toolFor(p).open()
+          else show(p, !!p.commands.length)
         }
       })
     }
@@ -1203,7 +1242,7 @@ function init({projects,archives,bookmarks=[],profile={},timeline,recent,weeklyD
           try { localStorage.setItem('hub-sort', sortMode) } catch {}
           renderSortBtn()
           render()
-          showToast(sortMode === 'recent' ? '已按最近活跃排序' : '已恢复默认顺序')
+          showToast(sortMode === 'recent' ? '已按组内最近活跃排序' : '已恢复默认顺序')
         }
       })
     }
@@ -1574,6 +1613,7 @@ async function boot() {
   }
   await loadLocalBookmarks()
   init(data)
+  window.hubTools?.mount()
 }
 boot().catch(error=>{
   console.error(error)

@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-21T06:34:35.876Z",
+  "syncedAt": "2026-12-22T18:21:56.842Z",
   "projects": [
     {
       "id": "study-desk",
@@ -7,19 +7,19 @@
       "color": "#117857",
       "description": "后端知识整理与面试复习",
       "icon": "book",
-      "commitCount": 59,
-      "chainCount": 16,
-      "updated": "2026-12-21"
+      "commitCount": 60,
+      "chainCount": 18,
+      "updated": "2026-12-23"
     },
     {
       "id": "rijian",
-      "name": "任务规划软件",
+      "name": "日笺",
       "color": "#bd591e",
       "description": "日笺 · 任务管理与学习复习",
       "icon": "calendar",
-      "commitCount": 2,
-      "chainCount": 2,
-      "updated": "2026-12-13"
+      "commitCount": 3,
+      "chainCount": 3,
+      "updated": "2026-12-23"
     },
     {
       "id": "echomind",
@@ -37,9 +37,9 @@
       "color": "#2366ad",
       "description": "桌面陪伴与角色互动",
       "icon": "wolf",
-      "commitCount": 14,
-      "chainCount": 3,
-      "updated": "2026-12-12"
+      "commitCount": 16,
+      "chainCount": 4,
+      "updated": "2026-12-21"
     },
     {
       "id": "curio-gallery",
@@ -48,7 +48,7 @@
       "description": "个人兴趣陈列馆与灵感卡片墙",
       "icon": "curio",
       "commitCount": 13,
-      "chainCount": 5,
+      "chainCount": 6,
       "updated": "2026-12-21"
     },
     {
@@ -57,9 +57,29 @@
       "color": "#1d5fd1",
       "description": "后端与 AI 高频概念微图解速查卡",
       "icon": "cards",
-      "commitCount": 14,
-      "chainCount": 7,
-      "updated": "2026-12-21"
+      "commitCount": 15,
+      "chainCount": 9,
+      "updated": "2026-12-23"
+    },
+    {
+      "id": "xingji",
+      "name": "行迹",
+      "color": "#337967",
+      "description": "任务续接、技术档案与周报",
+      "icon": "journal",
+      "commitCount": 1,
+      "chainCount": 1,
+      "updated": "2026-12-23"
+    },
+    {
+      "id": "personal-hub",
+      "name": "个人总站",
+      "color": "#286651",
+      "description": "小屋与项目工作台",
+      "icon": "book",
+      "commitCount": 1,
+      "chainCount": 1,
+      "updated": "2026-12-23"
     }
   ],
   "chains": [
@@ -1177,12 +1197,338 @@
         "8db06df"
       ],
       "prevChainIds": []
+    },
+    {
+      "id": "curio-wall-choices",
+      "projectId": "curio-gallery",
+      "title": "优化四卡展示、排序和存储提示",
+      "date": "2026-12-21",
+      "status": "completed",
+      "tags": [
+        "陈列馆",
+        "布局"
+      ],
+      "motivation": "固定卡片在不同屏幕上的排列需要保持清晰，浏览时也需要知道可用存储空间。",
+      "changes": [
+        "调整移动端卡片信息的布局，更新示例内容与项目名称。",
+        "平衡四张置顶卡片的排列，加入排序切换、主题插画和存储用量提示。"
+      ],
+      "nextSteps": [],
+      "commits": [
+        "7638c0f8ac66c003967c1e453e90fa2d3f6adfd3",
+        "298062e6079b831327ca26751e2f4ca26acd1f94"
+      ],
+      "prevChainIds": [
+        "curio-phone-labels"
+      ]
+    },
+    {
+      "id": "desk-search-fallback",
+      "projectId": "study-desk",
+      "title": "让未分类的搜索结果也能稳定排序",
+      "date": "2026-12-21",
+      "status": "completed",
+      "tags": [
+        "学习书桌",
+        "检索"
+      ],
+      "motivation": "新增资料分组后，未登记的分组缺少明确的排序位置。",
+      "changes": [
+        "给未知分组设置默认排序值，保持已知分组的展示顺序。"
+      ],
+      "nextSteps": [],
+      "commits": [
+        "11c48f658aaf788ae8c6532a315441f73ca84a69"
+      ],
+      "prevChainIds": [
+        "desk-phone-reading"
+      ]
+    },
+    {
+      "id": "cards-nexus-eval",
+      "projectId": "backend-cards",
+      "title": "更新 NexusOps 评测资料链接说明",
+      "date": "2026-12-21",
+      "status": "completed",
+      "tags": [
+        "概念卡",
+        "评测"
+      ],
+      "motivation": "项目名称更新后，概念卡中的评测资料入口也需要一致。",
+      "changes": [
+        "将评测链接的显示名称统一为 NexusOps，方便从概念卡回看项目依据。"
+      ],
+      "nextSteps": [],
+      "commits": [
+        "7f434de4e708d2d8b5ddf5df6e425251f6a9c771"
+      ],
+      "prevChainIds": [
+        "cards-phone-diagram",
+        "echo-release-20261219"
+      ]
+    },
+    {
+      "id": "lance-host-and-alerts",
+      "projectId": "lance",
+      "title": "改进桌宠启动、声音提醒和快捷键设置",
+      "date": "2026-12-21",
+      "status": "completed",
+      "tags": [
+        "桌宠",
+        "交互"
+      ],
+      "motivation": "桌面陪伴工具需要稳定启动，提醒方式和按键操作也要方便调整。",
+      "changes": [
+        "引入预编译原生宿主，改进启动流程，增加声音提醒和快捷键录入。",
+        "整理旧版原型、过期发布文件和工具。"
+      ],
+      "nextSteps": [],
+      "commits": [
+        "4fdcefc1b5f2216ca17ec6e250bf0109d2d115fa",
+        "6265dae5a087aa1c461fb8e39a0f1c5a04491bb6"
+      ],
+      "prevChainIds": [
+        "lance-switch"
+      ]
+    },
+    {
+      "id": "desk-kafka-practice",
+      "projectId": "study-desk",
+      "title": "从雅鉴消息积压实验回到薄弱专题复练",
+      "date": "2026-12-23",
+      "status": "completed",
+      "tags": [
+        "Kafka",
+        "交互实验",
+        "复盘"
+      ],
+      "motivation": "只看消费延迟难以区分投递慢、落库慢和单分区阻塞。复盘时也需要知道上一次卡在哪里。",
+      "changes": [
+        "在雅鉴订单链路上模拟积压，支持单步观察、调整参数和对比治理效果。",
+        "打通项目题、口述卡和实验入口，用近七天的复习情况定位薄弱专题。",
+        "增加复盘卡点选择，保留已有学习记录。"
+      ],
+      "nextSteps": [],
+      "commits": [
+        "9bf03863f7bb26f2be55bebc35a4ef96f4e53ccf"
+      ],
+      "prevChainIds": [
+        "desk-search-fallback",
+        "desk-order-audit"
+      ]
+    },
+    {
+      "id": "cards-keyboard-review",
+      "projectId": "backend-cards",
+      "title": "用上下方向键展开和收起概念卡解析",
+      "date": "2026-12-23",
+      "status": "completed",
+      "tags": [
+        "抽背",
+        "快捷键"
+      ],
+      "motivation": "自测时需要反复遮住答案再复述，翻卡也要尽量少离开键盘。",
+      "changes": [
+        "下方向键展开、上方向键收起，左右方向键继续切换卡片。",
+        "同步快捷键提示，搜索框和编辑状态保留原本的按键行为。"
+      ],
+      "nextSteps": [],
+      "commits": [
+        "d4724d962399c8de1814c1fcaabda40d9cc11859"
+      ],
+      "prevChainIds": [
+        "cards-nexus-eval"
+      ]
+    },
+    {
+      "id": "rijian-budget-bridge",
+      "projectId": "rijian",
+      "title": "把每日时间预算与工作记录连接起来",
+      "date": "2026-12-23",
+      "status": "completed",
+      "tags": [
+        "日笺",
+        "时间预算",
+        "桌面联动"
+      ],
+      "motivation": "安排计划时需要估算当天容量，也要能把执行进展追溯到原任务。",
+      "changes": [
+        "在周计划中增加每天的时间预算。",
+        "增加行迹入口，任务创建、打开和完成状态仍由日笺处理。"
+      ],
+      "nextSteps": [],
+      "commits": [
+        "0d9b7b432cea412d3b79ad2c9ce9f5a313963f5b"
+      ],
+      "prevChainIds": [
+        "rijian-offline"
+      ]
+    },
+    {
+      "id": "xingji-workflow",
+      "projectId": "xingji",
+      "title": "从日笺待办接续进度，整理问题与周报",
+      "date": "2026-12-23",
+      "status": "completed",
+      "tags": [
+        "行迹",
+        "任务时间轴",
+        "周报"
+      ],
+      "motivation": "任务勾选后往往难以回想排查过程和下一步，希望日常记录能够沉淀为可复用的工作成果。",
+      "changes": [
+        "按工作、学习、个人分区管理关联记录，保留续接提示与任务时间轴。",
+        "将问题现象、根因、处置和验证整理为技术档案。",
+        "从当前空间汇总周报素材，支持手动筛选、编辑和导出。"
+      ],
+      "nextSteps": [],
+      "commits": [
+        "86e938ca43d455523ddd8249f09c045e875631ba"
+      ],
+      "prevChainIds": [
+        "rijian-budget-bridge"
+      ]
+    },
+    {
+      "id": "hub-workspace-cards",
+      "projectId": "personal-hub",
+      "title": "分组展示常驻工具，分开本机操作与公开介绍",
+      "date": "2026-12-23",
+      "status": "completed",
+      "tags": [
+        "总站",
+        "工作台",
+        "隐私"
+      ],
+      "motivation": "常驻工具与学习项目需要的信息不同，公开展示也需要和本机操作分开。",
+      "changes": [
+        "日笺、行迹和桌宠使用紧凑卡片，学习与项目区保留统计和近期更新。",
+        "本机预览按需启动日笺和行迹，仅展示汇总数量。",
+        "公开版仅展示日笺与行迹的项目介绍，构建时检查本机脚本和数据标识。"
+      ],
+      "nextSteps": [],
+      "commits": [
+        "74040deb448b574aa1e5f2a0d4cb0db21b5f7ae5"
+      ],
+      "prevChainIds": [
+        "xingji-workflow"
+      ]
     }
   ],
   "entries": [
     {
-      "kind": "raw",
-      "id": "298062e6079b831327ca26751e2f4ca26acd1f94",
+      "kind": "chain",
+      "id": "hub-workspace-cards",
+      "projectId": "personal-hub",
+      "date": "2026-12-23",
+      "timestamp": 1797963641000,
+      "commits": [
+        {
+          "hash": "74040deb448b574aa1e5f2a0d4cb0db21b5f7ae5",
+          "shortHash": "74040de",
+          "date": "2026-12-23",
+          "timestamp": 1797963641000,
+          "subject": "接入日笺和行迹，区分本机工具与公开项目卡",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "chain",
+      "id": "xingji-workflow",
+      "projectId": "xingji",
+      "date": "2026-12-23",
+      "timestamp": 1797963640000,
+      "commits": [
+        {
+          "hash": "86e938ca43d455523ddd8249f09c045e875631ba",
+          "shortHash": "86e938c",
+          "date": "2026-12-23",
+          "timestamp": 1797963640000,
+          "subject": "实现工作续接、任务时间轴、分区周报和技术档案",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "chain",
+      "id": "rijian-budget-bridge",
+      "projectId": "rijian",
+      "date": "2026-12-23",
+      "timestamp": 1797963639000,
+      "commits": [
+        {
+          "hash": "0d9b7b432cea412d3b79ad2c9ce9f5a313963f5b",
+          "shortHash": "0d9b7b4",
+          "date": "2026-12-23",
+          "timestamp": 1797963639000,
+          "subject": "增加每日时间预算并支持与行迹联动",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "chain",
+      "id": "desk-kafka-practice",
+      "projectId": "study-desk",
+      "date": "2026-12-23",
+      "timestamp": 1797963638000,
+      "commits": [
+        {
+          "hash": "9bf03863f7bb26f2be55bebc35a4ef96f4e53ccf",
+          "shortHash": "9bf0386",
+          "date": "2026-12-23",
+          "timestamp": 1797963638000,
+          "subject": "加入雅鉴 Kafka 积压治理实验与薄弱专题复盘",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "chain",
+      "id": "cards-keyboard-review",
+      "projectId": "backend-cards",
+      "date": "2026-12-23",
+      "timestamp": 1797963637000,
+      "commits": [
+        {
+          "hash": "d4724d962399c8de1814c1fcaabda40d9cc11859",
+          "shortHash": "d4724d9",
+          "date": "2026-12-23",
+          "timestamp": 1797963637000,
+          "subject": "抽背支持方向键展开和收起解析",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "chain",
+      "id": "lance-host-and-alerts",
+      "projectId": "lance",
+      "date": "2026-12-21",
+      "timestamp": 1797838840000,
+      "commits": [
+        {
+          "hash": "4fdcefc1b5f2216ca17ec6e250bf0109d2d115fa",
+          "shortHash": "4fdcefc",
+          "date": "2026-12-21",
+          "timestamp": 1797838840000,
+          "subject": "feat: add precompiled native host, sound alerts, hotkey capture, and startup polish",
+          "body": ""
+        },
+        {
+          "hash": "6265dae5a087aa1c461fb8e39a0f1c5a04491bb6",
+          "shortHash": "6265dae",
+          "date": "2026-12-21",
+          "timestamp": 1797838840000,
+          "subject": "chore: prune legacy root prototype, backgear-toggle release, and obsolete tools",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "kind": "chain",
+      "id": "curio-wall-choices",
       "projectId": "curio-gallery",
       "date": "2026-12-21",
       "timestamp": 1797834874000,
@@ -1194,12 +1540,20 @@
           "timestamp": 1797834874000,
           "subject": "feat: balance 4-card pinned grid, theme vignette SVG, add sort toggle and storage quota",
           "body": ""
+        },
+        {
+          "hash": "7638c0f8ac66c003967c1e453e90fa2d3f6adfd3",
+          "shortHash": "7638c0f",
+          "date": "2026-12-21",
+          "timestamp": 1797833505000,
+          "subject": "fix: fix mobile card meta selector, replace placeholder seeds, and rename NexusOps",
+          "body": ""
         }
       ]
     },
     {
-      "kind": "raw",
-      "id": "11c48f658aaf788ae8c6532a315441f73ca84a69",
+      "kind": "chain",
+      "id": "desk-search-fallback",
       "projectId": "study-desk",
       "date": "2026-12-21",
       "timestamp": 1797833506000,
@@ -1215,25 +1569,8 @@
       ]
     },
     {
-      "kind": "raw",
-      "id": "7638c0f8ac66c003967c1e453e90fa2d3f6adfd3",
-      "projectId": "curio-gallery",
-      "date": "2026-12-21",
-      "timestamp": 1797833505000,
-      "commits": [
-        {
-          "hash": "7638c0f8ac66c003967c1e453e90fa2d3f6adfd3",
-          "shortHash": "7638c0f",
-          "date": "2026-12-21",
-          "timestamp": 1797833505000,
-          "subject": "fix: fix mobile card meta selector, replace placeholder seeds, and rename NexusOps",
-          "body": ""
-        }
-      ]
-    },
-    {
-      "kind": "raw",
-      "id": "7f434de4e708d2d8b5ddf5df6e425251f6a9c771",
+      "kind": "chain",
+      "id": "cards-nexus-eval",
       "projectId": "backend-cards",
       "date": "2026-12-21",
       "timestamp": 1797833505000,

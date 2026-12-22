@@ -92,7 +92,7 @@ kbd {font:12.5px/19px monospace; background:var(--paper); border:1px solid var(-
 .iconButton {color:var(--muted); width:34px; flex:none}
 .iconButton .icon {width:19px; height:19px}
 .jump:hover,.paletteBtn:hover,.iconButton:hover,.square:hover,.more:hover,.copy:hover,.chipBtn:hover {background:var(--soft); color:var(--brand)}
-.heading,.sectionTitle,.cardTop,.latest div,.dialogTitle {justify-content:space-between}
+.heading,.sectionTitle,.latest div,.dialogTitle {justify-content:space-between}
 .heading {margin:32px 0 16px; gap:16px}
 .heroIntro {min-width:0}
 h1 {font-size:28px; letter-spacing:-.8px; line-height:1.25}
@@ -157,39 +157,62 @@ nav button[aria-pressed=true],.primary {color:#fff; background:var(--solid)}
 .focusUnpin {width:22px; height:22px; border-radius:6px; color:var(--muted); flex:none}
 .focusUnpin .icon {width:12px; height:12px}
 .focusUnpin:hover {background:var(--paper); color:var(--text)}
-#projects {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px}
-#projects:has(> .card:nth-child(5)):not(:has(> .card:nth-child(6))) {grid-template-columns:repeat(6,minmax(0,1fr))}
-#projects:has(> .card:nth-child(5)):not(:has(> .card:nth-child(6))) > .card:nth-child(-n+3) {grid-column:span 2}
-#projects:has(> .card:nth-child(5)):not(:has(> .card:nth-child(6))) > .card:nth-child(n+4) {grid-column:span 3}
-#projects:has(> .card:nth-child(6)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+.projectGroup + .projectGroup {margin-top:28px}
+.groupTitle {display:flex; align-items:center; gap:10px; margin-bottom:15px; font-size:19px; letter-spacing:.02em}
+.groupTitle:before {content:""; flex:none; width:5px; height:17px; border-radius:3px; background:var(--brand)}
+.groupTitle span {font-size:12px; letter-spacing:0; background:var(--pale); border-radius:10px; padding:2px 8px; color:var(--brand)}
+.groupTitle:after {content:""; flex:1; margin-left:8px; border-top:1px solid var(--line)}
+.cardGrid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+.toolCards {grid-template-columns:repeat(3,minmax(0,1fr))}
+.cardTop {gap:15px; justify-content:flex-start}
+.cardTop .pixel {box-sizing:content-box; background:var(--faint); border-radius:14px; width:44px; height:44px; padding:6px}
+.cardHeading {min-width:0}
+.card h3 {font-size:20px; line-height:1.4; letter-spacing:0; overflow-wrap:anywhere}
+.card .badge {display:inline-flex; align-items:center; margin-left:auto; gap:5px; color:var(--tint); font-size:12px; flex:none}
+.description {font-size:14px; line-height:1.5; margin-top:3px; color:var(--muted)}
+.toolCards .card {padding:19px 20px 14px; background:linear-gradient(130deg,var(--faint),var(--paper) 78%); border-color:color-mix(in srgb,var(--tint) 18%,var(--paper))}
+.toolCards .card:hover,.toolCards .card.pulseHit {border-color:var(--tint)}
+.toolCards .cardTop {gap:12px}
+.toolCards .pixel {padding:0; background:none}
+.toolCards h3 {font-size:19px}
+.toolCards .description {margin:10px 0 16px; color:var(--body)}
+.card .actions {margin-top:auto}
+.toolCards .actions {border-top:1px solid color-mix(in srgb,var(--tint) 14%,var(--paper)); padding-top:9px; gap:15px}
+.toolCards .actions>* {height:30px; font-size:14px}
+.toolCards .actions .launch {justify-content:flex-start; background:transparent}
+.toolCards .actions .launch:hover {text-decoration:underline; text-underline-offset:4px}
+.toolCards .launch[data-show]:not([data-start]) {justify-content:space-between}
+.toolCards .launch[data-show]:not([data-start]):after {content:"→"; font-size:19px; font-weight:400}
+.toolCards .actions :is(.more,.copy) {background:transparent; border:0; padding:0; color:var(--muted); width:auto; min-width:30px; font-size:13px}
+.toolCards .actions :is(.more,.copy):hover {color:var(--tint); background:var(--faint)}
+.mainCards .actions>* {height:37px; font-size:14px}
+.mainCards .actions .more {padding:0 17px}
+.mainCards .actions .square {width:37px}
+.meta {gap:8px 20px; flex-wrap:wrap; font-size:13px; margin:16px 0 13px; color:var(--body)}
 .card,.banner,.rows,#nextSteps,#archive,#empty {background:var(--paper); border:1px solid var(--line); box-shadow:var(--shadow); border-radius:16px}
 .card,.projectName {--tint:var(--accent)}
 [data-theme=dark] :is(.card,.projectName) {--tint:color-mix(in srgb,var(--accent),white 47%)}
-.card {position:relative; padding:19px 20px 18px; display:flex; flex-direction:column; min-width:0; transition:border-color .2s, box-shadow .2s, transform .2s, background-image .2s}
+.card {--faint:color-mix(in srgb,var(--tint) 8%,var(--paper)); position:relative; padding:20px 22px 18px; display:flex; flex-direction:column; min-width:0; transition:border-color .2s, box-shadow .2s, transform .2s, background-image .2s}
 .card:hover {border-color:color-mix(in srgb,var(--accent),var(--line) 58%); box-shadow:0 6px 20px color-mix(in srgb,var(--tint) 11%,transparent); background-image:radial-gradient(240px 140px at 0% 0%,color-mix(in srgb,var(--tint) 8%,transparent),transparent 72%)}
 .card.pulseHit {border-color:var(--tint); box-shadow:0 0 0 2px color-mix(in srgb,var(--tint) 25%,transparent), 0 6px 18px #233d3014; transform:translateY(-2px)}
-.cardTop {margin-bottom:10px}
 .pixel {width:52px; height:52px; flex:none}
-.badge {align-self:flex-start; display:inline-flex; align-items:center; gap:6px; border-radius:20px; margin-top:3px; font-size:12px; color:var(--tint); background:color-mix(in srgb,var(--tint) 9%,var(--paper)); padding:3px 9px}
 h2 {font-size:20px; line-height:1.4; letter-spacing:-.4px}
-.description {margin-top:4px; font-size:13px; color:var(--muted)}
-.meta {gap:8px 14px; flex-wrap:wrap; font-size:13px; margin:12px 0 13px; color:var(--body)}
 .meta span,.latest span {gap:6px}
 .meta .icon {color:var(--muted); width:16px}
-.spark7 {display:inline-flex; align-items:flex-end; gap:2.5px; height:15px; margin-left:auto; padding:1px 0}
+.spark7 {display:inline-flex; align-items:flex-end; gap:4px; height:15px; margin-left:auto; padding:1px 0}
 .spark7 i {display:block; width:3.5px; border-radius:2px; background:var(--line); min-height:2.5px}
 .spark7 i.on {background:var(--tint)}
-.curioQuote {margin:0 0 11px; padding:6px 10px; border-left:2.5px solid var(--tint); border-radius:0 8px 8px 0; background:color-mix(in srgb,var(--tint) 6%,var(--paper)); font-size:12.5px; color:var(--body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#content .curioQuote {margin:12px 0; padding:8px 12px; border-left:3px solid var(--brand); border-radius:0 8px 8px 0; background:var(--soft); color:var(--body); overflow-wrap:anywhere}
 .rawBadge {font-size:11.5px; line-height:1.4; padding:1px 8px; border-radius:999px; background:var(--pale); color:var(--brand); font-weight:500; white-space:nowrap}
 a.rawBadge:hover {filter:brightness(.95); text-decoration:underline}
-.latest {border-top:1px solid var(--line); padding-top:13px; margin-top:auto}
+.latest {border-top:1px solid var(--line); padding-top:12px}
+.latest p {margin:4px 0 16px; color:var(--body); white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-size:14px}
 .latest div {font-size:12px; color:var(--muted); line-height:1.4}
-.staleTime {color:#b45309}
-[data-theme=dark] .staleTime {color:#f4b86a}
 .latest .icon {color:var(--tint); width:16px}
-.latest p {color:var(--body); min-height:3.1em; margin:6px 0 14px; font-size:13.5px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere}
 .actions,.bannerActions {gap:8px}
 .actions>* , .bannerActions>:not(.primary),.copy {height:35px; border-radius:8px; font-size:13px; white-space:nowrap}
+.mainCards .launch {background:var(--faint)}
+.mainCards .launch:hover {background:color-mix(in srgb,var(--tint) 17%,var(--paper))}
 .launch {flex:1; color:var(--tint); font-weight:600; background:color-mix(in srgb,var(--tint) 10%,var(--paper)); gap:5px}
 .launch:hover {background:color-mix(in srgb,var(--tint) 18%,var(--paper))}
 .launch .icon {width:16px}
@@ -361,7 +384,6 @@ a.entry:hover {color:var(--brand); background:var(--soft)}
 .cmdFoot span {display:inline-flex; align-items:center; gap:5px}
 @media(max-width:1170px) {
   .wrap {width:calc(100% - 48px)}
-  #projects {gap:12px}
   .card {padding:16px 14px}
   .actions {gap:5px}
   .actions .square {width:32px}
@@ -379,8 +401,6 @@ a.entry:hover {color:var(--brand); background:var(--soft)}
   .search {width:min(17vw,185px)}
 }
 @media(max-width:1010px) {
-  #projects,#projects:has(> .card:nth-child(5)):not(:has(> .card:nth-child(6))),#projects:has(> .card:nth-child(6)) {grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
-  #projects > .card {grid-column:auto!important}
   .card {padding:18px 21px}
   .actions {gap:10px}
   .more {padding:0 14px}
@@ -389,8 +409,6 @@ a.entry:hover {color:var(--brand); background:var(--soft)}
   .land {width:58%}
   .heading {margin:24px 0 18px}
   nav button {padding:6px 11px; font-size:13px}
-  .latest p {min-height:auto}
-  .latest {margin-top:0; margin-bottom:auto}
   #nextList,#past {grid-template-columns:1fr}
 }
 @media(max-width:940px) {
@@ -439,16 +457,7 @@ a.entry:hover {color:var(--brand); background:var(--soft)}
   h1 {font-size:23px}
   nav {gap:2px; justify-content:space-between}
   nav button {font-size:12px; padding:6px clamp(4px,1.65vw,10px)}
-  #projects,#projects:has(> .card:nth-child(5)):not(:has(> .card:nth-child(6))),#projects:has(> .card:nth-child(6)) {grid-template-columns:minmax(0,1fr); gap:13px}
   .card {padding:17px 18px}
-  .cardTop {display:block; margin:0; position:relative}
-  .cardTop .pixel {position:absolute; top:0; width:45px; height:45px}
-  .badge {position:absolute; right:0; top:0; padding:2px 6px; font-size:11px}
-  .card h2 {margin-left:55px; font-size:17px}
-  .description {margin-left:55px; font-size:12px}
-  .meta {margin:11px 0; font-size:12px}
-  .latest {padding-top:10px}
-  .latest p {margin:5px 0 12px}
   .actions {gap:9px}
   .banner {padding:17px 16px 0; margin-top:13px}
   .bannerHead {gap:7px; flex-wrap:wrap}
@@ -474,7 +483,6 @@ a.entry:hover {color:var(--brand); background:var(--soft)}
 }
 @media(max-width:380px) {
   .card {padding:14px}
-  .card h2 {font-size:16px}
   .bannerHead span {font-size:10px}
   nav button {padding:5px}
   .more {padding:0 11px}
@@ -538,4 +546,52 @@ header .bar :is(#palette,#theme):focus-visible { outline-offset:2px; }
 }
 @media (max-width:374px) {
   .projectOnly #filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+
+@media(max-width:1020px) {
+  .cardTop {gap:10px}
+  .cardTop .pixel {width:38px; height:38px}
+  .card h3 {font-size:18px}
+  .description {font-size:13px}
+  .toolCards .card {padding:16px 15px 12px}
+  .meta {gap:8px 12px}
+  .mainCards .actions .more {padding:0 11px}
+}
+@media(max-width:900px) {
+  .mainCards .cardTop {display:grid; grid-template-columns:auto 1fr auto; row-gap:9px}
+  .mainCards .cardHeading {display:contents}
+  .mainCards .cardTop .description {grid-row:2; grid-column:1/-1; margin:0}
+  .mainCards .cardTop .badge {grid-column:3; grid-row:1}
+  .mainCards .cardTop .pixel {width:32px; height:32px}
+  .mainCards .actions>* {font-size:13px}
+  .mainCards .actions .square {width:33px}
+  .toolCards .actions {gap:6px}
+  .toolCards .description {font-size:13px}
+  .latest p {white-space:normal; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+}
+@media(max-width:740px) {
+  .cardGrid {grid-template-columns:minmax(0,1fr); gap:12px}
+  .toolCards .card {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; padding:14px 16px}
+  .toolCards .actions {grid-row:1/3; grid-column:2; margin:auto 0; padding:0; border:0}
+  .toolCards .description {margin:0}
+  .toolCards .cardTop .pixel {width:32px; height:32px}
+  .toolCards .actions>* {min-height:36px}
+  .toolCards .launch[data-show]:not([data-start]):after {font-size:16px}
+  .projectGroup + .projectGroup {margin-top:22px}
+  .groupTitle {font-size:17px; margin-bottom:12px}
+}
+@media(max-width:490px) {
+  .toolCards .card {display:flex; gap:6px}
+  .toolCards .actions {margin-top:3px; padding-top:5px; border-top:1px solid var(--line)}
+  .card h3 {font-size:17px}
+  .mainCards .actions {gap:6px}
+  .mainCards .actions .more {padding:0 9px}
+  .mainCards .cardTop {gap:7px}
+  .card .badge {font-size:11px}
+}
+@media(max-width:360px) {
+  .mainCards .cardTop .pixel {width:28px; height:28px; padding:4px}
+  .mainCards .card h3 {font-size:16px}
+  .mainCards .actions .more {padding:0 6px}
+  .mainCards .actions .launch {gap:3px}
 }

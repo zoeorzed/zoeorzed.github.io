@@ -776,7 +776,8 @@ function init(seedRaw) {
           </div>
         </div>
         <div class="quizKeys">
-          <span><kbd>Space</kbd> 展开解析</span>
+          <span><kbd>↓</kbd> 展开解析</span>
+          <span><kbd>↑</kbd> 收起解析</span>
           <span><kbd>1</kbd> 模糊</span>
           <span><kbd>2</kbd> 稳了</span>
           <span><kbd>←</kbd><kbd>→</kbd> 切换</span>
@@ -1329,7 +1330,7 @@ function init(seedRaw) {
 
   document.addEventListener('keydown', event => {
     if ($('cardModal').open || $('cardEditor').open || $('backupModal').open || event.isComposing) return
-    const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)
+    const typing = event.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)
     const onControl = !!event.target.closest('button, a, input, textarea, select, label')
     if (!typing && (event.key === 'Enter' || event.key === ' ') && event.target.matches?.('.termCard[data-open]')) {
       event.preventDefault()
@@ -1350,7 +1351,14 @@ function init(seedRaw) {
       if (viewMode === 'quiz') startQuiz(true)
       else render()
     } else if (viewMode === 'quiz' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey && quizList.length) {
-      if ((event.key === ' ' || event.key === 'Enter') && !onControl) {
+      if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !event.shiftKey) {
+        event.preventDefault()
+        const reveal = event.key === 'ArrowDown'
+        if (quizRevealed !== reveal) {
+          quizRevealed = reveal
+          renderQuiz()
+        }
+      } else if (event.key === 'Enter' && !onControl) {
         if (!quizRevealed) { event.preventDefault(); quizRevealed = true; renderQuiz() }
       } else if (event.key === '1') {
         event.preventDefault(); markQuizCard('fuzzy')
